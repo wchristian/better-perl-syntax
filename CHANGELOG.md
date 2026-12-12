@@ -1,0 +1,13 @@
+# Changelog
+
+## 2.0.0
+
+The first release of Perl Syntax Caravan, which continues [Better Perl Syntax](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-perl-syntax) 1.0.17 by Jeff Hykin.
+
+- Newer Perl syntax: `try`/`catch`/`finally`, `defer`, `class`, `field`, `method`, `ADJUST`, `isa`, `async`/`await`, and the builtins that were missing
+- Moose keywords: `has`, `extends`, `with`
+- Scopes of their own for arrays and hashes
+- Builtins take priority over function calls, `!` and `x` are operators, and `sub` inside a word isn't a keyword
+- Fixes for many wrong or missing colors, among them words before `=>` and in `$hash{key}`, `use` lines, statement modifiers, heredocs, regexes in all their forms, division against regex, prototypes, typeglobs, `&` calls, special and punctuation variables, postfix dereferences, versions, POD formatting codes, the text after `__DATA__` and `__END__`, and `<$fh>` reads
+- Long lines with many slashes no longer slow the editor down
+- The commands "Apply Notepad++ish colors" and "Apply Catppuccin Mocha colors"

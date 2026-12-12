@@ -1,32 +1,92 @@
 {
-    "name": "better-perl-syntax",
-    "displayName": "Better Perl Syntax",
-    "description": "An enhanced version of Perl Syntax highlighting",
-    "version": "1.0.17",
+    "name": "perl-syntax-caravan",
+    "displayName": "Perl Syntax Caravan",
+    "description": "Modern Perl syntax highlighter: class, try, async, heredocs, regexes and more. Based on Jeff Hykin's Better Perl Syntax.",
+    "version": "2.0.0",
     "icon": "icon.png",
     "author": {
-        "name": "Jeff Hykin"
+        "name": "Christian Walde (Mithaldu)"
     },
-    "publisher": "jeff-hykin",
+    "contributors": [
+        {
+            "name": "Jeff Hykin",
+            "url": "https://github.com/jeff-hykin"
+        }
+    ],
+    "publisher": "mithaldu",
+    "license": "MIT",
     "categories": [
         "Programming Languages"
     ],
     "repository": {
-        "url": "https://github.com/jeff-hykin/better-perl-syntax",
+        "url": "https://github.com/wchristian/better-perl-syntax",
         "type": "git"
+    },
+    "bugs": {
+        "url": "https://github.com/wchristian/better-perl-syntax/issues"
+    },
+    "homepage": "https://github.com/wchristian/better-perl-syntax#readme",
+    "galleryBanner": {
+        "color": "#2b1f3a",
+        "theme": "dark"
     },
     "scripts": {},
     "keywords": [
+        "perl",
+        "perl5",
         "syntax",
+        "syntax highlighting",
         "textmate",
+        "grammar",
         "highlighting",
         "coloring",
-        "color"
+        "color",
+        "pod",
+        "moose",
+        "regex",
+        "heredoc",
+        "notepad++",
+        "catppuccin"
     ],
     "engines": {
-        "vscode": "^1.0.0"
+        "vscode": "^1.78.0"
+    },
+    "main": "./colors/extension.js",
+    "extensionKind": [
+        "ui",
+        "workspace"
+    ],
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": true
+        },
+        "virtualWorkspaces": true
     },
     "contributes": {
+        "commands": [
+            {
+                "command": "perlSyntaxCaravan.useNotepadishColors",
+                "title": "Apply Notepad++ish colors",
+                "category": "Perl Syntax Caravan"
+            },
+            {
+                "command": "perlSyntaxCaravan.useMochaColors",
+                "title": "Apply Catppuccin Mocha colors",
+                "category": "Perl Syntax Caravan"
+            }
+        ],
+        "menus": {
+            "extension/context": [
+                {
+                    "command": "perlSyntaxCaravan.useNotepadishColors",
+                    "when": "extension == mithaldu.perl-syntax-caravan && extensionStatus == installed"
+                },
+                {
+                    "command": "perlSyntaxCaravan.useMochaColors",
+                    "when": "extension == mithaldu.perl-syntax-caravan && extensionStatus == installed"
+                }
+            ]
+        },
         "grammars": [
             {
                 "language": "perl",
