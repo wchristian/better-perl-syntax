@@ -50,7 +50,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # constant/literal
         # additionally +- are part of the sequence when immediately succeeding e,E,p, or P.
         # the outer range pattern does not attempt to actually process the numbers
-        valid_single_character = /(?:[0-9a-zA-Z_\.]|#{separator})/
+        # stops before "..", because that is the range operator
+        valid_single_character = /(?:[0-9a-zA-Z_]|\.(?!\.)|#{separator})/
         valid_after_exponent = lookBehindFor(/[eEpP]/).then(/[+-]/)
         valid_character = Pattern.new(valid_single_character).or(valid_after_exponent)
         end_pattern = /$/
@@ -101,9 +102,9 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             tag_as: "keyword.other.unit.hexadecimal",
             )
         octal_prefix = Pattern.new(
-            should_fully_match: ["0"],
-            should_partial_match: ["01234"],
-            match: Pattern.new(/\G/).then(/0/),
+            should_fully_match: ["0", "0o", "0O"],
+            should_partial_match: ["01234", "0o1234"],
+            match: Pattern.new(/\G/).then(/0[oO]?/),
             tag_as: "keyword.other.unit.octal",
             )
         binary_prefix = Pattern.new(
@@ -185,7 +186,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # then, after the range is found, it starts to figure out what kind of number/constant it is
         # it does this by matching one of the includes
         return Pattern.new(
-            match: lookBehindToAvoid(/\w/).then(/\.?\d/).zeroOrMoreOf(valid_character),
+            match: lookBehindToAvoid(/\w/).then(/(?:(?<!\.)\.)?\d/).zeroOrMoreOf(valid_character),
             includes: [
                 PatternRange.new(
                     start_pattern: lookAheadFor(/./),
@@ -220,30 +221,27 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         )
     end
 
-    def c_style_control(keyword)
+    # only matches at the start of a statement, because an "if" behind one, like in "{ return if $done }", has no block, and would take the "}" around it as its end
+    def c_style_control(keyword, followed_by: /(?=\(|$)/)
         PatternRange.new(
-            start_pattern: Pattern.new(/\s*+/).then(
+            start_pattern: Pattern.new(/(?:^|(?<=[{};:]))\s*+/).then(
                 match: lookBehindToAvoid(@standard_character).then(/#{keyword}/).lookAheadToAvoid(@standard_character),
                 tag_as: "keyword.control.#{keyword}"
-            ).then(/\s*+/),
+            ).then(/\s*+/).then(followed_by),
+            # ends behind its block, or in front of a "}" when it has none, because then it is a statement modifier on a line of its own, like
+            # in "return 0\n if ($done)\n }", and the "}" closes the block around it
             end_pattern: Pattern.new(
                 match: Pattern.new(
                     match: /;/,
                     tag_as: "punctuation.terminator.statement"
-                ).or(
-                    match: /\}/,
-                    tag_as: "punctuation.section.block.control"
-                )
+                ).or(lookBehindFor(/\}/)).or(lookAheadFor(/\}/))
             ),
             includes: [
+                # has to come before the body, which would otherwise start at the second subscript when a line starts with "if ($done) or $hash{a}{b}"
+                :hash_subscript,
                 # the ".perl" in these scopes is a workaround for a bug in ruby_grammar_builder
                 bracketed(/\(/, /\)/, "punctuation.section.parens.control", tag_content_as: "meta.control.evaluation.perl"),
-                PatternRange.new(
-                    tag_content_as: "meta.control.body.perl",
-                    start_pattern: Pattern.new(match: /\{/, tag_as: "punctuation.section.block.control"),
-                    end_pattern: lookAheadFor(/\}/),
-                    includes: [ :$initial_context ]
-                ),
+                bracketed(/\{/, /\}/, "punctuation.section.block.control", tag_content_as: "meta.control.body.perl"),
                 :$initial_context,
             ]
         )
@@ -283,34 +281,57 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
 #
 #
     grammar[:$initial_context] = [
+            # has to come before everything that matches words, because "=>" also quotes keywords, builtins and quote-like operators
+            :word_before_fat_comma,
+            :hash_subscript,
+            # has to come before the rest, because a method can have the name of any keyword, builtin or quote-like operator
+            :method_call,
+            # has to come before everything that matches words, because a sub in a package can have the name of any keyword, builtin or
+            # operator, like Type::Tiny::cmp
+            :qualified_function_call,
+            :qualified_name,
+            :newer_keywords,
+            :moose_keywords,
             :using_statement,
             :control_flow,
             :function_definition,
             :storage_declares,
-            :function_call,
             :label,
             :numbers,
             :inline_regex,
+            :multiline_regex,
             :special_identifiers,
             :keyword_operators,
             :line_comment,
             :block_comment,
+            # has to come before the variables, because it looks at the one in front of the "%"
+            :modulus,
+            # has to come before :variable, which would take the name only up to the "'"
+            :old_package_variable,
             :variable,
-            
+            # has to come before :hash_variable, which would take only the "$" of "$ {name}"
+            :spaced_name,
+            # not part of :variable, because strings and regexes include that, and hashes don't interpolate
+            :hash_variable,
+            :punctuation_array,
+            :punctuation_hash,
+            :typeglob,
+            :ampersand_name,
+            :old_package_separator,
+            :stat_filehandle,
+
             # all the originals from "modified.tmLanguage.json"
-            :anon_pattern_1,
-            :anon_pattern_2,
-            :anon_pattern_3,
-            :anon_pattern_4,
-            :anon_pattern_5,
-            :anon_pattern_6,
-            :anon_pattern_7,
+            :quote_like_before_comment,
+            :quote_like_with_letters,
+            :match_operator,
+            :substitution,
+            :transliteration,
+            :subscripted_name_in_braces,
             :anon_pattern_8,
             :anon_pattern_9,
             :anon_pattern_10,
             :anon_pattern_11,
             :anon_pattern_12,
-            :anon_pattern_13,
             :anon_pattern_14,
             :anon_pattern_15,
             :anon_pattern_16,
@@ -318,6 +339,16 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :anon_pattern_18,
             :anon_pattern_19,
             :anon_pattern_20,
+            :heredoc_marker,
+            :safe_readline,
+            :heredoc_text,
+            # has to come after the heredocs, because their text also starts at the end of a line
+            :regex_on_next_line,
+            :name_on_next_line,
+            :quote_like_on_next_line,
+            # has to come after the others, because their lines can end with a word, too
+            :division_on_next_line,
+            # only for the heredocs that :heredoc_marker leaves out
             :anon_pattern_21,
             :anon_pattern_22,
             :anon_pattern_23,
@@ -340,6 +371,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :anon_pattern_40,
             :anon_pattern_41,
             :anon_pattern_42,
+            # has to come before the quote-like operators q, qq, qw and qx
+            :sub_named_like_quote,
             :anon_pattern_43,
             :anon_pattern_44,
             :anon_pattern_45,
@@ -361,8 +394,10 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :anon_pattern_61,
             :anon_pattern_62,
             :anon_pattern_63,
-            :anon_pattern_64,
             :anon_pattern_65,
+            :repetition,
+            # has to come after the keywords and builtins above, because it matches any word before a "("
+            :function_call,
             :anon_pattern_66,
             :anon_pattern_67,
             
@@ -377,10 +412,33 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
     # 
     # comment
     #
+    # ends codes like B<a I<b> c> behind their own bracket, and codes like C<< $x->y >> at as many brackets as they start with
+    nested_code = "(?<code>[A-Z](?:<<\\s.*?\\s>>|<<<\\s.*?\\s>>>|<<<<\\s.*?\\s>>>>|<(?!<+\\s)(?>(?:\\g<code>|[^>])*)>))"
+    pod_code = ->(letters, text_scope) do
+        text = { patterns: [{ include: "#pod-formatting" }] }
+        text[:name] = text_scope if text_scope
+        ["<(?!<+\\s)(?<text>(?>(?:#{nested_code}|[^>])+))>", "<<(\\s.*?\\s)>>", "<<<(\\s.*?\\s)>>>", "<<<<(\\s.*?\\s)>>>>"].map do |text_in_brackets|
+            { match: "#{letters}#{text_in_brackets}", name: "entity.name.type.instance.pod.perl", captures: { "1" => text } }
+        end
+    end
+    grammar[:"pod-formatting"] = {
+        patterns: [
+            *pod_code["I", "markup.italic.pod.perl"],
+            *pod_code["B", "markup.bold.pod.perl"],
+            *pod_code["C", "markup.raw.pod.perl"],
+            *pod_code["L", "markup.underline.link.hyperlink.pod.perl"],
+            *pod_code["[EFSX]", nil],
+            { match: "Z<>", name: "entity.name.type.instance.pod.perl" },
+        ]
+    }
     grammar[:block_comment] = PatternRange.new(
         tag_as: "comment.block.documentation.perl",
         start_pattern: Pattern.new(
-            match: /^(?==[a-zA-Z]+)/,
+            # takes in a "=cut" without POD before it, because Perl starts POD there as well, and ends it only at the next "=cut"
+            match: /^(?:=cut\b.*|(?==[a-zA-Z]+))/,
+            includes: [
+                :pod,
+            ]
         ),
         end_pattern: Pattern.new(
             match: /^(?:=cut\b.*$)/,
@@ -392,30 +450,649 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :pod,
         ],
     )
-    # 
+    #
+    # heredocs
+    #
+        # starts the text at the end of the line and finds its marker by looking back, because a range that starts at the marker would hide
+        # the rest of the line, like the ")" in f(<<"END", 1), from the ranges around it
+        # only does so when the quotes on the line are balanced, because the marker could otherwise be in a string or a comment
+        quotes_balanced = /(?:\$#|[^"'#\\\n]|\\.|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')*/.source
+        # takes a "<<" directly behind a lowercase word for a heredoc, as in print<<END, because constants in front of a shift are uppercase
+        # leaves out a "<<" with a space between it and a number, a variable or a closing bracket, because that is a shift, like "$x <<READ",
+        # except for the variable in "print $handle <<END"
+        before_space = "(?:^|[^\\w\\s)\\]\"'#]|(?:^|[^\\w$@%:])(?:\\w+::)*[a-zA-Z_]\\w*|\\b(?:printf?|say)\\s+\\$[\\w:]+)"
+        before_marker = "^(?:[a-z_]\\w*|#{quotes_balanced}(?:[(\\[.,=>{?:;&|!\\\\]|#{before_space}\\s+|[\\s(.,={?;][a-z_]\\w*|\\b(?:printf?|say)\\s+[A-Z]\\w*))?"
+        after_marker = "(?:[\\s;,.)}\\]:?-]#{quotes_balanced})?(?:#.*)?\\n"
+        heredoc_marker = ->(label, name) do
+            {
+                match: "((<<)(?<=#{before_marker}<<)#{label})(?=#{after_marker})",
+                captures: {
+                    "1" => { name: "punctuation.definition.string.perl #{name}" },
+                    "2" => { name: "punctuation.definition.heredoc.perl" },
+                },
+            }
+        end
+        grammar[:heredoc_marker] = {
+            patterns: [
+                # allows no "$" in the labels, because that is mostly a marker in a string that contains code, like qq{<<'$name';\n}
+                heredoc_marker['~?\s*"[^"$\n]*"', "string.unquoted.heredoc.doublequote.perl"],
+                heredoc_marker["~?\\s*'[^'$\\n]*'", "string.unquoted.heredoc.quote.perl"],
+                heredoc_marker['~?\\\\[a-zA-Z_]\w*', "string.unquoted.heredoc.quote.perl"],
+                heredoc_marker['~?\s*`[^`\n]*`', "string.unquoted.heredoc.backtick.perl"],
+                heredoc_marker['~?[a-zA-Z_]\w*', "string.unquoted.heredoc.perl"],
+            ]
+        }
+        interpolated = [{ include: "#escaped_char" }, { include: "#variable" }]
+        # leaves out "<<" that can only be a shift, and spells "a < that isn't the first of a <<" out, because lookaheads have no effect in a
+        # lookbehind
+        no_marker_behind = /(?:\$#|[^"'#\\\n<]|\\.|<[^<"'#\\\n]|<<(?:=|\s*[\d$])|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')*/.source
+        # needs a character behind each label, because <<end isn't the same as <<ending
+        text_behind_marker = "[\\s;,.)}\\]:?-]#{no_marker_behind}"
+        any_marker = "<<~?(?:\\s*\"[^\"$\\n]*\"|\\s*'[^'$\\n]*'|\\s*`[^`\\n]*`|\\\\?[a-zA-Z_]\\w*)"
+        after_marker_with = ->(later_markers) { "(?:#{text_behind_marker}#{any_marker}){#{later_markers}}(?:#{text_behind_marker})?(?:#.*)?\\n" }
+        # the "\n" that vscode-textmate puts at the end of every line, followed by the end of the string, because Oniguruma would otherwise read
+        # the whole line to find it
+        # uses \Z, because vscode-textmate turns \z into "$(?!\n)(?<!\n)", which never matches behind a "\n"
+        line_end = "\\n\\Z"
+        # a q(), qq{}, qw[] or qx() that is still open, because a "<<" in it, like in q($_=<<'';y;...), is part of the string
+        in_q_string = "(?:^|[^\\w$@%&>:])q[qwx]?\\s*(?:\\((?:[^()\\\\\\n]|\\\\.)*|\\{(?:[^{}\\\\\\n]|\\\\.)*|\\[(?:[^\\[\\]\\\\\\n]|\\\\.)*)"
+        # the text of a heredoc whose marker has the given number of other markers behind it on its line, up to 3
+        # holds the text of the heredoc before it in a range of its own at its start, so that each text ends at its own label: the ranges for
+        # f(<<A, <<B) start with that of B, which has that of A inside
+        # takes no text at its start, and starts the ranges inside with "\G", so that all of them start at the end of the line of the markers
+        heredoc_text = ->(label, name, patterns, later_markers) do
+            text_before = later_markers < 3 ? [{ include: "#heredoc_text_before_#{later_markers + 1}" }] : []
+            {
+                # looks for any "<<" first, because the whole check is slow and would otherwise run at the end of every line
+                begin: "#{"\\G" if later_markers > 0}(?=#{line_end}(?<=<<.*\\n)(?<!#{in_q_string}<<.*\\n)(?<=#{before_marker}<<(~?)(?:#{label})#{after_marker_with[later_markers]}))",
+                # only allows spaces before the label when the first group is "~", because "(?!)" never matches
+                # takes the "\n" of an empty line as well, because the same line would otherwise end both texts of f(<<"", <<"")
+                end: "^(?:(?!\\1)\\s*)?\\2\\3\\4$(?:(?<!.)\\n)?",
+                endCaptures: { "0" => { name: "punctuation.definition.string.perl string.unquoted.heredoc.perl" } },
+                contentName: name,
+                patterns: [*text_before, *patterns],
+            }
+        end
+        embedded_languages = {
+            "HTML"       => ["text.html.embedded.perl"        , "text.html.basic"  ],
+            "XML"        => ["text.xml.embedded.perl"         , "text.xml"         ],
+            "CSS"        => ["text.css.embedded.perl"         , "source.css"       ],
+            "JAVASCRIPT" => ["text.js.embedded.perl"          , "source.js"        ],
+            "SQL"        => ["source.sql.embedded.perl"       , "source.sql"       ],
+            "POSTSCRIPT" => ["source.postscript.embedded.perl", "source.postscript"],
+        }
+        plain_heredoc_texts = ->(later_markers) do
+            [
+                heredoc_text['\s*"([^"$\n]*)"|\s*`([^`\n]*)`|([a-zA-Z_]\w*)', "string.unquoted.heredoc.perl", interpolated, later_markers],
+                heredoc_text["\\s*'([^'$\\n]*)'|\\\\([a-zA-Z_]\\w*)", "string.unquoted.heredoc.quote.perl", [], later_markers],
+            ]
+        end
+        # colors other languages only in the last heredoc of a line, because the many long regexes would otherwise make the grammar a third larger
+        grammar[:heredoc_text] = {
+            patterns: [
+                *embedded_languages.flat_map do |label, (name, language)|
+                    [
+                        heredoc_text["\\s*\"(#{label})\"|(#{label})", name, [*interpolated, { include: language }], 0],
+                        heredoc_text["\\s*'(#{label})'", name, [{ include: language }], 0],
+                    ]
+                end,
+                *plain_heredoc_texts[0],
+            ]
+        }
+        [1, 2, 3].each { |later_markers| grammar[:"heredoc_text_before_#{later_markers}"] = { patterns: plain_heredoc_texts[later_markers] } }
+    #
     # numbers
-    # 
-        grammar[:numbers] = numeric_constant(separator:"_")
+    #
+        # the spaces in a lookbehind, limited because Oniguruma tries one of unlimited length back to the start of the line wherever it fails
+        spaces_behind = "\\s{0,200}"
+        grammar[:numbers] = [
+            # takes a "-" right before a number for its sign where a value is expected, as in "[-1]", "=> -1" or "return -1", but not behind a
+            # value, as in "$x -1" or "foo()-1"
+            # takes a word followed by a space for a function that "-1" is the argument of, because Perl reads "return -1" or "sleep -1"
+            # that way, while a value behind a word without a space, as in "MAX-1", is mostly a subtraction
+            { patterns: [{
+                match: "(?=-\\.?\\d)(?:(?<=(?:^|[(\\[{,;=<>?:!~&|*/%.^\\\\]|(?:^|[^+])\\+|(?:^|[^-])-)#{spaces_behind})|(?<=(?:^|[^\\w$@%&*>:#'-])[A-Za-z_]\\w{0,50}\\s{1,200}))-",
+                name: "constant.numeric.sign.perl",
+            }] },
+            # starts with a lookahead for the first character, because Oniguruma can't skip ahead to it by itself behind a lookbehind
+            # takes a "v" with a single number, like v65, only where it can't be the name of a sub or a package
+            Pattern.new(
+                match: /(?=[v\d])(?<![\w$@%&>:.])(?:v\d+(?:(?:\.\d[\d_]*)+|(?!\s*(?:\(|::|=>)))|\d+(?:\.\d[\d_]*){2,})(?![\w.])/,
+                tag_as: "constant.numeric.version",
+            ),
+            numeric_constant(separator:"_"),
+        ]
     # 
     # regex
     # 
-        grammar[:inline_regex] = Pattern.new(std_space).then(
-            Pattern.new(
-                match: /\//,
-                tag_as: "punctuation.section.regexp"
-            ).then(
-                match: zeroOrMoreOf(
-                    match: /[^\/\\]|\\./,
-                    dont_back_track?: true,
-                ),
-                tag_as: "string.regexp",
-                includes: [ :regexp ],
-            ).then(
-                match: /\//,
-                tag_as: "punctuation.section.regexp"
-            )
-        )
-    # 
+        # takes " #" for a comment in all regexes that don't end on their line, because these nearly always have an /x, which only stands at
+        # their end
+        # leaves out the delimiters of the regex, because Perl also looks for its end inside of comments
+        comment_without = ->(delimiters) { { match: "(?<=^|\\s)(#)[^#{delimiters}]*", name: "comment.line.number-sign.perl", captures: { "1" => { name: "punctuation.definition.comment.perl" } } } }
+        # the keywords of perl (regen/keywords.pl), and x
+        # has the words that need a feature as well, like say
+        perl_keyword = %w[
+            abs accept alarm all and any atan2 bind binmode bless break caller catch chdir chmod chomp chop chown chr chroot class close closedir
+            cmp connect continue cos crypt dbmclose dbmopen default defer defined delete die do dump each else elsif endgrent endhostent endnetent
+            endprotoent endpwent endservent eof eq equ eval evalbytes exec exists exit exp fc fcntl field fileno finally flock for foreach fork
+            format formline ge getc getgrent getgrgid getgrnam gethostbyaddr gethostbyname gethostent getlogin getnetbyaddr getnetbyname getnetent
+            getpeername getpgrp getppid getpriority getprotobyname getprotobynumber getprotoent getpwent getpwnam getpwuid getservbyname
+            getservbyport getservent getsockname getsockopt given glob gmtime goto grep gt hex if index int ioctl isa join keys kill last lc
+            lcfirst le length link listen local localtime lock log lstat lt m map method mkdir msgctl msgget msgrcv msgsnd my ne neu next no not
+            oct open opendir or ord our pack package pipe pop pos print printf prototype push q qq qr quotemeta qw qx rand read readdir readline
+            readlink readpipe recv redo ref rename require reset return reverse rewinddir rindex rmdir s say scalar seek seekdir select semctl
+            semget semop send setgrent sethostent setnetent setpgrp setpriority setprotoent setpwent setservent setsockopt shift shmctl shmget
+            shmread shmwrite shutdown sin sleep socket socketpair sort splice split sprintf sqrt srand stat state study sub substr symlink syscall
+            sysopen sysread sysseek system syswrite tell telldir tie tied time times tr truncate try uc ucfirst umask undef unless unlink unpack
+            unshift untie until use utime values vec wait waitpid wantarray warn when while write x xor y
+        ].join("|")
+        # one of the words, but not as the end of a longer name, a variable, a method or a package
+        word_from = ->(words) { "(?:^|[^\\w$@%&*>:-])(?:#{words.join("|")})" }
+        regex_function = word_from[%w[split grep map if unless while until and or xor not return when eq ne lt gt le ge cmp]]
+        # the builtins that take no arguments, so that Perl reads a "/", "*" or "&" behind them as an operator
+        no_argument_builtin = word_from[%w[
+            time times wait wantarray fork getppid getlogin getpwent getgrent gethostent getnetent getprotoent getservent setpwent setgrent
+            endpwent endgrent endhostent endnetent endprotoent endservent __FILE__ __LINE__ __PACKAGE__ __SUB__
+        ]]
+        # a lowercase word and a space, which is mostly a function that takes arguments
+        function_behind = "(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s"
+        # only matches where Perl expects a value, because a "/" behind one is a division
+        # takes an empty regex only where it is common, because "//" is mostly the operator
+        # takes a "/ " at the start of a line for a division that goes on from the line before
+        # checks for the "/" before the lookbehinds, and limits how far back they look, because Oniguruma tries a lookbehind of unlimited length
+        # back to the start of the line wherever it fails, which makes lines with many slashes slow
+        # leaves out the builtins without arguments, and "++" and "--", because a slash behind them is nearly always behind a variable
+        regex_expected = "(?<!(?:\\+\\+|--|#{no_argument_builtin})#{spaces_behind})(?<=(?:^|[^\\w\\s)\\]}\"'`$@.>]|=>|\\.\\.|(?:^|[^$\\d])\\.\\s|#{function_behind}|#{regex_function})#{spaces_behind})(?!(?<=^#{spaces_behind})/\\s)"
+        empty_regex_expected = "(?<=(?:[~(,]|(?:^|\\W)split)#{spaces_behind})"
+        slash = { name: "string.regexp.perl punctuation.definition.string.perl" }
+        # puts the modifiers into the scope of the regex, because they are part of it
+        plain_modifiers = { name: "string.regexp.perl keyword.control.regexp-option.perl" }
+        regexp = { include: "#regexp" }
+        # puts a rule into a list of patterns, because the builder escapes the regex of a "match" rule without a name
+        in_patterns = ->(rule) { { patterns: [rule] } }
+        grammar[:inline_regex] = in_patterns[
+            match: "(?=/)(?:#{regex_expected}(?!//)|#{empty_regex_expected})(/)((?>[^/\\\\]|\\\\.)*)(/)([a-z]*)",
+            captures: { "1" => slash, "2" => { name: "string.regexp.perl", patterns: [regexp] }, "3" => slash, "4" => plain_modifiers },
+        ]
+        # only starts where no division can stand, or with a "/" alone on its line, because it would otherwise run on through the file
+        # leaves out the operators and brackets behind a "$", because $&, $| and friends are variables, a "." behind a digit, because it can
+        # be the end of a number, and "::", because it can be the end of a package name
+        # leaves out a "/" directly behind a ".", because that is mostly a path, like "./configure"
+        no_division_expected = "(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|#{regex_function})#{spaces_behind}"
+        multiline_regex = ->(start) do
+            {
+                begin: start,
+                end: "(/)([a-z]*)",
+                beginCaptures: { "0" => slash },
+                endCaptures: { "1" => slash, "2" => plain_modifiers },
+                contentName: "string.regexp.perl",
+                patterns: [comment_without["/"], regexp],
+            }
+        end
+        grammar[:multiline_regex] = multiline_regex["(?=/)(?:(?<=#{no_division_expected})/(?!/)|(?<=^#{spaces_behind})/(?=\\s*$))"]
+        # goes from the end of a line into the next one, because a rule can't look back at the line before, and a "/" at the start of a line
+        # is only surely a regex when that line ends with something like "=~"
+        # ends right at the start of the next line when no "/" follows there, and otherwise directly behind the regex
+        # checks the last character of the line first, because this runs at the end of every line, and the full lookbehind reads the whole line
+        grammar[:regex_on_next_line] = {
+            # leaves out lines that end with ";", because there are many of them, and hardly any statement starts with a regex
+            begin: "#{line_end}(?<=[~=>({,&|!?:.\\[a-z\\s]\\n)(?<=^[^#]*(?:#{no_division_expected}|\\.)\\n)",
+            end: "^(?!\\s*/)|(?<=\\S)",
+            patterns: [{ include: "#inline_regex" }, multiline_regex["/(?!/)"]],
+        }
+        # the same for a "/" alone on its line behind a line that ends with a value, which is a division
+        # leaves out lines that start with "=", because those are POD
+        grammar[:division_on_next_line] = {
+            begin: "#{line_end}(?<=[\\w)\\]]\\n)(?<=^(?:[^#=][^#]*)?[\\w)\\]]\\n)",
+            end: "^(?!\\s*/\\s*$)|(?<=\\S)",
+            patterns: [{ match: "/", name: "keyword.operator.arithmetic.perl" }],
+        }
+        # the contents of regexes
+        # matches each piece by itself instead of having ranges for groups and classes, because a bracket without a partner, like in a
+        # comment, would otherwise hide the end of the regex
+        regexp_group_start = "\\((?:\\?(?:<?[=!]|[:|>]|(?:P?<|')\\w+[>']|\\^?[a-z]*(?:-[a-z]+)?:|\\?{0,1}(?=\\{)|[+-]?\\d+|&\\w+|R)|\\*\\w+)?"
+        # sets modifiers, like (?i), and would otherwise start a group
+        regexp_modifiers = "\\(\\?\\^?[a-z]*(?:-[a-z]+)?\\)"
+        posix_class = "\\[[:=.]\\^?\\w+[:=.]\\]"
+        regexp_escapes = [
+            { match: "\\\\(?:0[0-7]{0,2}|[1-3][0-7]{2}|x(?:\\{[^}]*\\}|\\h{0,2})|o\\{[^}]*\\}|N\\{[^}]*\\})", name: "constant.character.numeric.regexp" },
+            { match: "\\\\c.", name: "constant.character.control.regexp" },
+            { match: "\\\\(?:[wWsSdDhHvVRNX]|[pP](?:\\{[^}]*\\}|\\w))", name: "constant.character.character-class.regexp" },
+            { match: "\\\\.", name: "constant.character.escape.backslash.regexp" },
+        ]
+        regexp_patterns = ->(variables) do
+            one_character = "(\\\\(?:x\\{[^}]*\\}|x\\h\\h|[0-7]{3}|c.|[^wWsSdDhHvVRNXpP])|[^\\]\\\\\\[])"
+            class_patterns = [
+                { match: posix_class, name: "constant.character.character-class.regexp" },
+                {
+                    match: "#{one_character}-#{one_character}",
+                    name: "constant.other.character-class.range.regexp",
+                    captures: { "1" => { patterns: regexp_escapes }, "2" => { patterns: regexp_escapes } },
+                },
+                # keeps a "$" without a name behind it from the variables, because [$@%] means these characters
+                { match: "\\$(?!\\$*(?:[a-zA-Z_{]|::\\w))" },
+                *variables,
+                *regexp_escapes,
+            ]
+            no_name_behind = "(?!\\$*(?:[\\w{]|::\\w)|\\^[A-Z])" if variables.any?
+            [
+                # takes a "$" for the end of the line unless a name follows, because variables like $) and $| are far rarer in a regex
+                { match: "\\\\[bBAzZG](?:\\{\\w+\\})?|\\^|\\$#{no_name_behind}", name: "keyword.control.anchor.regexp" },
+                *variables,
+                { match: "\\\\(?:g(?:\\{[-\\w]+\\}|-?\\d+)|k(?:\\{\\w+\\}|<\\w+>|'\\w+')|(?![1-3][0-7]{2})[1-9]\\d*)", name: "keyword.other.back-reference.regexp" },
+                *regexp_escapes,
+                { match: "\\.", name: "constant.character.character-class.regexp" },
+                { match: "(?:[?+*]|\\{\\s*(?:\\d+\\s*(?:,\\s*\\d*)?|,\\s*\\d+)\\s*\\})[?+]?", name: "keyword.operator.quantifier.regexp" },
+                { match: "\\|", name: "keyword.operator.or.regexp" },
+                { match: "#{regexp_modifiers}|#{regexp_group_start}|\\)", name: "punctuation.definition.group.regexp" },
+                {
+                    match: "(\\[)(\\^)?(\\]?(?:#{posix_class}|\\\\.|[^\\]\\\\])*)(\\])",
+                    name: "constant.other.character-class.set.regexp",
+                    captures: {
+                        "1" => { name: "punctuation.definition.character-class.regexp" },
+                        "2" => { name: "keyword.operator.negation.regexp" },
+                        "3" => { patterns: class_patterns },
+                        "4" => { name: "punctuation.definition.character-class.regexp" },
+                    },
+                },
+            ]
+        end
+        grammar[:regexp] = { patterns: regexp_patterns[[{ include: "#variable" }]] }
+        grammar[:regexp_without_variables] = { patterns: regexp_patterns[[]] }
+        # Perl counts the brackets inside of a regex in the same kind of brackets
+        brackets = { "braces" => ["\\{", "\\}"], "brackets" => ["\\[", "\\]"], "ltgt" => ["<", ">"], "parens" => ["\\(", "\\)"] }
+        # the contents of a regex in the given kind of brackets, with comments or without
+        # groups have to come first in parens, because #regexp matches their brackets one by one, but last elsewhere, because #regexp has
+        # rules for things like {2,3} and [a-z]
+        bracket_contents = ->(kind, suffix) do
+            comments = suffix == "regexp" ? [comment_without[brackets[kind].join]] : []
+            nested = { include: "#nested_#{kind}_#{suffix}" }
+            kind == "parens" ? [*comments, nested, regexp] : [*comments, regexp, nested]
+        end
+        group_bracket = { "0" => { name: "punctuation.definition.group.regexp" } }
+        ["regexp", "regexp_without_comments"].each do |suffix|
+            ["braces", "brackets", "ltgt"].each do |kind|
+                opening, closing = brackets[kind]
+                grammar[:"nested_#{kind}_#{suffix}"] = { patterns: [{ begin: opening, end: closing, patterns: bracket_contents[kind, suffix] }] }
+            end
+            grammar[:"nested_parens_#{suffix}"] = {
+                patterns: [
+                    { match: regexp_modifiers, name: "punctuation.definition.group.regexp" },
+                    { begin: regexp_group_start, end: "\\)", beginCaptures: group_bracket, endCaptures: group_bracket, patterns: bracket_contents["parens", suffix] },
+                ]
+            }
+        end
+        # everything up to the bracket that closes the one before it, on the same line, with a group name for the brackets inside
+        up_to_closing = ->(kind) do
+            opening, closing = brackets[kind]
+            "(?<#{kind}>(?:[^#{opening}#{closing}\\\\\\n]++|\\\\.|#{opening}\\g<#{kind}>)*+#{closing})"
+        end
+        # takes no comments in a regex that ends on its line without an /x, which "x_behind" looks for behind the closing bracket
+        regexp_in = ->(kind, x_behind = "[a-z]*x") do
+            without_comments = { begin: "\\G(?=#{up_to_closing[kind]}(?!#{x_behind}))", end: "(?=#{brackets[kind][1]})", patterns: bracket_contents[kind, "regexp_without_comments"] }
+            [without_comments, *bracket_contents[kind, "regexp"]]
+        end
+    #
+    # m, qr, s and tr
+    #
+        quote_like = "\\b(?<!->|::|[$@%&])"
+        # only allows spaces in front of the common delimiters, because things like "m - 1" are code
+        delimiter = "(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])"
+        # the text up to the delimiter in the given group, which doesn't count behind a backslash
+        up_to = ->(group) { "(?>(?!\\#{group})[^\\\\]|\\\\.)*" }
+        up_to_delimiter = "(#{up_to[2]})(\\2)"
+        # only allows the common delimiters in a regex with several lines, and others only behind "qr", behind a =~ or at the start of a line,
+        # because it would otherwise run on through the file
+        # allows no space in front of a "#", because that starts a comment
+        # has several groups, because most comments have no "/" in them, but many a "!" or "%"
+        rare_delimiter = "[,:;^+\\-.?&*$\"`]|=(?!>)"
+        behind_binding = "(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2})"
+        multiline_delimiters = ->(name) do
+            {
+                "/" => "\\s*(/)",
+                "!|#%~@" => "(?:\\s*(?=[!|%~@])|(?=#))(.)",
+                ",:;^+\\-=.?&*$\"`" => "(?=#{rare_delimiter})#{behind_binding unless name == "qr"}(.)",
+            }
+        end
+        multiline_delimiter = "(?:\\s*(?=[/!|%~@])|(?=#)|(?=#{rare_delimiter}|')#{behind_binding})(.)"
+        quote = { name: "punctuation.definition.string.perl" }
+        operator = { name: "punctuation.definition.string.perl support.function.perl" }
+        modifiers = { name: "punctuation.definition.string.perl keyword.control.regexp-option.perl" }
+        operator_captures = { "1" => operator, "2" => quote }
+        closing_delimiter = "(\\2)([a-z]*)"
+        closing_captures = { "1" => quote, "2" => modifiers }
+        # a name of nil is for a bracket at the start of the line after the operator, see :quote_like_on_next_line
+        operator_before = ->(name) { name ? "#{quote_like}(#{name})" : "\\G()" }
+        regex_in_brackets = ->(name, scope) do
+            brackets.map do |kind, (opening, closing)|
+                {
+                    begin: "#{operator_before[name]}\\s*(#{opening})",
+                    end: "(#{closing})([a-z]*)",
+                    name: "#{scope}.nested_#{kind}.perl",
+                    beginCaptures: operator_captures,
+                    endCaptures: closing_captures,
+                    patterns: regexp_in[kind],
+                }
+            end
+        end
+        regex_operators = { "m" => "string.regexp.find-m", "qr" => "string.regexp.compile" }
+        grammar[:match_operator] = {
+            patterns: regex_operators.flat_map do |name, scope|
+                [
+                    {
+                        match: "#{quote_like}(#{name})\\s*(')#{up_to_delimiter}([a-z]*)",
+                        name: "#{scope}.single-quote.perl",
+                        captures: { "1" => operator, "2" => quote, "3" => { patterns: [{ include: "#regexp_without_variables" }] }, "4" => quote, "5" => modifiers },
+                    },
+                    {
+                        match: "#{quote_like}(#{name})#{delimiter}#{up_to_delimiter}([a-z]*)",
+                        name: "#{scope}.simple-delimiter.perl",
+                        captures: { "1" => operator, "2" => quote, "3" => { patterns: [regexp] }, "4" => quote, "5" => modifiers },
+                    },
+                    {
+                        begin: "#{quote_like}(#{name})(?=')#{behind_binding unless name == "qr"}(')",
+                        end: closing_delimiter,
+                        name: "#{scope}.single-quote.perl",
+                        beginCaptures: operator_captures,
+                        endCaptures: closing_captures,
+                        patterns: [comment_without["'"], { include: "#regexp_without_variables" }],
+                    },
+                    *multiline_delimiters[name].map do |delimiters, start|
+                        {
+                            begin: "#{quote_like}(#{name})#{start}",
+                            end: closing_delimiter,
+                            name: "#{scope}.simple-delimiter.perl",
+                            beginCaptures: operator_captures,
+                            endCaptures: closing_captures,
+                            patterns: [comment_without[delimiters], regexp],
+                        }
+                    end,
+                    *regex_in_brackets[name, scope],
+                ]
+            end
+        }
+        replacement_in = ->(kind) { kind == "simple" ? interpolated : [*interpolated, { include: "#nested_#{kind}_interpolated" }] }
+        # the delimiter of a second part behind brackets, like in s{a}/b/
+        second_delimiter = "([^\\s\\w\\[\\](){}<>,;])"
+        # has two brackets or delimiters, which can stand on different lines, so it has a range around both
+        in_two_brackets = ->(name, scope, first, second, *more_seconds) do
+            {
+                # also takes a comment behind the operator, with the brackets on a later line
+                begin: name ? "#{quote_like}(?=(?:#{name})(?:\\s*[\\[({<]|\\s+#))" : "\\G(?=\\s*[\\[({<])",
+                end: "([a-z]*)(?=\\s+\\S|\\s*[^\\w\\s]|(?<!\\n)\\s*$)",
+                applyEndPatternLast: 1,
+                endCaptures: { "1" => { name: "#{scope}.perl punctuation.definition.string.perl keyword.control.regexp-option.perl" } },
+                patterns: [
+                    *([{ match: "\\G(?:#{name})(?=\\s+#)", name: "#{scope}.perl #{operator[:name]}" }] if name),
+                    *brackets.map do |kind, (opening, closing)|
+                        { begin: "#{name ? "(#{name})" : "\\G()"}\\s*(#{opening})", end: closing, name: "#{scope}.nested_#{kind}.perl", beginCaptures: operator_captures, endCaptures: { "0" => quote }, patterns: first[kind] }
+                    end,
+                    *more_seconds,
+                    *brackets.map do |kind, (opening, closing)|
+                        { begin: opening, end: closing, name: "#{scope}.format.nested_#{kind}.perl", captures: { "0" => quote }, patterns: second[kind] }
+                    end,
+                    { begin: "'", end: "'", name: "#{scope}.format.single_quote.perl", captures: { "0" => quote }, patterns: [{ match: "\\\\['\\\\]", name: "constant.character.escape.perl" }] },
+                    { match: "(?<=^|\\s)#.*", name: "comment.line.number-sign.perl" },
+                    { begin: second_delimiter, end: "\\1", name: "#{scope}.format.simple_delimiter.perl", captures: { "0" => quote }, patterns: second["simple"] },
+                    # only takes spaces in front of the second part, because behind it, like in s{a}{b} if $x, they would keep the range from ending
+                    { match: "\\s++(?![^\\[({<'\"/#])" },
+                ],
+            }
+        end
+        substitution = "string.regexp.replace"
+        # the second part of s///e, with a scope that lets themes give it the color of code instead of that of a string
+        code = { name: "meta.embedded.expression.perl", patterns: [{ include: "$self" }] }
+        in_substitution = ->(scopes) { { name: "#{substitution}.perl #{scopes[:name]}" } }
+        # three words in a row that perl doesn't know, which are hardly ever code
+        # takes the quote-like operators with one letter for words, because these are in text as well, and leaves out "new", because of calls
+        # like "throw new Error"
+        three_plain_words = "(?:\\s*(?!(?:new|#{perl_keyword})(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>)"
+        # the contents of a second part that can have several lines, for a range that ends at its closing delimiter
+        # takes them for code, because they nearly always are, and the modifiers only come at their end, but for text from the first line on
+        # that starts with three plain words
+        code_or_text = ->(closing, text, start = "") do
+            [
+                {
+                    begin: "\\G#{start}(?!#{three_plain_words}(?:(?!#{closing}).)*$)",
+                    end: "(?=#{closing})|^(?=#{three_plain_words})",
+                    name: code[:name],
+                    patterns: code[:patterns],
+                },
+                *text,
+            ]
+        end
+        code_in_brackets = brackets.map do |kind, (opening, closing)|
+            closed = "(?<closed>#{opening}(?:[^#{opening}#{closing}\\\\]++|\\\\.|\\g<closed>)*+#{closing})"
+            text = { begin: "\\G|^", end: "(?=#{closing})", name: "#{substitution}.format.nested_#{kind}.perl", patterns: replacement_in[kind] }
+            grammar[:"code_or_text_in_#{kind}"] = { patterns: code_or_text[closing, [text]] }
+            {
+                begin: "(?!#{closed}(?![a-z]*e))#{opening}",
+                end: closing,
+                captures: { "0" => in_substitution[quote] },
+                patterns: [{ include: "#code_or_text_in_#{kind}" }],
+            }
+        end
+        # the same for a second part between simple delimiters
+        # takes the text in small pieces, because only the range around it knows the closing delimiter
+        text = { name: "#{substitution}.format.simple_delimiter.perl" }
+        pieces_of_text = [
+            text.merge(match: "[^\\W_]+|\\s+|[^\\\\$@]"),
+            # a variable, an escaped character, or a "$", "@" or "\" alone
+            text.merge(begin: "(?=[\\\\$@])", end: "(?!\\G)", patterns: [*interpolated, { match: "\\G." }]),
+        ]
+        grammar[:code_or_text_behind_delimiter] = { patterns: code_or_text["\\1", pieces_of_text, "(?<=(.))"] }
+        code_or_text_behind_delimiter = [{ include: "#code_or_text_behind_delimiter" }]
+        # is for a second part with other delimiters than the first, like in s{a}/code/e
+        code_behind_bracket = {
+            match: "#{second_delimiter}(#{up_to[1]})(\\1)(?=[a-z]*e)",
+            captures: { "1" => in_substitution[quote], "2" => code, "3" => in_substitution[quote] },
+        }
+        # a name of nil is for a delimiter at the start of the line after the operator, which can't be a "#", because that starts a comment
+        two_parts = ->(names, delimiter_behind = delimiter) do
+            start = names ? "#{quote_like}(#{names})#{delimiter_behind}" : "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])"
+            "#{start}#{up_to_delimiter}#{up_to_delimiter}"
+        end
+        first_part = { name: "#{substitution}.simple_delimiter.perl", patterns: [regexp] }
+        # the second part of a substitution in brackets and an /x behind it
+        second_part_and_x = ->(kind) do
+            in_brackets = brackets.map { |second, (opening, _)| "#{opening}#{second == kind ? "\\g<#{kind}>" : up_to_closing[second]}" }
+            "\\s*(?:#{in_brackets.join("|")}|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x"
+        end
+        regexp_to_replace_in = ->(kind) { regexp_in[kind, second_part_and_x[kind]] }
+        substitution_in_brackets = ->(name) { in_two_brackets[name, substitution, regexp_to_replace_in, replacement_in, *code_in_brackets, code_behind_bracket] }
+        # the substitutions with a simple delimiter that end on their line, with code or text in the second part
+        substitution_on_one_line = ->(name, *delimiter_behind) do
+            [
+                {
+                    match: "#{two_parts[name, *delimiter_behind]}([a-z]*e[a-z]*)",
+                    captures: {
+                        "1" => in_substitution[operator],
+                        "2" => in_substitution[quote],
+                        "3" => first_part,
+                        "4" => in_substitution[quote],
+                        "5" => code,
+                        "6" => in_substitution[quote],
+                        "7" => in_substitution[modifiers],
+                    },
+                },
+                {
+                    match: "#{two_parts[name, *delimiter_behind]}([a-z]*)",
+                    name: "#{substitution}.simple_delimiter.perl",
+                    captures: {
+                        "1" => operator,
+                        "2" => quote,
+                        "3" => { patterns: [regexp] },
+                        "4" => quote,
+                        "5" => { name: "#{substitution}.format.simple_delimiter.perl", patterns: interpolated },
+                        "6" => quote,
+                        "7" => modifiers,
+                    },
+                },
+            ]
+        end
+        grammar[:substitution] = {
+            patterns: [
+                *substitution_on_one_line["s"],
+                # the ones whose second part has several lines
+                {
+                    begin: "#{quote_like}(s)#{multiline_delimiter}#{up_to_delimiter}",
+                    end: closing_delimiter,
+                    beginCaptures: {
+                        "1" => in_substitution[operator],
+                        "2" => in_substitution[quote],
+                        "3" => first_part,
+                        "4" => in_substitution[quote],
+                    },
+                    endCaptures: { "1" => in_substitution[quote], "2" => in_substitution[modifiers] },
+                    patterns: code_or_text_behind_delimiter,
+                },
+                # has no scope around both parts, so that code in the second part isn't nested in the scope of the regex
+                {
+                    begin: "#{quote_like}(s)#{multiline_delimiter}",
+                    end: closing_delimiter,
+                    beginCaptures: { "1" => in_substitution[operator], "2" => in_substitution[quote] },
+                    endCaptures: { "1" => in_substitution[quote], "2" => in_substitution[modifiers] },
+                    patterns: [
+                        # the first part, up to the delimiter in the middle
+                        {
+                            begin: "\\G(?<=(.))",
+                            end: "\\1",
+                            name: first_part[:name],
+                            endCaptures: { "0" => quote },
+                            patterns: [comment_without[multiline_delimiters["s"].keys.join], regexp],
+                        },
+                        # the second part, which starts right behind the first, so that "(?<=(.))" takes the delimiter in the middle
+                        # code or text that ends on its line, told apart by the modifiers
+                        { match: "(?<=(.))(#{up_to[1]})(?=\\1[a-z]*e)", captures: { "2" => code } },
+                        { match: "(?<=(.))(#{up_to[1]})(?=\\1)", captures: { "2" => { name: "#{substitution}.format.simple_delimiter.perl", patterns: interpolated } } },
+                        # code or text with several lines
+                        { begin: "(?<=(.))", end: "(?=\\1)", patterns: code_or_text_behind_delimiter },
+                    ],
+                },
+                substitution_in_brackets["s"],
+            ]
+        }
+        # skips escapes, because they can hide a bracket
+        characters = ->(kind) { [{ match: "\\\\." }, *([{ include: "#nested_#{kind}" }] if kind != "simple")] }
+        transliteration_in_brackets = ->(name) { in_two_brackets[name, substitution, characters, characters] }
+        transliteration_on_one_line = ->(names, *delimiter_behind) do
+            { match: "#{two_parts[names, *delimiter_behind]}([a-z]*)", name: "#{substitution}.perl", captures: { "1" => operator, "2" => quote, "4" => quote, "6" => quote, "7" => modifiers } }
+        end
+        # the ones with a simple delimiter and several lines, only behind a =~, because they would otherwise run on through the file
+        transliteration_on_several_lines = ->(rest, patterns) do
+            {
+                begin: "#{quote_like}(tr|y)(?<=[=!]~#{spaces_behind}(?:tr|y))#{delimiter}#{rest}",
+                end: closing_delimiter,
+                name: "#{substitution}.perl",
+                beginCaptures: { **operator_captures, "4" => quote },
+                endCaptures: closing_captures,
+                patterns: patterns,
+            }
+        end
+        # the first part, up to the delimiter in the middle
+        first_characters = { begin: "\\G(?<=(.))", end: "\\1", endCaptures: { "0" => quote }, patterns: characters["simple"] }
+        grammar[:transliteration] = {
+            patterns: [
+                transliteration_on_one_line["tr|y"],
+                transliteration_on_several_lines[up_to_delimiter, characters["simple"]],
+                transliteration_on_several_lines["", [first_characters, *characters["simple"]]],
+                transliteration_in_brackets["tr|y"],
+            ]
+        }
+        # takes an operator alone at the end of its line for one whose brackets start on the next line, or for s and tr any delimiter,
+        # because such a word is hardly ever anything else
+        # starts at the end of the line, because a rule can't look back at the line before, and ends right at the start of the next line when
+        # no bracket follows there, or for s and tr no delimiter
+        # leaves out operators behind a delimiter, because the "s" in /a/s is a modifier, and the names of subs and methods
+        before_operator = "^[^#]*(?:^|[\\s(,;{=~])"
+        # checks the last character of the line first, for the same reason as at :regex_on_next_line
+        on_next_line = ->(names, patterns, delimiters = "[\\[({<]") do
+            last_letters = names.split("|").map { |name| name[-1] }.join
+            { begin: "#{line_end}(?<=[#{last_letters}\\s]\\n)(?<=#{before_operator}(?:#{names})\\s*\\n)(?<!\\b(?:sub|method)\\s{1,20}(?:#{names})\\s{0,20}\\n)", end: "^(?!\\s*#{delimiters})|(?<=\\S)", patterns: patterns }
+        end
+        any_delimiter = "[^\\s\\w#]"
+        # gives the operator alone the scope of what it starts as well, like it has in front of its delimiter
+        operator_alone = ->(names, scope) do
+            { match: "(?=(?:#{names})\\s*$)(?<=#{before_operator})(?:#{names})", name: "#{scope}.perl #{operator[:name]}" }
+        end
+        # the qq, qx, and q or qw strings from "modified.tmLanguage.json", started at the delimiter instead of the operator
+        legacy_rules = JSON.parse(File.read("./main/modified.tmLanguage.json"))["repository"]
+        q_strings = ->(numbers) do
+            legacy_rules.values_at(*numbers.map { |n| "anon_pattern_#{n}" })
+                .map { |rule| rule.merge("begin" => rule["begin"].sub(/\A(?:\(\?<!->\))?\\bq[qwx]?\??\\s\*/) { "\\G\\s*" }) }
+        end
+        grammar[:quote_like_on_next_line] = {
+            patterns: [
+                *regex_operators.map { |name, scope| operator_alone[name, scope] },
+                operator_alone["s|tr|y", substitution],
+                { match: "(?=q[qwx]?\\s*$)(?<=#{before_operator})q[qwx]?", name: "string.quoted.other.q.perl punctuation.definition.string.begin.perl" },
+                *regex_operators.map { |name, scope| on_next_line[name, regex_in_brackets[nil, scope]] },
+                on_next_line["s", [substitution_in_brackets[nil], *substitution_on_one_line[nil]], any_delimiter],
+                on_next_line["tr|y", [transliteration_in_brackets[nil], transliteration_on_one_line[nil]], any_delimiter],
+                on_next_line["qq", q_strings[50..53]],
+                on_next_line["qx", q_strings[54..57]],
+                on_next_line["q|qw", q_strings[58..61]],
+            ]
+        }
+        # the operators with a comment behind them, and their delimiter on a later line
+        # leaves out the names of subs and methods, and s, tr and y, which :substitution and :transliteration take
+        # ends right at the start of a line when no delimiter follows there, and otherwise directly behind the closing delimiter
+        before_comment = ->(name, scope, patterns) do
+            comment = { name: "comment.line.number-sign.perl" }
+            {
+                begin: "#{quote_like}(?<!\\b(?:sub|method|func|fun)\\s)(#{name})\\s+(#.*)\\n",
+                end: "^(?=\\s*[\\w=,;)\\]}])|(?<=\\S)",
+                beginCaptures: { "1" => { name: "#{scope} #{operator[:name]}" }, "2" => comment },
+                patterns: [{ match: "^\\s*(?:(#.*))?\\n", captures: { "1" => comment } }, *patterns],
+            }
+        end
+        regex_with_delimiter = ->(scope) do
+            start = "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])"
+            rule = { name: "#{scope}.simple-delimiter.perl" }
+            [
+                rule.merge(match: "#{start}#{up_to_delimiter}([a-z]*)", captures: { "2" => quote, "3" => { patterns: [regexp] }, "4" => quote, "5" => modifiers }),
+                rule.merge(begin: start, end: closing_delimiter, beginCaptures: operator_captures, endCaptures: closing_captures, patterns: [comment_without["/"], regexp]),
+            ]
+        end
+        grammar[:quote_like_before_comment] = {
+            patterns: [
+                *regex_operators.map { |name, scope| before_comment[name, "#{scope}.perl", [*regex_in_brackets[nil, scope], *regex_with_delimiter[scope]]] },
+                before_comment["qq", "string.quoted.other.qq.perl", q_strings[[43, *50..53]]],
+                before_comment["qx", "string.interpolated.qx.perl", q_strings[[44, 45, *54..57]]],
+                before_comment["qw?", "string.quoted.other.q.perl", q_strings[[47, *58..61]]],
+            ]
+        }
+        # the operators with a letter or digit as their delimiter, like in m xabcx, which needs a space in front of it
+        # takes only the ones that end on their line, and only behind an operator, an opening bracket, a ";" or a word that takes a value,
+        # because methods, subs and labels can have the names of the operators, like in "$point->y if $visible"
+        # leaves out the start of a line, because code hardly ever starts with such a quote, while text that is colored as code can start with
+        # one of these words
+        word_before_value = word_from[%w[print say die warn]]
+        letter_delimiter = ->(names) { "(?=\\s+[a-zA-Z0-9_])(?<=(?:#{no_division_expected}|#{word_before_value}\\s{1,200})(?:#{names}))\\s+([a-zA-Z0-9_])" }
+        string_with_letters = ->(names, scope, patterns) do
+            {
+                match: "#{quote_like}((?:#{names})#{letter_delimiter[names]})(#{up_to[2]})(\\2)",
+                name: scope,
+                captures: { "1" => { name: "punctuation.definition.string.begin.perl" }, "3" => { patterns: patterns }, "4" => { name: "punctuation.definition.string.end.perl" } },
+            }
+        end
+        grammar[:quote_like_with_letters] = {
+            patterns: [
+                *regex_operators.map do |name, scope|
+                    {
+                        match: "#{quote_like}(#{name})#{letter_delimiter[name]}#{up_to_delimiter}([a-z]*)",
+                        name: "#{scope}.simple-delimiter.perl",
+                        captures: { "1" => operator, "2" => quote, "3" => { patterns: [regexp] }, "4" => quote, "5" => modifiers },
+                    }
+                end,
+                *substitution_on_one_line["s", letter_delimiter["s"]],
+                transliteration_on_one_line["tr|y", letter_delimiter["tr|y"]],
+                string_with_letters["qq", "string.quoted.other.qq.perl", interpolated],
+                string_with_letters["qx", "string.interpolated.qx.perl", interpolated],
+                string_with_letters["qw?", "string.quoted.other.q.perl", []],
+            ]
+        }
+    #
     # builtins
     # 
         grammar[:special_identifiers] = [
@@ -424,37 +1101,211 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         ]
             
     #
+    # typeglobs
+    #
+        # only matches where Perl expects a value, because a "*" behind one is a multiplication: at the start of a line, behind an
+        # operator or an opening bracket, and behind a lowercase word, which is mostly a function
+        # takes no uppercase words, because those are mostly constants, like in "WIDTH *$height", and no builtins without arguments
+        # takes a function with its package as well, like in "Foo::bar &baz", and the class behind "new", like in "new IO::Pager *STDOUT", but
+        # not Time::HiRes::time, which has no arguments either
+        # checks for the "*" or "&" before this lookbehind, and limits how far back it looks, for the same reason as at the regexes
+        qualified_function_or_class_behind = "(?:^|[^\\w$@%&*>:#])(?:[\\w:]{0,100}::[a-z_]\\w{0,100}|new\\s{1,20}[A-Z][\\w:]{0,100})\\s"
+        value_expected = "(?<!(?:#{no_argument_builtin}|::time)#{spaces_behind})" \
+            "(?<=(?:^|[^\\w\\s)\\]}\"'`]|#{function_behind}|#{qualified_function_or_class_behind})#{spaces_behind})"
+        glob = ->(match) { { match: match, name: "variable.other.readwrite.global.glob.perl", captures: { "1" => { name: "punctuation.definition.variable.perl" } } } }
+        star_as_value = "(?=\\*)#{value_expected}(\\*)"
+        grammar[:typeglob] = {
+            patterns: [
+                glob["(?<=->|->\\s)(\\*(?:\\*|(?=\\{)))"],
+                # takes the old package separator "'" in names, like Test::More's *isn't, whose "'" would otherwise start a string
+                # takes only the "*" before "${", so that a variable like ${^LAST_FH} in *${^LAST_FH} is left to the variable rules
+                glob["#{star_as_value}(?:(?=\\$?\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::|'(?=[a-zA-Z_]))*)"],
+                # the typeglobs of punctuation variables, like *" and *^W, as in English.pm
+                glob["#{star_as_value}(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/:;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)"],
+            ]
+        }
+        # the array @$ and its last index $#$, which are only that where no name follows, because @$name is a dereference
+        grammar[:punctuation_array] = {
+            match: "(@|\\$#)\\$(?=\\s|[;,)}\\]]|$)",
+            name: "variable.other.readwrite.global.array.perl",
+            captures: { "1" => { name: "punctuation.definition.variable.perl" } },
+        }
+        # the hashes of punctuation variables, like %/ and %, which are a modulus behind a value
+        # leaves out quotes and brackets, which are more likely to be on their own, and "%=", which can continue the line before
+        grammar[:punctuation_hash] = {
+            match: "(?=%)#{value_expected}(%)(?:[&,.\\/:;<>?@\\\\|~]|\\$(?!\\{))(?=\\s|[;,)}{]|$)",
+            name: "variable.other.readwrite.global.hash.perl",
+            captures: { "1" => { name: "punctuation.definition.variable.perl" } },
+        }
+        # the same for "&", which is a bitwise "and" behind a value
+        # also takes "&" right before a name behind the filehandle of print, printf or say, and behind a "}" and a space, as in
+        # "print $fh &header()" and "grep { ... } &records(...)", because Perl reads both as calls (see "print $fh &sub" in toke.c)
+        print_handle = "(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100})"
+        call_after_handle_or_block = "(?<=(?:#{print_handle}|\\})\\s{1,20})(?=&[a-zA-Z_:])"
+        grammar[:ampersand_name] = {
+            # takes the old package separator as well, like in &main'name, because the "'" would otherwise start a string
+            match: "(?=&)(?:#{value_expected}|#{call_after_handle_or_block})(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::|'(?=[a-zA-Z_]))(?:\\w|::|'(?=[a-zA-Z_]))*)",
+            name: "entity.name.function.call.perl",
+            captures: { "1" => { name: "punctuation.definition.function.perl" } },
+        }
+        # names with spaces behind their sigil, like in "$ name", "$ {name}" and "\& name", which Perl reads as if they weren't there
+        # isn't part of :variable, because strings and regexes don't allow the spaces
+        # takes a "&" only behind a "\", because it is mostly a bitwise "and" otherwise
+        # also takes a "$" alone at the end of its line, whose name :name_on_next_line then takes
+        spaced_name = "(?:[a-zA-Z_]|::)(?:\\w|::)*"
+        sigil_scope = { name: "punctuation.definition.variable.perl" }
+        spaced_variable = ->(sigil, scope) do
+            { match: "(#{sigil})\\s+(?:#{spaced_name}|(\\{)\\s*#{spaced_name}\\s*(\\}))", name: scope, captures: { "1" => sigil_scope, "2" => sigil_scope, "3" => sigil_scope } }
+        end
+        grammar[:spaced_name] = {
+            patterns: [
+                spaced_variable["\\$", "variable.other.readwrite.global.perl"],
+                spaced_variable["@", "variable.other.readwrite.global.array.perl"],
+                { match: "(?<=\\\\\\s{0,20})(&)\\s+#{spaced_name}", name: "entity.name.function.call.perl", captures: { "1" => { name: "punctuation.definition.function.perl" } } },
+                { match: "(\\$)(?=\\s*$)", name: "variable.other.readwrite.global.perl", captures: { "1" => sigil_scope } },
+            ]
+        }
+        grammar[:name_on_next_line] = {
+            begin: "#{line_end}(?<=[$\\s]\\n)(?<=^(?:[^#]*[^\\w$@%&*#])?\\$\\s{0,20}\\n)",
+            end: "^(?!\\s*(?:[a-zA-Z_]|::))|(?<=\\S)",
+            patterns: [{ match: spaced_name, name: "variable.other.readwrite.global.perl" }],
+        }
+        # names with the old package separator, like Internals'SvREFCNT, getcwd'PARENT and isn't, whose "'" would otherwise start a string
+        # takes a lowercase name at the "'", because that is rarer than the start of a word, and a regex that starts there is tried less often
+        # checks the characters around the "'" first, because the full lookbehind is slow and would otherwise run at every quote
+        # leaves out file tests, like in -e'file'
+        # leaves out calls with a string, like greet'text' and greet'issue #5', which "use v5.42" allows: there, the quotes on the rest of the
+        # line only pair up when the "'" starts a string, and what follows the string can stand behind one
+        # takes a string that goes on in the next line only when the rest of the line is plain words, because the line doesn't show more
+        # never does either for contractions like isn't and don't, because isn't is common, and text that is colored as code has them, too
+        name_start = "(?:^|[^\\w$@%&*:'>-])"
+        lowercase_name_behind = "(?='[a-zA-Z_])(?<=\\w)(?<=#{name_start}(?:[a-zA-Z_]\\w{0,50}::){0,5}[a-z_]\\w{0,100})(?<!(?:#{name_start}|CORE::)(?:#{perl_keyword}))"
+        single_quoted_text = "(?>(?:[^'\\\\]|\\\\.)*)'"
+        opening_quote = "(?<=[\\s(,\\[{=<>~])'"
+        start_of_comment = "(?<=[;,(){}\\[\\]]|[;,(){}\\[\\]]\\s|\\s\\s|\\t)#"
+        only_paired_quotes = "(?>(?:[^'\"#\\\\]|\\\\.|(?!#{start_of_comment})#|\"(?>(?:[^\"\\\\]|\\\\.)*)\"|#{opening_quote}#{single_quoted_text})*)(?:#|$)"
+        behind_string = "\\s*(?:$|[;,.?:=)}\\]#]|(?:if|unless|while|until|for|foreach|and|or|xor|x|eq|ne|lt|gt|le|ge|cmp)\\b)"
+        plain_words = "[,.!?:]?\\s+(?!(?:#{perl_keyword})\\b)(?=\\w*[a-z])[a-zA-Z]\\w*(?!\\s*=>)[\\w\\s,.!?-]*$"
+        contraction = "(?<='[stdm]|'(?:ll|re|ve))"
+        name_in_package = "(?>'[a-zA-Z_]\\w*(?:(?:::|'(?=[a-zA-Z_]))\\w+)*)(?!')(?:#{contraction}|(?!#{plain_words})(?:(?=#{only_paired_quotes})|(?!#{single_quoted_text}#{behind_string})))"
+        grammar[:old_package_separator] = in_patterns[
+            match: "(?=[A-Z'])(?:(?<![\\w$@%&*:'])(?!CORE::)[A-Z]\\w*(?:::\\w+)*#{name_in_package}|#{lowercase_name_behind}#{name_in_package})"
+        ]
+        # the same for variables, like $main'name, and $'name, which is in main
+        # isn't part of :variable, because in strings like "$name's" the "'" is mostly meant as text, though Perl reads a package there as well
+        grammar[:old_package_variable] = {
+            match: "([$@])(?:[a-zA-Z_]\\w*(?:::\\w+)*)?(?:'[a-zA-Z_]\\w*)+",
+            name: "variable.other.readwrite.global.perl",
+            captures: { "1" => { name: "punctuation.definition.variable.perl" } },
+        }
+        # the filehandle "_" behind a file test, stat or lstat, which reuses the result of the last one, in the scope of STDERR and friends
+        grammar[:stat_filehandle] = {
+            match: "(?=_(?!\\w))(?<=(?:^|[^\\w-])-[rwxoRWXOezsfdlpSbcugktTBAMC]\\s{1,20}|\\bl?stat\\s{0,20}\\(?\\s{0,20})_",
+            name: "support.function.perl",
+        }
+    #
+    # words quoted by "=>" or by the braces of a hash subscript
+    #
+        # starts at the spaces before the word, because the rules for control flow keywords do too and would otherwise take "if =>" first
+        # leaves out Foo::Bar, because "=>" doesn't quote names with "::"
+        grammar[:word_before_fat_comma] = Pattern.new(/\s*+/).then(
+            match: /(?<![\w$@%&*:])-?(?!\d)\w+(?=\s*=>)/,
+            tag_as: "constant.other.key",
+        )
+        arrow = Pattern.new(match: /->/, tag_as: "keyword.operator.comparison") # the same as for other arrows
+        # only matches behind a variable, an arrow or another subscript, because the word in a block, like in "sub { shift }", is code
+        # starts with a lookahead for the first character, for the same reason as the version numbers
+        grammar[:hash_subscript] = lookAheadFor(/[$@%*\-{]/).then(
+            Pattern.new(
+                match: /[$@%*](?:[\w:$]*\w(?:::)?|\^\w|[+\-!])/,
+                # the operators are for the "*" in "$width *$size{x}"
+                includes: [ :special_identifiers, :typeglob, :variable, :hash_variable, :operators ],
+            ).or(
+                arrow.then(/\s*/)
+            ).or(
+                lookBehindFor(/[\]}]|->[@%*]/)
+            )
+        ).then(
+            match: /\{/,
+            tag_as: "punctuation.section.curly-brackets",
+        ).then(/\s*/).then(
+            match: /-?(?!\d)\w+/,
+            tag_as: "constant.other.key",
+        ).then(/\s*/).then(
+            match: /\}/,
+            tag_as: "punctuation.section.curly-brackets",
+        )
+    #
     # operators
     #
         grammar[:keyword_operators] = [ Pattern.new(match: variableBounds[@tokens.that(:areOperatorAliases)], tag_as: "keyword.operator.alias.$match") ]
+        # x is not in tokens.rb, because those operators also match inside words, and "prefix" or { x => 1 } are no repetition
+        # only takes an x before a "(" when a value stands in front of it, because it is a function call otherwise
+        grammar[:repetition] = Pattern.new(
+            match: /(?<!->)\bx(?=\d+\b|\b)(?!\d*\s*(?:=>|\}|\())|(?<=[\w"'`)\]}]|[\w"'`)\]}]\s)x(?=\s*\()/,
+            tag_as: "keyword.operator.arithmetic",
+        ).maybe(
+            match: /\d+/,
+            tag_as: "constant.numeric.decimal",
+        )
+        # leaves a "%" after a "}" to :hash_variable, because "map { ... } %$hash" is far more common than "$hash{key} %$number"
+        grammar[:modulus] = Pattern.new(
+            Pattern.new(
+                match: /[$@][\w:$#]*\w/,
+                includes: [ :variable ],
+            ).or(
+                lookBehindFor(/[)\]]/)
+            )
+        ).then(/\s*/).then(
+            match: /%(?!=)/,
+            tag_as: "keyword.operator.arithmetic",
+        )
+        # takes a "<" for the start of a read or a pattern where no term stands before it, at the start of a line, and behind the words that
+        # often stand before one, because "<" behind other words is mostly a comparison
+        # takes the statement modifiers and word operators only behind a space, because in $hash{if} < 5 they are a key
+        # allows spaces back to the start of the line, because the rule for leading tabs takes an indentation of 4 spaces first
+        # includes the builtins that often have a line read from a handle as their one argument, because Perl takes no comparison behind them
+        read_before = %w[print say return unlink sort reverse scalar defined length lc uc lcfirst ucfirst quotemeta int hex oct ord chr die warn eval]
+        read_after_space = %w[while until for foreach if unless and or not eq ne lt gt le ge cmp]
+        # takes only a plain read, like <DATA>, behind the filehandle of print, printf or say, because the variable there is mostly a value
+        read_expected = "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:#{read_before.join("|")}))|(?<=\\s(?:#{read_after_space.join("|")}))|(?<=#{print_handle})(?=\\s{1,20}<\\$?[\\w:]*>))\\s{0,20}"
+        # Perl reads the pattern in <*.c *.h> like a double-quoted string, but takes <STDIN>, <$handle> and <> for reads from a handle
+        grammar[:file_glob] = in_patterns[
+            match: "#{read_expected}(<)((?!\\$?[\\w:]*>)(?![<=\\s])(?:[^<>;\\n-]|-(?!>))+)(>)",
+            captures: {
+                "1" => { name: "punctuation.definition.string.begin.perl string.quoted.other.glob.perl" },
+                "2" => { name: "string.quoted.other.glob.perl", patterns: interpolated },
+                "3" => { name: "punctuation.definition.string.end.perl string.quoted.other.glob.perl" },
+            },
+        ]
+        # reads from the files in @ARGV like <>, and is never an operator, because nothing can stand between "<<" and ">>"
+        grammar[:safe_readline] = { match: "<<>>", name: "meta.readline.perl punctuation.separator.readline.perl" }
         # leaves out the word operators, like "eq" and "and", which :keyword_operators takes
         symbol_operators = ->(*adjectives, scope) { Pattern.new(match: @tokens.that(*adjectives, not(:areOperatorAliases)), tag_as: scope) }
         grammar[:operators] = [
-            PatternRange.new(
-                tag_content_as: "meta.readline.perl", # this ".perl" is a workaround for a bug in ruby_grammar_builder
-                start_pattern: Pattern.new(
-                    lookBehindToAvoid(/\s|\w|</).then(std_space).then(
-                        match: /</,
-                        tag_as: "punctuation.separator.readline",
-                    ).lookAheadToAvoid(/<|\=/)
-                ),
-                end_pattern: Pattern.new(
-                    match: />/,
-                    tag_as:"punctuation.separator.readline",
-                ),
-                includes: [ :$initial_context ]
-            ),
+            :file_glob,
+            # only matches with the closing ">" on the same line, because "<" in "$hash{size} < 5" would otherwise start a range that never ends
+            {
+                begin: "#{read_expected}(<)(?=(?![<=\\s])(?:[^<>;-]|-(?!>))*>)",
+                end: ">",
+                beginCaptures: { "1" => { name: "punctuation.separator.readline.perl" } },
+                endCaptures: { "0" => { name: "punctuation.separator.readline.perl" } },
+                name: "meta.readline.perl",
+                patterns: [{ include: "$self" }],
+            },
             symbol_operators[:areComparisonOperators, "keyword.operator.comparison"],
             symbol_operators[:areAssignmentOperators, "keyword.operator.assignment"],
             symbol_operators[:areLogicalOperators, "keyword.operator.logical"],
             symbol_operators[:areArithmeticOperators, not(:areAssignmentOperators), "keyword.operator.arithmetic"],
             symbol_operators[:areBitwiseOperators, not(:areAssignmentOperators), "keyword.operator.bitwise"],
             symbol_operators[:areOperators, "keyword.operator"],
+            # ":" is not in tokens.rb, because those operators also match inside "::"
+            Pattern.new(match: /(?<!:):(?!:)/, tag_as: "keyword.operator"),
         ]
     #
     # state
     #
-        grammar[:storage_declares] = Pattern.new(match: /\b(?:my|our|local|state)\b/, tag_as: "storage.modifier.$match")
+        grammar[:storage_declares] = Pattern.new(match: /\b(?<!::)(?:my|our|local|state)\b/, tag_as: "storage.modifier.$match")
     #
     # punctuation
     #
@@ -474,42 +1325,62 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
     # 
     # imports
     # 
+        # keeps the last "$" of a prototype, like in "use autouse Foo => qw( bar(&$) )", from being read as the variable $)
+        nested_in_import = [{ include: "#nested_parens_in_import" }, { match: "\\$(?=\\))" }, { include: "#variable" }, { include: "#hash_variable" }]
+        grammar[:nested_parens_in_import] = { patterns: [{ begin: "\\(", end: "\\)", patterns: nested_in_import }] }
         grammar[:using_statement] = PatternRange.new(
             tag_as: "meta.import",
             start_pattern: Pattern.new(
                 Pattern.new(
-                    match: /use/,
+                    match: /(?<![\w$@%&*:>-])use\b/,
                     tag_as: "keyword.other.use"
                 ).then(std_space).then(
-                    match: /[\w\.]+/,
-                    tag_as: "entity.name.package",
+                    Pattern.new(
+                        match: /v?\d[\w.]*/,
+                        tag_as: "constant.numeric.version",
+                    ).or(
+                        match: /[\w\.]+/,
+                        tag_as: "entity.name.package",
+                    )
                 )
             ),
-            end_pattern: grammar[:semicolon],
+            # also ends at the bracket around it, like in "BEGIN { use Foo }"
+            end_pattern: grammar[:semicolon].or(lookAheadFor(/\}/)),
             includes: [
                 Pattern.new(
                     match: /::/,
                     tag_as: "punctuation.separator.resolution"
                 ),
-                # qw()
+                # has to come before the general rules, because the parts of a package name can be keywords, like in Foo::sort
+                Pattern.new(
+                    match: /(?<=::)\w+/,
+                    tag_as: "entity.name.package",
+                ),
+                # has a rule of its own because of the variables, like in "use vars qw( $x @y )"
                 PatternRange.new(
+                    tag_as: "string.quoted.other.q-paren",
                     start_pattern: Pattern.new(
-                        Pattern.new(
-                            match: /qw/,
-                            tag_as: "entity.name.function.special"
-                        ).then(std_space).then(
-                            match: /\(/,
-                            tag_as: "punctuation.section.block.function.special",
-                        )
+                        match: /\bqw\s*\(/,
+                        tag_as: "punctuation.definition.string.begin",
                     ),
                     end_pattern: Pattern.new(
                         match: /\)/,
-                        tag_as: "punctuation.section.block.function.special",
+                        tag_as: "punctuation.definition.string.end",
                     ),
                     includes: [
-                        :variable
+                        # keeps the ")" of words like :experimental(cancel) from ending the list
+                        :nested_parens_in_import,
+                        :variable,
+                        :hash_variable,
                     ]
                 ),
+                # colors "-word" as a string, like in "use Mojo::Base -strict", because Perl reads it as "-word" unless a sub of that name is
+                # declared, which import lists practically never refer to
+                Pattern.new(
+                    match: /(?<=[\s,(\[]|=>)-[a-zA-Z_]\w*\b(?!\s*\()/,
+                    tag_as: "constant.other.key",
+                ),
+                :$initial_context,
             ]
         )
     # 
@@ -524,23 +1395,83 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         ]
         grammar[:if_statement]    = c_style_control("if")
         grammar[:elsif_statement] = c_style_control("elsif")
-        grammar[:else_statement]  = c_style_control("else")
+        grammar[:else_statement]  = c_style_control("else", followed_by: /(?=\{|$)/)
         grammar[:while_statement] = c_style_control("while")
-        grammar[:for_statement]   = c_style_control("for")
+        grammar[:for_statement]   = c_style_control("for", followed_by: /(?=\(|$|(?:my|our|state)\b|\\?\$\w+\s*\()/)
+    # 
+    # newer keywords
+    #
+        # match these only with the code that follows the keyword, because subs often have the same names, like in any(@list) or class($x)
+        not_in_a_name = Pattern.new(/(?<![a-zA-Z0-9_:$@%&])/)
+        attribute = Pattern.new(
+            match: /:/,
+            tag_as: "punctuation.definition.attribute entity.name.attribute"
+        ).then(std_space).then(
+            match: @variable,
+            tag_as: "entity.name.attribute",
+        ).then(std_space)
+        grammar[:newer_keywords] = [
+            Pattern.new(
+                match: not_in_a_name.then(/(?:try|catch|finally|defer)(?=\s*(?:\{|$))|catch(?=\s*\(.*\)\s*(?:\{|$))/),
+                tag_as: "keyword.control",
+            ),
+            Pattern.new(
+                match: not_in_a_name.then(/(?:any|all)(?=\s*\{)/),
+                tag_as: "support.function",
+            ),
+            # goes on to the block, the ";" or the value, to take the attributes in between, like :isa(Base) and :param
+            PatternRange.new(
+                start_pattern: not_in_a_name.then(
+                    match: /class|role/,
+                    tag_as: "keyword.control",
+                ).then(/\s+/).then(
+                    match: /[a-zA-Z_]\w*(?:::\w+)*/,
+                    tag_as: "entity.name.type.class",
+                ).then(/(?=\s*(?:[;{]|:(?!:)|$)|\s+v?\d)/),
+                end_pattern: lookAheadFor(/[;{]/).or(/$/),
+                includes: [ attribute, :$initial_context ],
+            ),
+            PatternRange.new(
+                start_pattern: Pattern.new(match: not_in_a_name.then(/field(?=\s+[$@%]\w)/), tag_as: "storage.modifier"),
+                end_pattern: lookAheadFor(/[;{=]|\/\/=|\|\|=/).or(/$/),
+                includes: [ attribute, :$initial_context ],
+            ),
+            Pattern.new(
+                match: /(?<=[\s)\]}])isa(?=\s+[a-zA-Z_$(:])/,
+                tag_as: "keyword.operator.alias.isa",
+            ),
+        ]
+    #
+    # moose keywords
+    #
+        # match these only at the start of a line and with typical arguments, because subs and hash keys often have the same names, like in before($x) or with => 1
+        grammar[:moose_keywords] = Pattern.new(/^\s*/).then(
+            match: /has|extends|with|before|after|around|override|augment|requires|excludes|subtype|coerce|enum/,
+            tag_as: "support.function",
+        ).then(/(?=\s+(?:['"\[$]|qw\b|\w+\s*=>))/)
     #
     # function definition
-    #
+    # 
         # see https://perldoc.perl.org/perlsub.html
-        grammar[:parameters] = bracketed(/\(/, /\)/, "punctuation.section.parameters")
+        grammar[:parameters] = bracketed(/\(/, /\)/, "punctuation.section.parameters", [:parameter_without_name, :$initial_context])
+        prototype_sigil = "variable.other.readwrite.global.prototype.perl"
+        # colors a prototype like a string, because its characters are a code for the arguments that the sub takes, not variables
+        # takes only the parentheses behind "sub" and its name and in :prototype(...), because the ones behind "method" are a signature
+        grammar[:prototype] = in_patterns[
+            match: "(?=\\()(?<=(?:^|[^\\w$@%&])sub(?:\\s{1,20}[\\w:']{1,200})?#{spaces_behind}|:\\s{0,20}prototype)(\\()[$@%&*+_;\\\\\\[\\]\\s]*(\\))",
+            name: "string.quoted.other.prototype.perl",
+            captures: { "1" => { name: "punctuation.definition.string.begin.perl" }, "2" => { name: "punctuation.definition.string.end.perl" } },
+        ]
+        # matches the "$" in things like ($self, $), because $) is a variable as well and would hide the end of the parameters
+        grammar[:parameter_without_name] = { match: "(?=[$@%])(?<=[(,]#{spaces_behind})[$@%](?=\\s*[,)=])", name: prototype_sigil }
         grammar[:function_definition] = PatternRange.new(
             start_pattern: Pattern.new(
-                Pattern.new(
-                    match: /sub/,
-                    tag_as: "storage.type.sub",
-                ).then(std_space).maybe(
-                    match: @variable,
-                    tag_as: "entity.name.function.definition",
-                )
+                match: Pattern.new(variableBounds[/sub/]).or(not_in_a_name.then(/method(?=\s+[a-zA-Z_]\w*\s*(?:[;{(]|:(?!:)|$)|\s*\{)/)),
+                tag_as: "storage.type.sub",
+            ).then(std_space).maybe(
+                # takes the package with the name, as in "sub Some::Package::name" or the old "sub Some'name", because the "::" would otherwise start attributes
+                match: variableBounds[/(?:::)?[a-zA-Z_]\w*(?:(?:::|'(?=[a-zA-Z_]))\w+)*/],
+                tag_as: "entity.name.function.definition",
             ),
             end_pattern: Pattern.new(match: /\}/, tag_as: "punctuation.section.block.function").or(grammar[:semicolon]),
             includes: [
@@ -549,39 +1480,61 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                     end_pattern: lookAheadFor(/\}/),
                     includes: [ :$initial_context ],
                 ),
+                :prototype,
                 :parameters,
-                Pattern.new(
-                    Pattern.new(
-                        match: /:/,
-                        tag_as: "punctuation.definition.attribute entity.name.attribute"
-                    ).then(std_space).then(
-                        match: @variable,
-                        tag_as: "entity.name.attribute",
-                    ).then(std_space)
-                ),
+                attribute,
                 # todo: make this more restrictive
                 :$initial_context
             ]
         )
-        grammar[:function_call] = PatternRange.new(
-            start_pattern: Pattern.new(
-                Pattern.new(
-                    match: @variable,
-                    tag_as: "entity.name.function.call",
-                    word_cannot_be_any_of: %w[qq qw q m qr s tr y], # see https://perldoc.perl.org/perlop.html#Quote-and-Quote-like-Operators
-                ).then(std_space).then(
-                    match: /\(/,
-                    tag_as: "punctuation.section.arguments",
-                )
-            ),
-            end_pattern: Pattern.new(match: /\)/, tag_as: "punctuation.section.arguments"),
-            includes: [ :$initial_context ]
-        )
+        # the arguments in parentheses behind the name of a function or method
+        arguments_behind = ->(name) do
+            PatternRange.new(
+                start_pattern: name.then(match: /\(/, tag_as: "punctuation.section.arguments"),
+                end_pattern: Pattern.new(match: /\)/, tag_as: "punctuation.section.arguments"),
+                includes: [ :$initial_context ]
+            )
+        end
+        # the names of subs like main::q, whose "(" would otherwise start a string
+        grammar[:sub_named_like_quote] = in_patterns[match: "(?<=::)(?:q[qw]?|(qx))(?!\\w)", captures: { "1" => { name: "entity.name.function.call.perl" } }]
+        # see https://perldoc.perl.org/perlop.html#Quote-and-Quote-like-Operators
+        quote_like_operators = %w[qq qw q m qr s tr y]
+        grammar[:function_call] = arguments_behind[
+            Pattern.new(match: @variable, tag_as: "entity.name.function.call", word_cannot_be_any_of: quote_like_operators).then(std_space)
+        ]
+        # the last part of a name like Foo::print, but not of CORE::print, which is the builtin
+        # leaves out names that start with a capital letter, because Foo::STDERR and friends are filehandles
+        qualified_name = /(?<=::)(?<!CORE::|CORE::GLOBAL::)[a-z]\w*/
+        grammar[:qualified_function_call] = arguments_behind[Pattern.new(match: qualified_name, tag_as: "entity.name.function.call").then(/\s*/)]
+        grammar[:qualified_name] = in_patterns[match: qualified_name.source]
+        # starts at the arrow, because the rules for quote-like operators would otherwise take "->q" first
+        # takes the old package separator as well, like in ->SUPER'new, because the "'" would otherwise start a string
+        package = /\s*(?:[a-zA-Z_][a-zA-Z0-9_]*(?:::|'(?=[a-zA-Z_])))*/
+        method_behind = ->(start) do
+            [
+                arguments_behind[start.then(match: part_of_a_variable, tag_as: "entity.name.function.call").then(/\s*/)],
+                start.then(part_of_a_variable),
+            ]
+        end
+        grammar[:method_name] = method_behind[Pattern.new(package)]
+        comment = { name: "comment.line.number-sign.perl" }
+        grammar[:method_call] = [
+            *method_behind[arrow.then(package)],
+            # an arrow at the end of its line, with the method on a later one, which can be named like a quote-like operator as well
+            # ends right at the start of a line when something else follows there, and otherwise directly behind the method
+            in_patterns[
+                begin: "(->)\\s*(#.*)?\\n",
+                end: "^(?=\\s*[^\\s\\w#])|(?<=\\S)",
+                beginCaptures: { "1" => { name: "keyword.operator.comparison.perl" }, "2" => comment },
+                patterns: [{ match: "^\\s*(#.*)?\\n", captures: { "1" => comment } }, { include: "#method_name" }],
+            ],
+        ]
     #
     # Labels
-    #
+    # 
         grammar[:label] = Pattern.new(
-            Pattern.new(/^/).then(std_space).then(
+            # leaves out the quote-like operators, because these take the ":" for their delimiter
+            Pattern.new(/^/).then(std_space).then(/(?!(?:#{quote_like_operators.join("|")}):)/).then(
                 tag_as: "entity.name.label",
                 match: @variable,
             ).then(@word_boundary).then(
