@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3
+
+- The README says how Caravan gets along with Perl Navigator, Perl::LanguageServer and perl-lsp-rs
+
 ## 2.0.2
 
 - Running "Apply Notepad++ish colors" or "Apply Catppuccin Mocha colors" again now removes the light gutter for dark themes that 2.0.0 set
