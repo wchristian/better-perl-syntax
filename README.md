@@ -2,15 +2,15 @@
 
 > ## Made by Jeff Hykin, continued by Mithaldu
 >
-> Perl Syntax Caravan is **[Better Perl Syntax](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-perl-syntax) by [Jeff Hykin](https://github.com/jeff-hykin)**, with more fixes on top. Jeff wrote the grammar, the Ruby library it is built with (together with Matthew Fosdick), the build, the tests and the original extension, and without that work this one wouldn't exist. All the fixes here are offered back to him in [a pull request](https://github.com/jeff-hykin/better-perl-syntax/pull/47).
+> Perl Syntax Caravan is **[Better Perl Syntax](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-perl-syntax) by [Jeff Hykin](https://github.com/jeff-hykin)**, with more fixes on top. Jeff wrote the grammar, the Ruby library it is built with (together with Matthew Fosdick), the build, the tests and the original extension, and without that work Caravan wouldn't exist. All the fixes here are offered back to him in [a pull request](https://github.com/jeff-hykin/better-perl-syntax/pull/47).
 >
-> **If this extension makes your Perl look better, please thank Jeff: [sponsor him on GitHub](https://github.com/sponsors/jeff-hykin)**, and have a look at [his other extensions](https://marketplace.visualstudio.com/publishers/jeff-hykin).
+> **If Caravan makes your Perl look better, please thank Jeff: [sponsor him on GitHub](https://github.com/sponsors/jeff-hykin)**, and have a look at [his other extensions](https://marketplace.visualstudio.com/publishers/jeff-hykin).
 
-**Install only one of the two.** This extension and Better Perl Syntax both provide the grammar for Perl, and VS Code only uses one of them, so disable or uninstall Better Perl Syntax before you install this one. Jeff's [Better Syntax Megapack](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-syntax) includes Better Perl Syntax, so if you have the megapack, disable Better Perl Syntax there.
+**Install only one of the two.** Caravan and Better Perl Syntax both provide the grammar for Perl, and VS Code only uses one of them, so disable or uninstall Better Perl Syntax before you install Caravan. Jeff's [Better Syntax Megapack](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-syntax) includes Better Perl Syntax, so if you have the megapack, disable Better Perl Syntax there.
 
 ## What Does This Do?
 
-This enables your theme to color your Perl code better. Themes color code by "TextMate scopes", and this extension adds and improves the scopes in Perl code, which should improve the way your code looks.
+This enables your theme to color your Perl code better. Themes color code by "TextMate scopes", and Caravan adds and improves the scopes in Perl code, which should improve the way your code looks.
 
 NOTE: The default VS Code theme does not color much. Use a theme like one of the following to benefit from the changes, or the colors described in "Notepad++ish and Catppuccin Mocha Colors" below:
 - [Material Theme](https://marketplace.visualstudio.com/items?itemName=Equinusocio.vsc-material-theme)
@@ -23,13 +23,13 @@ NOTE: The default VS Code theme does not color much. Use a theme like one of the
 
 ## How Do I Use It?
 
-Install the extension, and the changes apply to all Perl files.
+Install Caravan, and the changes apply to all Perl files.
 
 Before                     | After
 :-------------------------:|:-------------------------:
-![The same Perl code colored by VS Code's own Perl grammar](documentation/images/screenshot-before.png) | ![The same Perl code colored by this extension](documentation/images/screenshot-after.png)
+![The same Perl code colored by VS Code's own Perl grammar](documentation/images/screenshot-before.png) | ![The same Perl code colored by Caravan](documentation/images/screenshot-after.png)
 
-Each picture shows VS Code's Light Modern theme on the left and Dark Modern on the right. Before: VS Code's own Perl grammar. After: this extension, with its Notepad++ish colors on the left and Catppuccin Mocha colors on the right.
+Each picture shows VS Code's Light Modern theme on the left and Dark Modern on the right. Before: VS Code's own Perl grammar. After: Caravan, with its Notepad++ish colors on the left and Catppuccin Mocha colors on the right.
 
 ## What Is Different From VS Code's Own Perl Colors?
 
@@ -56,7 +56,7 @@ Some Perl can only be parsed by running it, such as a `/` after a word that may 
 
 ## Notepad++ish and Catppuccin Mocha Colors
 
-The command "Perl Syntax Caravan: Apply Notepad++ish colors", in the command palette and in the extension's context menu, writes colors modelled on Notepad++'s default look into your user settings. It switches to the Light Modern theme, turns off bracket pair colorization, and adds token colors for Perl and many other languages. Before it replaces settings you already have, it asks. Your own token color rules stay, except those for the same scopes.
+The command "Perl Syntax Caravan: Apply Notepad++ish colors", in the command palette and in Caravan's context menu in the Extensions view, writes colors modelled on Notepad++'s default look into your user settings. It switches to the Light Modern theme, turns off bracket pair colorization, and adds token colors for Perl and many other languages. Before it replaces settings you already have, it asks. Your own token color rules stay, except those for the same scopes.
 
 The command "Perl Syntax Caravan: Apply Catppuccin Mocha colors" does the same for dark themes: it switches to the Dark Modern theme with [Catppuccin Mocha](https://catppuccin.com/palette/)'s background, and colors the same kinds of tokens as the Notepad++ish colors with the Mocha colors that Catppuccin gives them. Both sets can be in your settings at once, so switching between a light and a dark theme switches between them.
 
@@ -68,7 +68,7 @@ perl-lsp-rs highlights code through its language server too, and until [Effortle
 
 ## Problems and Wishes
 
-Please report wrong colors in [this extension's issues](https://github.com/wchristian/better-perl-syntax/issues), with a short piece of code that shows them.
+Please report wrong colors in [Caravan's issues](https://github.com/wchristian/better-perl-syntax/issues), with a short piece of code that shows them.
 
 ## Contributing
 
