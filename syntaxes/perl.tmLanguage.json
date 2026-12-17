@@ -6608,7 +6608,7 @@
           }
         },
         {
-          "match": "(?=\\*)(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})(\\*)(?:(?=\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::)*)",
+          "match": "(?=\\*)(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})(\\*)(?:(?=\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::|'(?=[a-zA-Z_]))*)",
           "name": "variable.other.readwrite.global.glob.perl",
           "captures": {
             "1": {

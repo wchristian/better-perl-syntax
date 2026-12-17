@@ -876,7 +876,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         grammar[:typeglob] = {
             patterns: [
                 glob["(?<=->|->\\s)(\\*(?:\\*|(?=\\{)))"],
-                glob["#{star_as_value}(?:(?=\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::)*)"],
+                # takes the old package separator "'" in names, like Test::More's *isn't, whose "'" would otherwise start a string
+                glob["#{star_as_value}(?:(?=\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::|'(?=[a-zA-Z_]))*)"],
                 # the typeglobs of punctuation variables, like *" and *^W, as in English.pm
                 glob["#{star_as_value}(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)"],
             ]
