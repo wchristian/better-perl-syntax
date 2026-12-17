@@ -36,6 +36,25 @@ const mochaFor = {
     "#6666cc": mocha.lavender, // Perl hashes
 };
 
+// Colors kinds of token that the Notepad++ish colors leave to Light Modern as Catppuccin's own Mocha theme does, because Dark Modern's
+// colors for them, such as orange regex groups, don't fit the palette.
+const leftToLightModern = [
+    { "scope": "entity.name.label", "settings": { "foreground": mocha.text } },
+    { "scope": "keyword.control.anchor.regexp", "settings": { "foreground": mocha.mauve } },
+    {
+        "scope": ["punctuation.definition.group.regexp", "constant.character.character-class.regexp", "constant.other.character-class.set.regexp"],
+        "settings": { "foreground": mocha.green }
+    },
+    { "scope": "constant.other.character-class.range.regexp", "settings": { "foreground": mocha.rosewater } },
+    { "scope": "punctuation.definition.character-class.regexp", "settings": { "foreground": mocha.yellow } },
+    {
+        "scope": ["keyword.operator.quantifier.regexp", "keyword.operator.or.regexp", "keyword.operator.negation.regexp"],
+        "settings": { "foreground": mocha.teal }
+    },
+    { "scope": "markup.bold", "settings": { "foreground": mocha.red, "fontStyle": "bold" } },
+    { "scope": "markup.italic", "settings": { "foreground": mocha.red, "fontStyle": "italic" } },
+];
+
 module.exports = {
     "workbench.colorTheme": "Dark Modern",
     "workbench.colorCustomizations": {
@@ -47,6 +66,7 @@ module.exports = {
             "textMateRules": [
                 { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": mocha.overlay2 } },
                 ...recolored(notepadish["editor.tokenColorCustomizations"]["[*Light*]"].textMateRules),
+                ...leftToLightModern,
             ]
         },
     },
