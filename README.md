@@ -60,6 +60,12 @@ The command "Perl Syntax Caravan: Apply Notepad++ish colors", in the command pal
 
 The command "Perl Syntax Caravan: Apply Catppuccin Mocha colors" does the same for dark themes: it switches to the Dark Modern theme with [Catppuccin Mocha](https://catppuccin.com/palette/)'s background, and colors the same kinds of tokens as the Notepad++ish colors with the Mocha colors that Catppuccin gives them. Both sets can be in your settings at once, so switching between a light and a dark theme switches between them.
 
+## Other Perl Extensions
+
+Perl Navigator and Perl::LanguageServer work alongside Caravan without changing its highlighting. Perl Navigator brings its own Perl grammar, but when both are installed, VS Code uses Caravan's.
+
+perl-lsp-rs highlights code through its language server too, and until [EffortlessMetrics/perl-lsp#10191](https://github.com/EffortlessMetrics/perl-lsp/issues/10191) is fixed, it highlights whole function calls, arguments included, like the function name. To see Caravan's highlighting there, set `"perl-lsp.enableSemanticTokens": false`.
+
 ## Problems and Wishes
 
 Please report wrong colors in [this extension's issues](https://github.com/wchristian/better-perl-syntax/issues), with a short piece of code that shows them.
