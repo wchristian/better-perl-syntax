@@ -2,7 +2,7 @@
 module.exports = {
     "workbench.colorTheme": "Light Modern",
     "workbench.colorCustomizations": {
-        "editorGutter.background": "#eee"
+        "[*Light*]": { "editorGutter.background": "#eee" }
     },
     "editor.bracketPairColorization.enabled": false,
     "editor.tokenColorCustomizations": {
