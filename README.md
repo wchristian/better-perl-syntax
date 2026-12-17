@@ -2,7 +2,7 @@
 
 > ## Made by Jeff Hykin, continued by Mithaldu
 >
-> Perl Syntax Caravan is **[Better Perl Syntax](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-perl-syntax) by [Jeff Hykin](https://github.com/jeff-hykin)**, with more fixes on top. Jeff wrote the grammar, the Ruby library it is built with, the build, the tests and the original extension, and without that work this one wouldn't exist. All the fixes here are offered back to him in [a pull request](https://github.com/jeff-hykin/better-perl-syntax/pull/47).
+> Perl Syntax Caravan is **[Better Perl Syntax](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-perl-syntax) by [Jeff Hykin](https://github.com/jeff-hykin)**, with more fixes on top. Jeff wrote the grammar, the Ruby library it is built with (together with Matthew Fosdick), the build, the tests and the original extension, and without that work this one wouldn't exist. All the fixes here are offered back to him in [a pull request](https://github.com/jeff-hykin/better-perl-syntax/pull/47).
 >
 > **If this extension makes your Perl look better, please thank Jeff: [sponsor him on GitHub](https://github.com/sponsors/jeff-hykin)**, and have a look at [his other extensions](https://marketplace.visualstudio.com/publishers/jeff-hykin).
 

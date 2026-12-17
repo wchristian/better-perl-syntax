@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- `*isn't` no longer starts a string that runs to the next quote
+- `<<` inside `q(...)` and similar quotes no longer starts a heredoc on the next line
+- "Apply Notepad++ish colors" no longer gives dark themes a light gutter
+
 ## 2.0.0
 
 The first release of Perl Syntax Caravan, which continues [Better Perl Syntax](https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-perl-syntax) 1.0.17 by Jeff Hykin.
