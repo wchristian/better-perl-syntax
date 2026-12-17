@@ -31,11 +31,18 @@ async function applyColors({ name, file }) {
     vscode.window.showInformationMessage(`The ${name} colors are set.`);
 }
 
+// Entries that older versions of these commands wrote and that are wrong now, removed when the colors are applied again, because the merge
+// below keeps every entry it doesn't set itself. 2.0.0 set the gutter for all themes, which made it light in dark themes.
+const outdatedEntries = {
+    "workbench.colorCustomizations": { "editorGutter.background": "#eee" },
+};
+
 function findChanges(configuration, colorSettings) {
     return Object.entries(colorSettings)
         .map(([name, value]) => {
             const current = configuration.inspect(name).globalValue;
-            return { name, current, wanted: withOtherEntriesKept(current, value) };
+            const merged = withOtherEntriesKept(current, value);
+            return { name, current, wanted: withoutOutdatedEntries(merged, outdatedEntries[name]) };
         })
         .filter(({ current, wanted }) => !isDeepStrictEqual(current, wanted));
 }
@@ -55,6 +62,13 @@ function withOtherRulesKept(current, rules) {
     const scopesOf = rule => [rule.scope].flat().flatMap(scope => String(scope).split(",")).map(scope => scope.trim());
     const ours = new Set(rules.flatMap(scopesOf));
     return [...current.filter(rule => !scopesOf(rule).some(scope => ours.has(scope))), ...rules];
+}
+
+function withoutOutdatedEntries(value, outdated) {
+    if (!outdated) return value;
+    const kept = { ...value };
+    for (const [key, entry] of Object.entries(outdated)) if (isDeepStrictEqual(kept[key], entry)) delete kept[key];
+    return kept;
 }
 
 async function confirmReplacing(names) {
