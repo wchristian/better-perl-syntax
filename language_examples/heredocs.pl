@@ -69,3 +69,7 @@ ONE
 Dear $name
 TWO
 $name = 1;
+
+# a "<<" in a string from q(), qq{} and friends, which starts no heredoc
+$code = q($_=<<'';y;a;b;);
+$name = 1;

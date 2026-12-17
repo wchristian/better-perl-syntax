@@ -472,10 +472,12 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # the whole line to find it
         # uses \Z, because vscode-textmate turns \z into "$(?!\n)(?<!\n)", which never matches behind a "\n"
         line_end = "\\n\\Z"
+        # a q(), qq{}, qw[] or qx() that is still open, because a "<<" in it, like in q($_=<<'';y;...), is part of the string
+        in_q_string = "(?:^|[^\\w$@%&>:])q[qwx]?\\s*(?:\\((?:[^()\\\\\\n]|\\\\.)*|\\{(?:[^{}\\\\\\n]|\\\\.)*|\\[(?:[^\\[\\]\\\\\\n]|\\\\.)*)"
         heredoc_text = ->(label, name, patterns) do
             {
                 # looks for any "<<" first, because the whole check is slow and would otherwise run at the end of every line
-                begin: "#{line_end}(?<=<<.*\\n)(?<=#{before_marker}<<(~?)(?:#{label})#{after_last_marker})",
+                begin: "#{line_end}(?<=<<.*\\n)(?<!#{in_q_string}<<.*\\n)(?<=#{before_marker}<<(~?)(?:#{label})#{after_last_marker})",
                 # only allows spaces before the label when the first group is "~", because "(?!)" never matches
                 end: "^(?:(?!\\1)\\s*)?\\2\\3\\4$",
                 endCaptures: { "0" => { name: "punctuation.definition.string.perl string.unquoted.heredoc.perl" } },
