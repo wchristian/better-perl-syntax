@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- Running "Apply Notepad++ish colors" or "Apply Catppuccin Mocha colors" again now removes the light gutter for dark themes that 2.0.0 set
+
 ## 2.0.1
 
 - `*isn't` no longer starts a string that runs to the next quote
