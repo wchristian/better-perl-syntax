@@ -2,7 +2,7 @@
     "name": "perl-syntax-caravan",
     "displayName": "Perl Syntax Caravan",
     "description": "Modern Perl syntax highlighter: class, try, async, heredocs, regexes and more. Based on Jeff Hykin's Better Perl Syntax.",
-    "version": "2.0.3",
+    "version": "2.0.4",
     "icon": "icon.png",
     "author": {
         "name": "Christian Walde (Mithaldu)"

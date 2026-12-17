@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.4
+
+- "Apply Catppuccin Mocha colors" now also gives the parts inside regexes, labels and POD's `B<>` and `I<>` the colors Catppuccin uses, instead of Dark Modern's
+
 ## 2.0.3
 
 - The README says how Caravan gets along with Perl Navigator, Perl::LanguageServer and perl-lsp-rs
