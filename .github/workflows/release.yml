@@ -1,0 +1,70 @@
+# Publishes a release to the VS Code Marketplace and Open VSX, and attaches
+# the .vsix to a GitHub release, when a version tag such as 2.0.2 is pushed.
+# It can also be started by hand for an existing tag.
+#
+# The Marketplace accepts the upload through Trusted Publishing: its
+# publisher page has a policy for this repository and this file's name, so
+# no Marketplace token is stored here. Open VSX uses the OVSX_PAT secret.
+
+name: Release
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release, such as 2.0.1"
+        required: true
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check that package.json has the tag's version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$version" != "$TAG" ]; then
+            echo "::error::package.json says $version, but the tag is $TAG"
+            exit 1
+          fi
+
+      # --no-dependencies, because the runtime dependency oniguruma isn't used
+      # by the extension and isn't installed here.
+      - name: Package
+        run: |
+          npx --yes @vscode/vsce@4 package --no-dependencies --out "perl-syntax-caravan-$TAG.vsix"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          perl -0ne 'print $1 if /^## \Q$ENV{TAG}\E\n\n(.*?)\n*(?=^## |\z)/ms' CHANGELOG.md > notes.md
+          gh release view "$TAG" > /dev/null 2>&1 \
+            || gh release create "$TAG" --verify-tag --title "Perl Syntax Caravan $TAG" --notes-file notes.md
+          gh release upload "$TAG" "perl-syntax-caravan-$TAG.vsix" --clobber
+
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx@1 publish "perl-syntax-caravan-$TAG.vsix" --skip-duplicate
+
+      # Publish to the Marketplace last, so that a failure of Trusted
+      # Publishing there leaves the other two done. The .vsix from the GitHub
+      # release can then be uploaded on the publisher page by hand.
+      - name: Publish to the VS Code Marketplace
+        run: npx --yes @vscode/vsce@4 publish --oidc --packagePath "perl-syntax-caravan-$TAG.vsix" --skip-duplicate
