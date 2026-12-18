@@ -65,9 +65,14 @@ sub mask_of {
 # Returns one kind letter for each character of the token. Two kinds of tokens that PPI keeps as text are Perl code,
 # so they get the kinds of their own tokens, as PPI sees them when it parses them alone: the replacement part of an
 # s///e, and a prototype with variable names, which is a signature in a file where PPI didn't see the feature turned on.
+# The prototype in a ":prototype(...)" attribute counts as a string, like a prototype token, which is a quote in PPI,
+# because PPI makes the whole attribute one word.
 sub kinds_of {
     my ( $token, $kind ) = @_;
     my $kinds = $token->content =~ s/[^\n]/$kind/gr;
+    if ( $token->isa("PPI::Token::Attribute") and my ($prototype) = $token->content =~ /\Aprototype(\(.*)\z/s ) {
+        return "wwwwwwwww" . $prototype =~ s/[^\n]/s/gr;
+    }
     if ( $token->isa("PPI::Token::Prototype") and $token->content =~ /[\$\@%][A-Za-z_]/ ) {
         my ( $text, $code_kinds ) = mask_of( $token->content );
         return defined $text && $text eq $token->content ? $code_kinds : $kinds;
