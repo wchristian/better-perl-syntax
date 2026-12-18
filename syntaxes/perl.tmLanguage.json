@@ -4487,33 +4487,14 @@
     "prototype": {
       "patterns": [
         {
-          "match": "(\\()([$@%&*+_;\\\\\\[\\]\\s]+)(\\))",
+          "match": "(?=\\()(?<=(?:^|[^\\w$@%&])sub(?:\\s{1,20}[\\w:']{1,200})?\\s{0,20}|:prototype)(\\()[$@%&*+_;\\\\\\[\\]\\s]*(\\))",
+          "name": "string.quoted.other.prototype.perl",
           "captures": {
             "1": {
-              "name": "punctuation.section.parameters.perl"
+              "name": "punctuation.definition.string.begin.perl"
             },
             "2": {
-              "patterns": [
-                {
-                  "match": "[$@%&*+_]",
-                  "name": "variable.other.readwrite.global.prototype.perl"
-                },
-                {
-                  "match": "\\\\",
-                  "name": "keyword.operator.perl"
-                },
-                {
-                  "match": "[\\[\\]]",
-                  "name": "punctuation.section.square-brackets.perl"
-                },
-                {
-                  "match": ";",
-                  "name": "punctuation.separator.perl"
-                }
-              ]
-            },
-            "3": {
-              "name": "punctuation.section.parameters.perl"
+              "name": "punctuation.definition.string.end.perl"
             }
           }
         }

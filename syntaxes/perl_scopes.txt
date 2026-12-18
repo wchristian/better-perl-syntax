@@ -105,7 +105,6 @@ punctuation.section.square-brackets.perl
 punctuation.separator.comma.perl
 punctuation.separator.constant.numeric.perl
 punctuation.separator.label.perl
-punctuation.separator.perl
 punctuation.separator.readline.perl
 punctuation.separator.resolution.perl
 punctuation.terminator.statement.perl
@@ -127,6 +126,7 @@ string.interpolated.qx.perl
 string.interpolated.qx.single-quote.perl
 string.quoted.double.perl
 string.quoted.other.glob.perl
+string.quoted.other.prototype.perl
 string.quoted.other.q-brace.perl
 string.quoted.other.q-bracket.perl
 string.quoted.other.q-ltgt.perl

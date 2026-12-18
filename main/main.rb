@@ -1169,25 +1169,13 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # see https://perldoc.perl.org/perlsub.html
         grammar[:parameters] = bracketed(/\(/, /\)/, "punctuation.section.parameters", [:parameter_without_name, :$initial_context])
         prototype_sigil = "variable.other.readwrite.global.prototype.perl"
-        grammar[:prototype] = {
-            patterns: [
-                {
-                    match: "(\\()([$@%&*+_;\\\\\\[\\]\\s]+)(\\))",
-                    captures: {
-                        "1" => { name: "punctuation.section.parameters.perl" },
-                        "2" => {
-                            patterns: [
-                                { match: "[$@%&*+_]", name: prototype_sigil },
-                                { match: "\\\\", name: "keyword.operator.perl" },
-                                { match: "[\\[\\]]", name: "punctuation.section.square-brackets.perl" },
-                                { match: ";", name: "punctuation.separator.perl" },
-                            ],
-                        },
-                        "3" => { name: "punctuation.section.parameters.perl" },
-                    },
-                },
-            ]
-        }
+        # colors a prototype like a string, because its characters are a code for the arguments that the sub takes, not variables
+        # takes only the parentheses behind "sub" and its name and in :prototype(...), because the ones behind "method" are a signature
+        grammar[:prototype] = in_patterns[
+            match: "(?=\\()(?<=(?:^|[^\\w$@%&])sub(?:\\s{1,20}[\\w:']{1,200})?\\s{0,20}|:prototype)(\\()[$@%&*+_;\\\\\\[\\]\\s]*(\\))",
+            name: "string.quoted.other.prototype.perl",
+            captures: { "1" => { name: "punctuation.definition.string.begin.perl" }, "2" => { name: "punctuation.definition.string.end.perl" } },
+        ]
         # matches the "$" in things like ($self, $), because $) is a variable as well and would hide the end of the parameters
         grammar[:parameter_without_name] = { match: "(?=[$@%])(?<=[(,]#{spaces_behind})[$@%](?=\\s*[,)=])", name: prototype_sigil }
         grammar[:function_definition] = PatternRange.new(

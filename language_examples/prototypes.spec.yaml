@@ -3,7 +3,7 @@
     - comment.line.number-sign
   scopes:
     - punctuation.definition.comment
-- source: ' Prototypes are made of sigils, which look like variables and operators elsewhere, such as $) and $;.'
+- source: ' Prototypes are colored like strings, because their sigils are a code for the arguments, though they look like the variables $) and $; elsewhere.'
   scopesEnd:
     - comment.line.number-sign
 - source: sub
@@ -13,17 +13,60 @@
   scopes:
     - entity.name.function.definition
 - source: (
-  scopes:
-    - punctuation.section.parameters
-- source: $
   scopesBegin:
-    - variable.other.readwrite.global.prototype
-- source: $
-  scopesEnd:
-    - variable.other.readwrite.global.prototype
+    - string.quoted.other.prototype
+  scopes:
+    - punctuation.definition.string.begin
+- source: $$
 - source: )
   scopes:
-    - punctuation.section.parameters
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
+- source: '{'
+  scopes:
+    - punctuation.section.block.function
+- source: return
+  scopes:
+    - keyword.control
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: a
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: '}'
+  scopes:
+    - punctuation.section.block.function
+- source: sub
+  scopes:
+    - storage.type.sub
+- source: first
+  scopes:
+    - entity.name.function.definition
+- source: ':'
+  scopes:
+    - punctuation.definition.attribute
+    - entity.name.attribute
+- source: prototype
+  scopes:
+    - entity.name.attribute
+- source: (
+  scopesBegin:
+    - string.quoted.other.prototype
+  scopes:
+    - punctuation.definition.string.begin
+- source: $@
+- source: )
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
 - source: '{'
   scopes:
     - punctuation.section.block.function
@@ -51,23 +94,16 @@
   scopes:
     - entity.name.function.definition
 - source: (
-  scopes:
-    - punctuation.section.parameters
-- source: $
   scopesBegin:
-    - variable.other.readwrite.global.prototype
-- source: $
-  scopesEnd:
-    - variable.other.readwrite.global.prototype
-- source: ;
+    - string.quoted.other.prototype
   scopes:
-    - punctuation.separator
-- source: $
-  scopes:
-    - variable.other.readwrite.global.prototype
+    - punctuation.definition.string.begin
+- source: $$;$
 - source: )
   scopes:
-    - punctuation.section.parameters
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
 - source: '{'
   scopes:
     - punctuation.section.block.function
@@ -95,17 +131,16 @@
   scopes:
     - entity.name.function.definition
 - source: (
-  scopes:
-    - punctuation.section.parameters
-- source: '&'
   scopesBegin:
-    - variable.other.readwrite.global.prototype
-- source: '@'
-  scopesEnd:
-    - variable.other.readwrite.global.prototype
+    - string.quoted.other.prototype
+  scopes:
+    - punctuation.definition.string.begin
+- source: '&@'
 - source: )
   scopes:
-    - punctuation.section.parameters
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -116,39 +151,16 @@
   scopes:
     - entity.name.function.definition
 - source: (
-  scopes:
-    - punctuation.section.parameters
-- source: \
-  scopes:
-    - keyword.operator
-- source: '%'
-  scopes:
-    - variable.other.readwrite.global.prototype
-- source: \
-  scopes:
-    - keyword.operator
-- source: '['
-  scopes:
-    - punctuation.section.square-brackets
-- source: $
   scopesBegin:
-    - variable.other.readwrite.global.prototype
-- source: '@'
-- source: '%'
-  scopesEnd:
-    - variable.other.readwrite.global.prototype
-- source: ']'
+    - string.quoted.other.prototype
   scopes:
-    - punctuation.section.square-brackets
-- source: ;
-  scopes:
-    - punctuation.separator
-- source: $
-  scopes:
-    - variable.other.readwrite.global.prototype
+    - punctuation.definition.string.begin
+- source: '\%\[$@%];$'
 - source: )
   scopes:
-    - punctuation.section.parameters
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
 - source: '{'
   scopes:
     - punctuation.section.block.function
@@ -176,23 +188,16 @@
   scopes:
     - entity.name.function.definition
 - source: (
-  scopes:
-    - punctuation.section.parameters
-- source: '*'
-  scopes:
-    - variable.other.readwrite.global.prototype
-- source: ;
-  scopes:
-    - punctuation.separator
-- source: _
   scopesBegin:
-    - variable.other.readwrite.global.prototype
-- source: +
-  scopesEnd:
-    - variable.other.readwrite.global.prototype
+    - string.quoted.other.prototype
+  scopes:
+    - punctuation.definition.string.begin
+- source: '*;_+'
 - source: )
   scopes:
-    - punctuation.section.parameters
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
 - source: '{'
   scopes:
     - punctuation.section.block.function
@@ -231,20 +236,16 @@
   scopes:
     - storage.type.sub
 - source: (
+  scopesBegin:
+    - string.quoted.other.prototype
   scopes:
-    - punctuation.section.parameters
-- source: '&'
-  scopes:
-    - variable.other.readwrite.global.prototype
-- source: ;
-  scopes:
-    - punctuation.separator
-- source: '@'
-  scopes:
-    - variable.other.readwrite.global.prototype
+    - punctuation.definition.string.begin
+- source: '&;@'
 - source: )
   scopes:
-    - punctuation.section.parameters
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
 - source: '{'
   scopes:
     - punctuation.section.block.function
@@ -276,10 +277,14 @@
     - entity.name.function.definition
 - source: (
   scopesBegin:
-    - punctuation.section.parameters
+    - string.quoted.other.prototype
+  scopes:
+    - punctuation.definition.string.begin
 - source: )
+  scopes:
+    - punctuation.definition.string.end
   scopesEnd:
-    - punctuation.section.parameters
+    - string.quoted.other.prototype
 - source: '{'
   scopes:
     - punctuation.section.block.function
@@ -422,6 +427,38 @@
     - keyword.operator.assignment
 - source: )
   scopes:
+    - punctuation.section.parameters
+- source: '{'
+  scopes:
+    - punctuation.section.block.function
+- source: return
+  scopes:
+    - keyword.control
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: a
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: '}'
+  scopes:
+    - punctuation.section.block.function
+- source: method
+  scopes:
+    - storage.type.sub
+- source: name
+  scopes:
+    - entity.name.function.definition
+- source: (
+  scopesBegin:
+    - punctuation.section.parameters
+- source: )
+  scopesEnd:
     - punctuation.section.parameters
 - source: '{'
   scopes:
