@@ -22,4 +22,15 @@ $text =~ s{
 }{uc($1)}xe;
 s,(&)(#?\w+;)?,
   $2 ? $1 . $2 : '&amp;',eg;
+$text =~ s/
+    %(\w)
+  /
+    ($self->can("format_$1") || sub { $1 })->($self);
+  /gex;
+$text =~ s!
+    (\w+)
+! $1 ? lc($1) : "" !egx;
+$text =~ s/
+    (\w+)
+/<$1>/gx;
 $text = "done";

@@ -815,21 +815,27 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                     endCaptures: { "1" => in_substitution[quote], "2" => in_substitution[modifiers] },
                     patterns: code[:patterns],
                 },
+                # has no scope around both parts, so that code in the second part isn't nested in the scope of the regex
                 {
                     begin: "#{quote_like}(s)#{multiline_delimiter}",
                     end: closing_delimiter,
-                    name: "#{substitution}.simple_delimiter.perl",
-                    beginCaptures: operator_captures,
-                    endCaptures: closing_captures,
+                    beginCaptures: { "1" => in_substitution[operator], "2" => in_substitution[quote] },
+                    endCaptures: { "1" => in_substitution[quote], "2" => in_substitution[modifiers] },
                     patterns: [
-                        # the first part, up to the delimiter in the middle, and the second part as well if it is code
+                        # the first part, up to the delimiter in the middle
                         {
                             begin: "\\G(?<=(.))",
-                            end: "(\\1)(#{up_to[1]}(?=\\1[a-z]*e))?",
-                            endCaptures: { "1" => quote, "2" => code },
+                            end: "\\1",
+                            name: first_part[:name],
+                            endCaptures: { "0" => quote },
                             patterns: [comment_without[multiline_delimiters.keys.join], regexp],
                         },
-                        *interpolated,
+                        # the second part, which starts right behind the first, so that "(?<=(.))" takes the delimiter in the middle
+                        # code or text that ends on its line, told apart by the modifiers
+                        { match: "(?<=(.))(#{up_to[1]})(?=\\1[a-z]*e)", captures: { "2" => code } },
+                        { match: "(?<=(.))(#{up_to[1]})(?=\\1)", captures: { "2" => { name: "#{substitution}.format.simple_delimiter.perl", patterns: interpolated } } },
+                        # takes a second part with several lines for code, for the same reason as the rule above
+                        { begin: "(?<=(.))", end: "(?=\\1)", contentName: code[:name], patterns: code[:patterns] },
                     ],
                 },
                 substitution_in_brackets["s"],

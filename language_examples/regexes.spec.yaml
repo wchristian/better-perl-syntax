@@ -1401,14 +1401,17 @@
     - keyword.operator.comparison
 - source: s
   scopesBegin:
-    - string.regexp.replace.simple_delimiter
+    - string.regexp.replace
     - punctuation.definition.string
   scopes:
     - support.function
 - source: /
   scopesEnd:
+    - string.regexp.replace
     - punctuation.definition.string
 - source: ^
+  scopesBegin:
+    - string.regexp.replace.simple_delimiter
   scopes:
     - keyword.control.anchor.regexp
 - source: (
@@ -1428,8 +1431,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
+  scopesEnd:
+    - string.regexp.replace.simple_delimiter
 - source: $
   scopesBegin:
+    - string.regexp.replace.format.simple_delimiter
     - variable.other.subpattern
   scopes:
     - punctuation.definition.variable
@@ -1443,15 +1449,17 @@
     - punctuation.definition.variable
 - source: name
   scopesEnd:
+    - string.regexp.replace.format.simple_delimiter
     - variable.other.readwrite.global
 - source: /
   scopesBegin:
+    - string.regexp.replace
     - punctuation.definition.string
 - source: x
   scopes:
     - keyword.control.regexp-option
   scopesEnd:
-    - string.regexp.replace.simple_delimiter
+    - string.regexp.replace
     - punctuation.definition.string
 - source: ;
   scopes:
@@ -1599,14 +1607,17 @@
     - keyword.operator.comparison
 - source: s
   scopesBegin:
-    - string.regexp.replace.simple_delimiter
+    - string.regexp.replace
     - punctuation.definition.string
   scopes:
     - support.function
 - source: ','
   scopesEnd:
+    - string.regexp.replace
     - punctuation.definition.string
 - source: ^
+  scopesBegin:
+    - string.regexp.replace.simple_delimiter
   scopes:
     - keyword.control.anchor.regexp
 - source: (
@@ -1623,22 +1634,27 @@
 - source: ','
   scopes:
     - punctuation.definition.string
+  scopesEnd:
+    - string.regexp.replace.simple_delimiter
 - source: $
   scopesBegin:
+    - string.regexp.replace.format.simple_delimiter
     - variable.other.subpattern
   scopes:
     - punctuation.definition.variable
 - source: '1'
   scopesEnd:
+    - string.regexp.replace.format.simple_delimiter
     - variable.other.subpattern
 - source: ','
   scopesBegin:
+    - string.regexp.replace
     - punctuation.definition.string
 - source: x
   scopes:
     - keyword.control.regexp-option
   scopesEnd:
-    - string.regexp.replace.simple_delimiter
+    - string.regexp.replace
     - punctuation.definition.string
 - source: ;
   scopes:

@@ -6653,38 +6653,30 @@
         {
           "begin": "\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|#%~@])|(?=[,:;])(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.)",
           "end": "(\\2)([a-z]*)",
-          "name": "string.regexp.replace.simple_delimiter.perl",
           "beginCaptures": {
             "1": {
-              "name": "punctuation.definition.string.perl support.function.perl"
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl support.function.perl"
             },
             "2": {
-              "name": "punctuation.definition.string.perl"
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl"
             }
           },
           "endCaptures": {
             "1": {
-              "name": "punctuation.definition.string.perl"
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl"
             },
             "2": {
-              "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl keyword.control.regexp-option.perl"
             }
           },
           "patterns": [
             {
               "begin": "\\G(?<=(.))",
-              "end": "(\\1)((?>(?!\\1)[^\\\\]|\\\\.)*(?=\\1[a-z]*e))?",
+              "end": "\\1",
+              "name": "string.regexp.replace.simple_delimiter.perl",
               "endCaptures": {
-                "1": {
+                "0": {
                   "name": "punctuation.definition.string.perl"
-                },
-                "2": {
-                  "name": "meta.embedded.expression.perl",
-                  "patterns": [
-                    {
-                      "include": "$self"
-                    }
-                  ]
                 }
               },
               "patterns": [
@@ -6703,10 +6695,43 @@
               ]
             },
             {
-              "include": "#escaped_char"
+              "match": "(?<=(.))((?>(?!\\1)[^\\\\]|\\\\.)*)(?=\\1[a-z]*e)",
+              "captures": {
+                "2": {
+                  "name": "meta.embedded.expression.perl",
+                  "patterns": [
+                    {
+                      "include": "$self"
+                    }
+                  ]
+                }
+              }
             },
             {
-              "include": "#variable"
+              "match": "(?<=(.))((?>(?!\\1)[^\\\\]|\\\\.)*)(?=\\1)",
+              "captures": {
+                "2": {
+                  "name": "string.regexp.replace.format.simple_delimiter.perl",
+                  "patterns": [
+                    {
+                      "include": "#escaped_char"
+                    },
+                    {
+                      "include": "#variable"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "begin": "(?<=(.))",
+              "end": "(?=\\1)",
+              "contentName": "meta.embedded.expression.perl",
+              "patterns": [
+                {
+                  "include": "$self"
+                }
+              ]
             }
           ]
         },
