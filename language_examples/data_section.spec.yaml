@@ -14,13 +14,14 @@
     - keyword.control
 - source: <
   scopes:
-    - keyword.operator.comparison
+    - punctuation.separator.readline
 - source: DATA
   scopes:
+    - meta.readline
     - support.function
 - source: '>'
   scopes:
-    - keyword.operator.comparison
+    - punctuation.separator.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement

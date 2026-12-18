@@ -985,8 +985,11 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         )
         # takes a "<" for the start of a read or a pattern where no term stands before it, at the start of a line, and behind the words that
         # often stand before one, because "<" behind other words is mostly a comparison
+        # takes the statement modifiers and word operators only behind a space, because in $hash{if} < 5 they are a key
         # allows spaces back to the start of the line, because the rule for leading tabs takes an indentation of 4 spaces first
-        read_expected = "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:#{%w[print say return unlink sort reverse scalar].join("|")})))\\s{0,20}"
+        read_before = %w[print say return unlink sort reverse scalar]
+        read_after_space = %w[while until for foreach if unless and or not eq ne lt gt le ge cmp]
+        read_expected = "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:#{read_before.join("|")}))|(?<=\\s(?:#{read_after_space.join("|")})))\\s{0,20}"
         # Perl reads the pattern in <*.c *.h> like a double-quoted string, but takes <STDIN>, <$handle> and <> for reads from a handle
         grammar[:file_glob] = in_patterns[
             match: "#{read_expected}(<)((?!\\$?[\\w:]*>)(?![<=\\s])(?:[^<>;\\n-]|-(?!>))+)(>)",

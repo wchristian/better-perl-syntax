@@ -7,6 +7,8 @@ my $answer = <STDIN>;
 my @lines = (<>);
 my @files = (<*.c *.h>);
 print <$handle>; print <*.c>; return scalar <STDIN>;
+print while <$handle>; print until <STDIN>; $found = 1 if <$handle>; $diff++ if $_ ne <$handle>;
+my $is_low_key = $hash{if} < 5 and $count > 3;
 my $content = do {
     local $/;
     <$handle>;
