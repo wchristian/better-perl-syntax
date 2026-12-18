@@ -1010,7 +1010,7 @@
     - punctuation.section.square-brackets
 - source: '-'
   scopes:
-    - keyword.operator.arithmetic
+    - constant.numeric.sign
 - source: '1'
   scopes:
     - constant.numeric.decimal

@@ -509,6 +509,14 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
     # numbers
     #
         grammar[:numbers] = [
+            # takes a "-" right before a number for its sign where a value is expected, as in "[-1]", "=> -1" or "return -1", but not behind a
+            # value, as in "$x -1" or "foo()-1"
+            # takes a word followed by a space for a function that "-1" is the argument of, because Perl reads "return -1" or "sleep -1"
+            # that way, while a value behind a word without a space, as in "MAX-1", is mostly a subtraction
+            { patterns: [{
+                match: "(?=-\\.?\\d)(?:(?<=^\\s{0,200})|(?<=[(\\[{,;=<>?:!~&|*/%.^\\\\]\\s{0,20})|(?<=(?:^|[^+])\\+\\s{0,20})|(?<=(?:^|[^-])-\\s{0,20})|(?<=(?:^|[^\\w$@%&*>:#'-])[A-Za-z_]\\w{0,50}\\s{1,20}))-",
+                name: "constant.numeric.sign.perl",
+            }] },
             # starts with a lookahead for the first character, because Oniguruma can't skip ahead to it by itself behind a lookbehind
             Pattern.new(
                 match: /(?=[v\d])(?<![\w$@%&>:.])(?:v\d+(?:\.\d[\d_]*)+|\d+(?:\.\d[\d_]*){2,})(?![\w.])/,

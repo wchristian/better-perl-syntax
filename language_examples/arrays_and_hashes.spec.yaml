@@ -1096,11 +1096,11 @@
   scopesEnd:
     - variable.other.readwrite.global
 - source: '%'
-  scopesBegin:
+  scopes:
     - keyword.operator.arithmetic
 - source: '-'
-  scopesEnd:
-    - keyword.operator.arithmetic
+  scopes:
+    - constant.numeric.sign
 - source: '3'
   scopes:
     - constant.numeric.decimal

@@ -14,6 +14,7 @@ constant.numeric.exponent.decimal.perl
 constant.numeric.exponent.hexadecimal.perl
 constant.numeric.hexadecimal.perl
 constant.numeric.octal.perl
+constant.numeric.sign.perl
 constant.numeric.version.perl
 constant.other.bareword.perl
 constant.other.character-class.range.regexp
