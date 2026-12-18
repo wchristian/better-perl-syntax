@@ -2672,7 +2672,7 @@
               "name": "string.regexp.perl punctuation.definition.string.perl"
             },
             "4": {
-              "name": "keyword.control.regexp-option.perl"
+              "name": "string.regexp.perl keyword.control.regexp-option.perl"
             }
           }
         }
@@ -3413,7 +3413,7 @@
           "name": "string.regexp.perl punctuation.definition.string.perl"
         },
         "2": {
-          "name": "keyword.control.regexp-option.perl"
+          "name": "string.regexp.perl keyword.control.regexp-option.perl"
         }
       },
       "contentName": "string.regexp.perl",
@@ -4064,7 +4064,7 @@
               "name": "punctuation.separator.readline.perl"
             }
           },
-          "contentName": "meta.readline.perl",
+          "name": "meta.readline.perl",
           "patterns": [
             {
               "include": "$self"
@@ -5887,7 +5887,7 @@
               "name": "string.regexp.perl punctuation.definition.string.perl"
             },
             "2": {
-              "name": "keyword.control.regexp-option.perl"
+              "name": "string.regexp.perl keyword.control.regexp-option.perl"
             }
           },
           "contentName": "string.regexp.perl",

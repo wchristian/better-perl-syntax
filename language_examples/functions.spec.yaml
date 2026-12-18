@@ -379,15 +379,18 @@
   scopes:
     - keyword.operator.assignment
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: STDIN
   scopes:
-    - meta.readline
     - support.function
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: )
   scopes:
     - punctuation.section.parens

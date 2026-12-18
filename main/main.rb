@@ -551,7 +551,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         regex_expected = "(?<!(?:\\+\\+|--|#{no_argument_builtin})#{spaces_behind})(?<=(?:^|[^\\w\\s)\\]}\"'`$@.>]|=>|\\.\\.|#{function_behind}|#{regex_function})#{spaces_behind})(?!(?<=^#{spaces_behind})/\\s)"
         empty_regex_expected = "(?<=(?:[~(,]|(?:^|\\W)split)#{spaces_behind})"
         slash = { name: "string.regexp.perl punctuation.definition.string.perl" }
-        plain_modifiers = { name: "keyword.control.regexp-option.perl" }
+        # puts the modifiers into the scope of the regex, because they are part of it
+        plain_modifiers = { name: "string.regexp.perl keyword.control.regexp-option.perl" }
         regexp = { include: "#regexp" }
         # puts a rule into a list of patterns, because the builder escapes the regex of a "match" rule without a name
         in_patterns = ->(rule) { { patterns: [rule] } }
@@ -1009,7 +1010,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 end: ">",
                 beginCaptures: { "1" => { name: "punctuation.separator.readline.perl" } },
                 endCaptures: { "0" => { name: "punctuation.separator.readline.perl" } },
-                contentName: "meta.readline.perl",
+                name: "meta.readline.perl",
                 patterns: [{ include: "$self" }],
             },
             symbol_operators[:areComparisonOperators, "keyword.operator.comparison"],

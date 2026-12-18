@@ -142,15 +142,18 @@
   scopes:
     - keyword.operator.assignment
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: STDIN
   scopes:
-    - meta.readline
     - support.function
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: )
   scopes:
     - punctuation.section.parens
@@ -526,10 +529,12 @@
     - keyword.operator.assignment
 - source: <
   scopesBegin:
+    - meta.readline
     - punctuation.separator.readline
 - source: '>'
   scopesEnd:
     - meta.control.evaluation
+    - meta.readline
     - punctuation.separator.readline
 - source: )
   scopes:

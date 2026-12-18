@@ -223,23 +223,24 @@
   scopes:
     - keyword.operator.assignment
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: $
   scopesBegin:
-    - meta.readline
     - variable.other.readwrite.global
   scopes:
     - punctuation.definition.variable
 - source: handle
   scopesEnd:
-    - meta.readline
     - variable.other.readwrite.global
 - source: '>'
   scopes:
     - punctuation.separator.readline
   scopesEnd:
     - meta.control.evaluation
+    - meta.readline
 - source: )
   scopes:
     - punctuation.section.parens.control
@@ -278,15 +279,18 @@
   scopes:
     - keyword.operator.assignment
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: STDIN
   scopes:
-    - meta.readline
     - support.function
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -309,9 +313,11 @@
     - punctuation.section.parens
 - source: <
   scopesBegin:
+    - meta.readline
     - punctuation.separator.readline
 - source: '>'
   scopesEnd:
+    - meta.readline
     - punctuation.separator.readline
 - source: )
   scopes:
@@ -357,21 +363,23 @@
   scopes:
     - support.function
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: $
   scopesBegin:
-    - meta.readline
     - variable.other.readwrite.global
   scopes:
     - punctuation.definition.variable
 - source: handle
   scopesEnd:
-    - meta.readline
     - variable.other.readwrite.global
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -399,15 +407,18 @@
   scopes:
     - support.function
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: STDIN
   scopes:
-    - meta.readline
     - support.function
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -418,21 +429,23 @@
   scopes:
     - keyword.control
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: $
   scopesBegin:
-    - meta.readline
     - variable.other.readwrite.global
   scopes:
     - punctuation.definition.variable
 - source: handle
   scopesEnd:
-    - meta.readline
     - variable.other.readwrite.global
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -443,15 +456,18 @@
   scopes:
     - keyword.control
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: STDIN
   scopes:
-    - meta.readline
     - support.function
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -473,21 +489,23 @@
   scopes:
     - keyword.control
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: $
   scopesBegin:
-    - meta.readline
     - variable.other.readwrite.global
   scopes:
     - punctuation.definition.variable
 - source: handle
   scopesEnd:
-    - meta.readline
     - variable.other.readwrite.global
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -517,21 +535,23 @@
   scopes:
     - keyword.operator.alias.ne
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: $
   scopesBegin:
-    - meta.readline
     - variable.other.readwrite.global
   scopes:
     - punctuation.definition.variable
 - source: handle
   scopesEnd:
-    - meta.readline
     - variable.other.readwrite.global
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -627,21 +647,23 @@
   scopes:
     - punctuation.terminator.statement
 - source: <
+  scopesBegin:
+    - meta.readline
   scopes:
     - punctuation.separator.readline
 - source: $
   scopesBegin:
-    - meta.readline
     - variable.other.readwrite.global
   scopes:
     - punctuation.definition.variable
 - source: handle
   scopesEnd:
-    - meta.readline
     - variable.other.readwrite.global
 - source: '>'
   scopes:
     - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
 - source: ;
   scopes:
     - punctuation.terminator.statement

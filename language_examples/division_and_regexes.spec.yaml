@@ -1033,11 +1033,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: i
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: and
   scopes:
     - keyword.operator.alias.and
@@ -1081,11 +1081,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: xg
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -1151,11 +1151,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: xms
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -1171,11 +1171,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: s
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: '||'
   scopes:
     - keyword.operator.logical
@@ -1248,11 +1248,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: x
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -1312,11 +1312,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: x
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: ;
   scopes:
     - punctuation.terminator.statement
@@ -1359,11 +1359,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: x
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: and
   scopes:
     - keyword.operator.alias.and
@@ -1469,11 +1469,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: x
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: ;
   scopes:
     - punctuation.terminator.statement

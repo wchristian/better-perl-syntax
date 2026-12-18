@@ -265,11 +265,11 @@
 - source: /
   scopes:
     - punctuation.definition.string
-  scopesEnd:
-    - string.regexp
 - source: xms
   scopes:
     - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp
 - source: ;
   scopes:
     - punctuation.terminator.statement
