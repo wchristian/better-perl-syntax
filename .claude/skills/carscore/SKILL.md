@@ -1,0 +1,47 @@
+---
+name: carscore
+description: Measures Caravan's current score against other Perl grammars, as a table of how often perl-lsp-rs (grammar alone, with its semantic tokens, and with perl-lsp#10191 fixed), Jeff's Better Perl Syntax and Caravan colour Perl differently from PPI on the 10,158-file corpus. Use when asked for that table or Caravan's score, to refresh its numbers after grammar changes or new releases of the others, or before quoting Caravan's lead over these extensions.
+---
+
+# Disagreements with PPI
+
+`compute-table.ps1` in this folder measures, character by character, where each grammar's colours disagree with the token PPI sees, over the files in `corpus-list.txt`, and prints a tab-separated table:
+
+```
+Disagreements with PPI	perl-lsp-rs grammar alone	+ semantic tokens (as shipped)	+ tokens, perl-lsp#10191 fixed	Better Perl Syntax	Caravan
+Code coloured as string/regex/comment	...
+String/regex/POD/heredoc coloured as code	...
+Wrong kind of string	...
+Numbers/variables coloured as other code	...
+```
+
+Numbers are rounded: exact below 1,000, one decimal below 10,000 (`3.4k`), whole thousands above. Each is followed by its share of the largest number in its row in whole percent, such as `327k (44%)`, and `<1%` for shares that would round to 0.
+
+## Running it
+
+Always measure afresh when the skill is called, because the point is Caravan's current state; don't quote earlier tables. Run it from the PowerShell tool, with a new work folder in the session's scratchpad (it fills about 300 MB):
+
+```powershell
+pwsh -NoProfile -File d:\cpan\better-perl-syntax\.claude\skills\carscore\compute-table.ps1 -Work <scratchpad>\carscore
+```
+
+It takes 2 to 5 minutes: building the grammar, masks about 30 s, semantic tokens 10 s to a minute, five comparisons of 10 to 30 s each. Tell the user before starting. It starts one `perllsp.exe` per CPU, hidden and with dialog boxes for crashes suppressed, so nothing appears on the desktop.
+
+What it measures by default, and the options to change that:
+
+- Caravan: a fresh build of this checkout's `main/main.rb` (with `build-grammar.sh` from `~/.claude/bin/better-perl-syntax`), including uncommitted changes, which the output then mentions. The build rewrites `syntaxes/perl.tmLanguage.json` and `syntaxes/perl_scopes.txt` when they were out of date; mention it when it did. `-CaravanGrammar <file>` measures another build instead, for example one saved with `git show <commit>:syntaxes/perl.tmLanguage.json`.
+- perl-lsp-rs: the latest Marketplace extension (for the grammar) and the latest GitHub release of its server (for the semantic tokens), with the checksum checked. `-ExtensionVersion` and `-ServerVersion` pin them, such as `0.17.0`.
+- Better Perl Syntax: the latest Marketplace release; `-JeffVersion` pins it. Release 1.0.17 has the same grammar as Jeff's `master`.
+- PPI: the one installed in Cygwin's local::lib. `-PpiLib <Windows path of a lib folder>` uses another, such as a branch of `d:\cpan\PPI-work\PPI`.
+
+The script prints the versions it used and how many files were skipped because they no longer exist or changed between making the masks and comparing; quote the table with its date and those versions.
+
+## Reading the result
+
+- The comparison treats PPI as right, so some of Caravan's few "code coloured as string/regex/comment" places are PPI misreads. On 2026-12-18 all of them were (PPI#459's `pcl_rewrite` and PPI#487), and with PPI's local fix branches merged, the count was 0. Check new ones against perl itself (`compare-with-perl.js`, see the `grammar-work-on-windows` memory) before calling them grammar bugs.
+- "+ tokens, perl-lsp#10191 fixed" is a simulation: `CLIP=1` cuts each `function` token to the function's name, as a fix for EffortlessMetrics/perl-lsp#10191 would. Once a release fixes that, the shipped column already shows it, and the simulated one can go.
+- To see examples behind a number, run the comparison with a filter in the work folder, for example `node compare-with-ppi.js grammars\caravan.json '^[nvgkowxa] -> (pod|comment|data|heredoc|regexp|string|readline)$' 10`, with `$env:SEMTOK = "semtok"` (and `$env:CLIP = "1"`) for the semantic-token columns. `node summarize.js perl-lsp-rs jeff caravan` without `--table` shows the full breakdown by what PPI saw.
+
+## The corpus
+
+`corpus-list.txt` holds Cygwin paths: about 8,700 modules from Cygwin's local::lib (`/home/Mithaldu/perl5`), about 1,250 from Cygwin's own perl (`/usr/share/perl5`) and PPI's 174 files in `d:\cpan\PPI-work\PPI`. `ppi-masks.pl` skips files that aren't ASCII, are larger than 400 KB, or that PPI can't round-trip, which is why the counts of 2026-12-17 speak of 10,125 files. The scripts map the paths back to Windows (`toWindows` in `compare-with-ppi.js` and `semantic-tokens.js`), so they only run on XENBOX as they are.

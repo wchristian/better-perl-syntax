@@ -1,0 +1,122 @@
+<#
+.SYNOPSIS
+Computes the table of disagreements with PPI for perl-lsp-rs, Better Perl Syntax and Caravan.
+
+.DESCRIPTION
+Measures, on the PPI-masked corpus in corpus-list.txt, how often perl-lsp-rs (its grammar alone, with its
+semantic tokens, and with those tokens cut as a fix for EffortlessMetrics/perl-lsp#10191 would cut them),
+Jeff Hykin's Better Perl Syntax and Caravan colour something differently from what PPI sees there, and prints
+the result as a tab-separated table.
+
+It builds Caravan's grammar from main/main.rb in this checkout, downloads the other extensions from the
+Marketplace and perl-lsp-rs's server from GitHub's releases, makes the PPI masks with Cygwin's perl and the PPI
+installed there, collects the server's semantic tokens, and runs the comparisons.
+
+Everything goes into the work folder, and a rerun in the same folder skips finished masks and semantic tokens,
+so use a new folder for each measurement and reuse one only to resume an interrupted run.
+
+.EXAMPLE
+pwsh -NoProfile -File compute-table.ps1 -Work C:\temp\ppi-table
+#>
+param(
+    [Parameter(Mandatory)] [string] $Work,
+    # A Caravan grammar to measure instead of a fresh build of the checkout.
+    [string] $CaravanGrammar,
+    # Versions of the perl-lsp-rs extension and server, such as 0.17.0.
+    [string] $ExtensionVersion = "latest",
+    [string] $ServerVersion = "latest",
+    # Version of Jeff Hykin's Better Perl Syntax extension, such as 1.0.17.
+    [string] $JeffVersion = "latest",
+    # A PPI lib folder (Windows path) to make the masks with, instead of the PPI installed in Cygwin.
+    [string] $PpiLib
+)
+$ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
+
+# Set SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX and SEM_NOOPENFILEERRORBOX, which node and the perllsp servers
+# inherit, so that a crashing server can't open a dialog box on the desktop.
+Add-Type -Namespace PpiTable -Name Native -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint mode);'
+[void][PpiTable.Native]::SetErrorMode(0x8003)
+
+New-Item -ItemType Directory -Force $Work, "$Work\grammars", "$Work\dl" | Out-Null
+$Work = (Resolve-Path $Work).Path
+Set-Location $Work
+$started = Get-Date
+function Write-Step([string] $text) { "{0:HH:mm:ss} {1}" -f (Get-Date), $text }
+
+# Saves the Perl grammar of a Marketplace extension as grammars\<name>.json and returns the extension's version.
+function Get-MarketplaceGrammar([string] $publisher, [string] $extension, [string] $version, [string] $name) {
+    $vsix = Join-Path $Work "dl\$extension.vsix"
+    curl.exe -sSfL --compressed -o $vsix "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/$publisher/vsextensions/$extension/$version/vspackage"
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead($vsix)
+    try {
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry("extension/syntaxes/perl.tmLanguage.json"), "$Work\grammars\$name.json", $true)
+        $reader = [IO.StreamReader]::new($zip.GetEntry("extension/package.json").Open())
+        ($reader.ReadToEnd() | ConvertFrom-Json).version
+        $reader.Close()
+    }
+    finally { $zip.Dispose() }
+}
+
+Write-Step "Installing vscode-textmate, vscode-oniguruma and vscode-jsonrpc"
+foreach ($file in "package.json", "compare-with-ppi.js", "semantic-tokens.js", "summarize.js", "ppi-masks.pl", "corpus-list.txt") {
+    Copy-Item (Join-Path $PSScriptRoot $file) $Work
+}
+npm install --no-audit --no-fund --loglevel=error
+
+if (-not $CaravanGrammar) {
+    Write-Step "Building Caravan's grammar"
+    $checkout = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
+    & "C:\Program Files\Git\bin\bash.exe" C:/Users/Mithaldu/.claude/bin/better-perl-syntax/build-grammar.sh ($checkout -replace "\\", "/")
+    $CaravanGrammar = Join-Path $checkout "syntaxes\perl.tmLanguage.json"
+    $caravanState = git -C $checkout log -1 --format="%h"
+    if (git -C $checkout status --porcelain -- main syntaxes) { $caravanState += " with uncommitted changes" }
+}
+else { $caravanState = $CaravanGrammar }
+
+Write-Step "Fetching the grammars"
+Copy-Item $CaravanGrammar grammars\caravan.json
+$extensionVersionUsed = Get-MarketplaceGrammar EffortlessMetrics perl-lsp-rs $ExtensionVersion perl-lsp-rs
+$jeffVersionUsed = Get-MarketplaceGrammar jeff-hykin better-perl-syntax $JeffVersion jeff
+
+Write-Step "Fetching the perllsp server"
+$releaseArgs = @("release", "download") + $(if ($ServerVersion -ne "latest") { "v$ServerVersion" }) +
+    @("--repo", "EffortlessMetrics/perl-lsp", "--pattern", "perllsp-*-x86_64-pc-windows-msvc.zip", "--pattern", "SHA256SUMS", "--dir", "dl", "--clobber")
+gh @releaseArgs
+$serverZip = Get-Item dl\perllsp-*-x86_64-pc-windows-msvc.zip | Sort-Object LastWriteTime | Select-Object -Last 1
+$expected = (Select-String -Path dl\SHA256SUMS -SimpleMatch $serverZip.Name).Line -split "\s+" | Select-Object -First 1
+if ((Get-FileHash $serverZip).Hash -ne $expected) { throw "The checksum of $($serverZip.Name) doesn't match SHA256SUMS." }
+Expand-Archive $serverZip dl -Force
+$server = Get-ChildItem dl -Recurse -Filter perllsp.exe | Select-Object -First 1
+$serverVersionUsed = $serverZip.Name -replace '^perllsp-(.*)-x86_64-pc-windows-msvc\.zip$', '$1'
+
+Write-Step "Making the PPI masks"
+$include = if ($PpiLib) { "-I`"`$(cygpath -u '$PpiLib')`"" } else { "" }
+& C:\Users\Mithaldu\.claude\bin\cyg-claude.ps1 @"
+cd "`$(cygpath -u '$Work')" && mkdir -p masks parts && split -n l/16 corpus-list.txt parts/part &&
+for part in parts/part*; do perl $include ppi-masks.pl masks < "`$part" & done; wait
+perl $include -MPPI -e 'print `$PPI::VERSION' > ppi-version.txt
+"@
+$ppiVersion = Get-Content ppi-version.txt
+"{0:n0} masks of {1:n0} corpus files" -f (Get-ChildItem masks -Exclude *.tmp).Count, (Get-Content corpus-list.txt).Count
+
+Write-Step "Collecting the semantic tokens"
+node semantic-tokens.js $server.FullName
+
+Write-Step "Comparing with PPI"
+node compare-with-ppi.js grammars\caravan.json > out-caravan.txt
+node compare-with-ppi.js grammars\jeff.json > out-jeff.txt
+node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs.txt
+$env:SEMTOK = "semtok"
+node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem.txt
+$env:CLIP = "1"
+node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem-clipped.txt
+Remove-Item Env:\SEMTOK, Env:\CLIP
+
+"`nCaravan $caravanState, perl-lsp-rs extension $extensionVersionUsed, server $serverVersionUsed, Better Perl Syntax $jeffVersionUsed, PPI $ppiVersion, {0:n0} s" -f ((Get-Date) - $started).TotalSeconds
+foreach ($name in "caravan", "jeff", "perl-lsp-rs") {
+    Select-String -Path "out-$name.txt" -Pattern '^#(changed|skipped)\s+(\d+)' | ForEach-Object { "$name`: $($_.Matches[0].Groups[2].Value) files $($_.Matches[0].Groups[1].Value)" }
+}
+""
+node summarize.js --table perl-lsp-rs perl-lsp-rs+sem perl-lsp-rs+sem-clipped jeff caravan
