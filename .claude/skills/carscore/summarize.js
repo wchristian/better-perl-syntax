@@ -32,7 +32,7 @@ if (table) {
     "tree-sitter-perl": "tree-sitter-perl", jeff: "Better Perl Syntax", caravan: "Caravan" };
   const rounded = n => n < 1000 ? String(n) : n < 10000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : `${Math.round(n / 1000)}k`;
   const seconds = ms => ms < 10000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`;
-  console.log(["Disagreements with PPI", ...g.map(x => headers[x] || x)].join("\t"));
+  console.log(["Mistake Types", ...g.map(x => headers[x] || x)].join("\t"));
   const percent = share => share > 0 && Math.round(share) === 0 ? "<1%" : `${Math.round(share)}%`;
   const printRow = (label, counts, format) => {
     const worst = Math.max(...counts) || 1;
