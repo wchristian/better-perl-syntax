@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
-Computes the table of disagreements with PPI for perl-lsp-rs, Better Perl Syntax and Caravan.
+Computes the table of disagreements with PPI for perl-lsp-rs, tree-sitter-perl, Better Perl Syntax and Caravan.
 
 .DESCRIPTION
 Measures, on the PPI-masked corpus in corpus-list.txt, how often perl-lsp-rs (its grammar alone, with its
 semantic tokens, and with those tokens cut as a fix for EffortlessMetrics/perl-lsp#10191 would cut them),
-Jeff Hykin's Better Perl Syntax and Caravan colour something differently from what PPI sees there, and prints
-the result as a tab-separated table.
+tree-sitter-perl, Jeff Hykin's Better Perl Syntax and Caravan colour something differently from what PPI sees
+there, and how long each took, and prints the result as a tab-separated table.
 
 It builds Caravan's grammar from main/main.rb in this checkout, downloads the other extensions from the
-Marketplace and perl-lsp-rs's server from GitHub's releases, makes the PPI masks with Cygwin's perl and the PPI
-installed there, collects the server's semantic tokens, and runs the comparisons.
+Marketplace, and perl-lsp-rs's server and tree-sitter-perl from GitHub's releases, makes the PPI masks with
+Cygwin's perl and the PPI installed there, collects the server's semantic tokens, and runs the comparisons.
 
 Everything goes into the work folder, and a rerun in the same folder skips finished masks and semantic tokens,
 so use a new folder for each measurement and reuse one only to resume an interrupted run.
@@ -27,6 +27,8 @@ param(
     [string] $ServerVersion = "latest",
     # Version of Jeff Hykin's Better Perl Syntax extension, such as 1.0.17.
     [string] $JeffVersion = "latest",
+    # Release of tree-sitter-perl, such as 2.1.3.
+    [string] $TreeSitterVersion = "latest",
     # A PPI lib folder (Windows path) to make the masks with, instead of the PPI installed in Cygwin.
     [string] $PpiLib
 )
@@ -79,6 +81,11 @@ Write-Step "Fetching the grammars"
 Copy-Item $CaravanGrammar grammars\caravan.json
 $extensionVersionUsed = Get-MarketplaceGrammar EffortlessMetrics perl-lsp-rs $ExtensionVersion perl-lsp-rs
 $jeffVersionUsed = Get-MarketplaceGrammar jeff-hykin better-perl-syntax $JeffVersion jeff
+$treeSitterTag = if ($TreeSitterVersion -ne "latest") { "v$TreeSitterVersion" }
+    else { gh release view --repo tree-sitter-perl/tree-sitter-perl --json tagName --jq .tagName }
+gh release download $treeSitterTag --repo tree-sitter-perl/tree-sitter-perl --pattern tree-sitter-perl.wasm --dir grammars --clobber
+gh api "repos/tree-sitter-perl/tree-sitter-perl/contents/queries/highlights.scm?ref=$treeSitterTag" -H "Accept: application/vnd.github.raw" |
+    Set-Content grammars\tree-sitter-perl.scm
 
 Write-Step "Fetching the perllsp server"
 $releaseArgs = @("release", "download") + $(if ($ServerVersion -ne "latest") { "v$ServerVersion" }) +
@@ -107,6 +114,7 @@ node semantic-tokens.js $server.FullName
 Write-Step "Comparing with PPI"
 node compare-with-ppi.js grammars\caravan.json > out-caravan.txt
 node compare-with-ppi.js grammars\jeff.json > out-jeff.txt
+node compare-with-ppi.js grammars\tree-sitter-perl.wasm > out-tree-sitter-perl.txt
 node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs.txt
 $env:SEMTOK = "semtok"
 node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem.txt
@@ -114,9 +122,9 @@ $env:CLIP = "1"
 node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem-clipped.txt
 Remove-Item Env:\SEMTOK, Env:\CLIP
 
-"`nCaravan $caravanState, perl-lsp-rs extension $extensionVersionUsed, server $serverVersionUsed, Better Perl Syntax $jeffVersionUsed, PPI $ppiVersion, {0:n0} s" -f ((Get-Date) - $started).TotalSeconds
+"`nCaravan $caravanState, perl-lsp-rs extension $extensionVersionUsed, server $serverVersionUsed, Better Perl Syntax $jeffVersionUsed, tree-sitter-perl $treeSitterTag, PPI $ppiVersion, {0:n0} s" -f ((Get-Date) - $started).TotalSeconds
 foreach ($name in "caravan", "jeff", "perl-lsp-rs") {
     Select-String -Path "out-$name.txt" -Pattern '^#(changed|skipped)\s+(\d+)' | ForEach-Object { "$name`: $($_.Matches[0].Groups[2].Value) files $($_.Matches[0].Groups[1].Value)" }
 }
 ""
-node summarize.js --table perl-lsp-rs perl-lsp-rs+sem perl-lsp-rs+sem-clipped jeff caravan
+node summarize.js --table perl-lsp-rs perl-lsp-rs+sem perl-lsp-rs+sem-clipped tree-sitter-perl jeff caravan

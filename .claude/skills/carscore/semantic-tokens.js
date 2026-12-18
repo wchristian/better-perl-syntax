@@ -1,5 +1,6 @@
 // Collects the semantic tokens that the perl-lsp-rs server (perllsp --stdio) gives for each file of the PPI-masked corpus,
-// one server per CPU, and keeps them in semtok/<mask name>.json, so that a rerun skips finished files.
+// one server per CPU, and keeps them in semtok/<mask name>.json, with the time the server took to answer, so that a rerun skips
+// finished files.
 // Run it in a folder with node_modules from this skill's package.json and the masks in "masks", as compute-table.ps1 does.
 // Usage: node semantic-tokens.js <perllsp.exe> [<number of files, for a trial run>]
 const fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
@@ -37,8 +38,10 @@ async function collect({ exe, files }) {
         if (!fs.existsSync(file)) continue;
         const uri = "file:///" + file.replace(/\\/g, "/"), text = fs.readFileSync(file, "latin1");
         try {
+            const started = performance.now();
             server.conn.sendNotification("textDocument/didOpen", { textDocument: { uri, languageId: "perl", version: 1, text } });
             const result = await withTimeout(server.conn.sendRequest("textDocument/semanticTokens/full", { textDocument: { uri } }), 60000);
+            const ms = performance.now() - started;
             server.conn.sendNotification("textDocument/didClose", { textDocument: { uri } });
             const tokens = [], data = result?.data || [];
             for (let i = 0, line = 0, start = 0; i < data.length; i += 5) {
@@ -46,7 +49,7 @@ async function collect({ exe, files }) {
                 const mods = server.legend.tokenModifiers.filter((_, bit) => data[i + 4] & (1 << bit));
                 tokens.push([line, start, data[i + 2], server.legend.tokenTypes[data[i + 3]], mods.join(",")]);
             }
-            fs.writeFileSync(target, JSON.stringify(tokens));
+            fs.writeFileSync(target, JSON.stringify({ ms, tokens }));
         } catch (error) {
             failed++;
             fs.writeFileSync(target, JSON.stringify({ error: String(error) }));

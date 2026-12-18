@@ -1,8 +1,11 @@
 // Compares what the grammar says about each character with what PPI says (the masks from ppi-masks.pl), on all CPUs.
 // Reads the masks from the folder "masks" in the current directory; files that changed since their mask was made are counted as "#changed" and skipped.
 // With SEMTOK=<folder of semantic-tokens.js output>, it lays the server's semantic tokens over the grammar's kinds, as VS Code does.
+// A grammar ending in .wasm is a tree-sitter grammar, highlighted with the highlights query in the .scm file of the same name.
+// The "#time-ms" line gives the time spent highlighting, summed over all workers: tokenizing for TextMate grammars, parsing and
+// running the query for tree-sitter, plus the server's answer time for semantic tokens.
 // Usage, in a folder with node_modules from this skill's package.json (compute-table.ps1 sets one up):
-//   node compare-with-ppi.js <grammar.json> [<regex that selects "ppi kind -> grammar kind", like '^r -> '>] [<samples per kind>]
+//   node compare-with-ppi.js <grammar.json or .wasm> [<regex that selects "ppi kind -> grammar kind", like '^r -> '>] [<samples per kind>]
 // The kinds are the letters in ppi-masks.pl and the names in kindOf().
 const fs = require("fs"), path = require("path"), os = require("os"), { Worker, isMainThread, workerData, parentPort } = require("worker_threads");
 const vsctm = require("vscode-textmate"), oniguruma = require("vscode-oniguruma");
@@ -13,10 +16,12 @@ for (const t of ["keyword", "modifier", "namespace", "type", "class", "interface
 // With CLIP=1, function tokens are cut to the function's name, as a fix for EffortlessMetrics/perl-lsp#10191 would do.
 function semanticOf(maskFile, source) {
     const lines = [];
+    lines.ms = 0;
     if (!process.env.SEMTOK) return lines;
-    const tokens = JSON.parse(fs.readFileSync(`${process.env.SEMTOK}/${path.basename(maskFile)}.json`, "utf8"));
-    if (!Array.isArray(tokens)) return lines;
-    for (let [line, start, length, type, mods] of tokens) {
+    const saved = JSON.parse(fs.readFileSync(`${process.env.SEMTOK}/${path.basename(maskFile)}.json`, "utf8"));
+    if (!saved.tokens) return lines;
+    lines.ms = saved.ms;
+    for (let [line, start, length, type, mods] of saved.tokens) {
         const kindFor = semKind[type]; if (!kindFor) continue;
         if (process.env.CLIP && type === "function") length = Math.min(length, (source[line] || "").slice(start).match(/^&?[\w:']*/)[0].length || length);
         const row = lines[line] ||= [], kind = kindFor(mods.split(","));
@@ -46,18 +51,73 @@ function kindOf(scopes, text, previousScopes = []) {
     return "plain";
 }
 
-async function check({ grammarFile, files, filter, samples }) {
+// Returns a function that gives each line's tokens, as { startIndex, endIndex, kind }, and adds its time to .ms.
+async function loadHighlighter(grammarFile) {
+    if (grammarFile.endsWith(".wasm")) return loadTreeSitter(grammarFile);
     await oniguruma.loadWASM(fs.readFileSync(path.join(__dirname, "node_modules/vscode-oniguruma/release/onig.wasm")).buffer);
     const onigLib = Promise.resolve({ createOnigScanner: p => new oniguruma.OnigScanner(p), createOnigString: s => new oniguruma.OnigString(s) });
     const grammar = await new vsctm.Registry({ onigLib, loadGrammar: async s => s === "source.perl" ? vsctm.parseRawGrammar(fs.readFileSync(grammarFile, "utf8"), grammarFile) : null }).loadGrammar("source.perl");
-    const result = {}, wanted = new RegExp(filter || ".");
+    const highlight = lines => {
+        let stack = vsctm.INITIAL;
+        return lines.map(line => {
+            const started = performance.now(), r = grammar.tokenizeLine(line, stack);
+            highlight.ms += performance.now() - started; stack = r.ruleStack;
+            return r.tokens.map((t, index) => ({ startIndex: t.startIndex, endIndex: t.endIndex, kind: kindOf(t.scopes, line.slice(t.startIndex, t.endIndex), r.tokens[index - 1]?.scopes) }));
+        });
+    };
+    highlight.ms = 0;
+    return highlight;
+}
+
+// Turns the captures of a tree-sitter highlights query into the kinds of kindOf(). Where captures nest, the one earliest in this list
+// wins, as the outermost scope does in kindOf(), so that a variable or an escape inside a string counts as string.
+// Captures not listed count as "word", such as @preproc on __END__; a shebang line has @comment as well.
+const captureKinds = [["text", "pod"], ["comment", "comment"], ["string.regex", "regexp"], ["character.special", "regexp"],
+    ["string.special", "key"], ["string", "string"], ["number", "number"], ["error", "invalid"], ["variable", "variable"],
+    ["keyword.operator", "operator"], ["operator", "operator"], ["punctuation", "punctuation"], ["", "word"]];
+const captureRank = name => captureKinds.findIndex(([prefix]) => prefix === "" || name === prefix || name.startsWith(`${prefix}.`));
+
+async function loadTreeSitter(grammarFile) {
+    const { Parser, Language, Query } = require("web-tree-sitter");
+    await Parser.init();
+    const language = await Language.load(grammarFile), parser = new Parser();
+    parser.setLanguage(language);
+    // Read Neovim's #lua-match? as #match?, which web-tree-sitter knows; the query only uses it with patterns that mean the same in both.
+    const query = new Query(language, fs.readFileSync(grammarFile.replace(/\.wasm$/, ".scm"), "utf8").replace(/#lua-match\?/g, "#match?"));
+    const highlight = lines => {
+        const started = performance.now(), tree = parser.parse(lines.join("\n")), captures = query.captures(tree.rootNode);
+        highlight.ms += performance.now() - started;
+        const ranks = lines.map(line => new Uint8Array(line.length).fill(255));
+        for (const { name, node } of captures) {
+            const rank = captureRank(name), { startPosition: from, endPosition: to } = node;
+            for (let row = from.row; row <= Math.min(to.row, lines.length - 1); row++)
+                for (let i = row === from.row ? from.column : 0; i < (row === to.row ? to.column : lines[row].length); i++)
+                    if (rank < ranks[row][i]) ranks[row][i] = rank;
+        }
+        tree.delete();
+        return ranks.map(rank => {
+            const tokens = [];
+            rank.forEach((r, i) => {
+                const kind = r === 255 ? "plain" : captureKinds[r][1];
+                if (tokens.at(-1)?.kind === kind) tokens.at(-1).endIndex = i + 1; else tokens.push({ startIndex: i, endIndex: i + 1, kind });
+            });
+            return tokens;
+        });
+    };
+    highlight.ms = 0;
+    return highlight;
+}
+
+async function check({ grammarFile, files, filter, samples }) {
+    const highlight = await loadHighlighter(grammarFile);
+    const result = {}, wanted = new RegExp(filter || "."); let semanticMs = 0;
     for (const maskFile of files) {
         const [name, ...mask] = fs.readFileSync(maskFile, "latin1").split("\n"); if (!fs.existsSync(toWindows(name))) { result["#skipped"] ||= { count: 0, files: new Set(), samples: [] }; result["#skipped"].count++; continue; } const lines = fs.readFileSync(toWindows(name), "latin1").split(/\r?\n/); if (mask.some((m, i) => (lines[i] ?? "").length !== m.length)) { result["#changed"] ||= { count: 0, files: new Set(), samples: [] }; result["#changed"].count++; continue; }
-        let stack = vsctm.INITIAL; const sem = semanticOf(maskFile, lines);
+        const sem = semanticOf(maskFile, lines), tokensOfLine = highlight(lines); semanticMs += sem.ms;
         lines.forEach((line, n) => {
-            const r = grammar.tokenizeLine(line, stack); stack = r.ruleStack; let last = "";
-            r.tokens.forEach((t, index) => {
-                const grammarKind = kindOf(t.scopes, line.slice(t.startIndex, t.endIndex), r.tokens[index - 1]?.scopes);
+            let last = "";
+            tokensOfLine[n].forEach(t => {
+                const grammarKind = t.kind;
                 for (let i = t.startIndex; i < Math.min(t.endIndex, line.length); i++) {
                     if (/\s/.test(line[i]) || mask[n]?.[i] === undefined) continue; const st = sem[n]?.[i], kind = st ? st.kind : grammarKind;
                     const key = `${mask[n][i]} -> ${kind}`, entry = result[key] ||= { count: 0, files: new Set(), samples: [] };
@@ -69,6 +129,7 @@ async function check({ grammarFile, files, filter, samples }) {
         });
     }
     for (const k in result) result[k].files = result[k].files.size;
+    result["#time-ms"] = { count: Math.round(highlight.ms + semanticMs), files: 0, samples: [] };
     return result;
 }
 
