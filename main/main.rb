@@ -287,7 +287,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :hash_subscript,
             # has to come before the rest, because a method can have the name of any keyword, builtin or quote-like operator
             :method_call,
-            gate("[\\s\\w]",
+            gate("(?=[\\s\\w])",
                 :newer_keywords,
                 :moose_keywords,
                 :using_statement,
@@ -305,7 +305,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :block_comment,
             # has to come before the variables, because it looks at the one in front of the "%"
             :modulus,
-            gate("[$@%*&]",
+            gate("(?=[$@%*&])",
                 :variable,
                 # not part of :variable, because strings and regexes include that, and hashes don't interpolate
                 :hash_variable,
@@ -316,10 +316,10 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :stat_filehandle,
 
             # all the originals from "modified.tmLanguage.json"
-            gate("[mqsty]", :match_operator, :substitution, :transliteration),
-            gate("[\\s\\w<=\\-]", *[*8..12, *14..20].map { |number| :"anon_pattern_#{number}" }),
-            gate("<", :heredoc_marker),
-            gate("[\\nmqsty]",
+            gate("(?=[mqsty])", :match_operator, :substitution, :transliteration),
+            gate("(?=[\\s\\w<=\\-])", *[*8..12, *14..20].map { |number| :"anon_pattern_#{number}" }),
+            gate("(?=<)", :heredoc_marker),
+            gate("(?=[\\nmqsty])",
                 :heredoc_text,
                 # has to come after the heredocs, because their text also starts at the end of a line
                 :regex_on_next_line,
@@ -328,9 +328,9 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 :division_on_next_line,
             ),
             # only for the heredocs that :heredoc_marker leaves out
-            gate("<", *(21..42).map { |number| :"anon_pattern_#{number}" }),
+            gate("(?=<)", *(21..42).map { |number| :"anon_pattern_#{number}" }),
             # the quote-like operators q, qq, qw and qx, and quotes
-            gate("[q\"'`]", *(43..61).map { |number| :"anon_pattern_#{number}" }),
+            gate("(?=[q\"'`])", *(43..61).map { |number| :"anon_pattern_#{number}" }),
             :anon_pattern_62,
             :anon_pattern_63,
             :anon_pattern_65,
