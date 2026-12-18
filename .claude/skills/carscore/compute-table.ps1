@@ -70,7 +70,7 @@ npm install --no-audit --no-fund --loglevel=error
 if (-not $CaravanGrammar) {
     Write-Step "Building Caravan's grammar"
     $checkout = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
-    & "C:\Program Files\Git\bin\bash.exe" C:/Users/Mithaldu/.claude/bin/better-perl-syntax/build-grammar.sh ($checkout -replace "\\", "/")
+    & "C:\Program Files\Git\bin\bash.exe" D:/cpan/perl-syntax-caravan-work/tools/build-grammar.sh ($checkout -replace "\\", "/")
     $CaravanGrammar = Join-Path $checkout "syntaxes\perl.tmLanguage.json"
     $caravanState = git -C $checkout log -1 --format="%h"
     if (git -C $checkout status --porcelain -- main syntaxes) { $caravanState += " with uncommitted changes" }

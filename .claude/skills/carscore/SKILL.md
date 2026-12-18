@@ -26,14 +26,14 @@ The time row sums, over all 16 workers, the time spent highlighting: tokenizing 
 Always measure afresh when the skill is called, because the point is Caravan's current state; don't quote earlier tables. Run it from the PowerShell tool, with a new work folder in the session's scratchpad (it fills about 300 MB):
 
 ```powershell
-pwsh -NoProfile -File d:\cpan\better-perl-syntax\.claude\skills\carscore\compute-table.ps1 -Work <scratchpad>\carscore
+pwsh -NoProfile -File d:\cpan\perl-syntax-caravan-work\better-perl-syntax\.claude\skills\carscore\compute-table.ps1 -Work <scratchpad>\carscore
 ```
 
 It takes 3 to 5 minutes: building the grammar, masks about 30 s, semantic tokens 10 s to a minute, six comparisons of 10 to 30 s each. Tell the user before starting. It starts one `perllsp.exe` per CPU, hidden and with dialog boxes for crashes suppressed, so nothing appears on the desktop.
 
 What it measures by default, and the options to change that:
 
-- Caravan: a fresh build of this checkout's `main/main.rb` (with `build-grammar.sh` from `~/.claude/bin/better-perl-syntax`), including uncommitted changes, which the output then mentions. The build rewrites `syntaxes/perl.tmLanguage.json` and `syntaxes/perl_scopes.txt` when they were out of date; mention it when it did. `-CaravanGrammar <file>` measures another build instead, for example one saved with `git show <commit>:syntaxes/perl.tmLanguage.json`.
+- Caravan: a fresh build of this checkout's `main/main.rb` (with `build-grammar.sh` from `d:/cpan/perl-syntax-caravan-work/tools`), including uncommitted changes, which the output then mentions. The build rewrites `syntaxes/perl.tmLanguage.json` and `syntaxes/perl_scopes.txt` when they were out of date; mention it when it did. `-CaravanGrammar <file>` measures another build instead, for example one saved with `git show <commit>:syntaxes/perl.tmLanguage.json`.
 - perl-lsp-rs: the latest Marketplace extension (for the grammar) and the latest GitHub release of its server (for the semantic tokens), with the checksum checked. `-ExtensionVersion` and `-ServerVersion` pin them, such as `0.17.0`.
 - Better Perl Syntax: the latest Marketplace release; `-JeffVersion` pins it. Release 1.0.17 has the same grammar as Jeff's `master`.
 - tree-sitter-perl: the `tree-sitter-perl.wasm` of the latest GitHub release of tree-sitter-perl/tree-sitter-perl, with the `queries/highlights.scm` of the same tag, run through `web-tree-sitter`; `-TreeSitterVersion` pins it. Editors may ship their own Perl queries instead, so this column is tree-sitter-perl with its own query. `captureKinds` in `compare-with-ppi.js` maps the query's captures to the kinds of `kindOf`; where captures nest, the outer string, regex or comment wins, as the outermost scope does for TextMate grammars.
