@@ -614,6 +614,68 @@
     - variable.other.readwrite.global
   scopes:
     - punctuation.definition.variable
+- source: name
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: '*'
+  scopes:
+    - variable.other.readwrite.global.glob
+    - punctuation.definition.variable
+- source: '${'
+  scopesBegin:
+    - variable.other.predefined
+  scopes:
+    - punctuation.definition.variable
+- source: ^LAST_FH
+- source: '}'
+  scopes:
+    - punctuation.definition.variable
+  scopesEnd:
+    - variable.other.predefined
+- source: '{'
+  scopes:
+    - punctuation.section.curly-brackets
+- source: NAME
+  scopes:
+    - constant.other.key
+- source: '}'
+  scopes:
+    - punctuation.section.curly-brackets
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: tied
+  scopes:
+    - support.function
+- source: '*'
+  scopes:
+    - variable.other.readwrite.global.glob
+    - punctuation.definition.variable
+- source: '${'
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: $fh
+- source: '}'
+  scopes:
+    - punctuation.definition.variable
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
 - source: area
   scopesEnd:
     - variable.other.readwrite.global

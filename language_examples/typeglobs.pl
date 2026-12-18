@@ -13,6 +13,7 @@ print {*STDERR} $glob->**, $glob->*{IO};
 *POSTMATCH = *'; *PROGRAM_NAME = *0;
 *ERRNO = *!, *WARNING = *^W, *OS_ERROR = *!{HASH};
 *isn't = \&isnt;
+my $name = *${^LAST_FH}{NAME}, tied *${$fh};
 
 my $area = $width *$height * 2 *$depth;
 $area = ( 1 + 2 )*$width + $size[0]*$size{x}*length($name);
