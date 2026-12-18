@@ -1,7 +1,8 @@
 // Groups the PPI-vs-grammar disagreements of compare-with-ppi.js into broad classes per grammar.
 // Usage: node summarize.js [--table] <name>...   reads out-<name>.txt for each name.
 // With --table it prints only the four classes, rounded, as the tab-separated table for the README and blog post,
-// each count followed by its share of the largest count in its row, and a last row with the time each took to highlight.
+// each count followed by its share of the largest count in its row, a first row with the average of those shares, and a last
+// row with the time each took to highlight.
 const fs = require("fs");
 const table = process.argv[2] === "--table";
 if (table) process.argv.splice(2, 1);
@@ -37,6 +38,8 @@ if (table) {
     const worst = Math.max(...counts) || 1;
     console.log([label, ...counts.map(n => `${format(n)} (${percent(100 * n / worst)})`)].join("\t"));
   };
+  const shares = classes.map(([k]) => { const counts = g.map(x => rows[x][k] || 0), worst = Math.max(...counts) || 1; return counts.map(n => 100 * n / worst); });
+  console.log(["Average of the four accuracy percentages", ...g.map((_, column) => percent(shares.reduce((sum, row) => sum + row[column], 0) / shares.length))].join("\t"));
   for (const [k, label] of classes) printRow(label, g.map(x => rows[x][k] || 0), rounded);
   printRow("Time to highlight the corpus", g.map(x => rows[x].ms || 0), seconds);
   process.exit();
