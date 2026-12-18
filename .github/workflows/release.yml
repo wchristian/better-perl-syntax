@@ -43,8 +43,16 @@ jobs:
             exit 1
           fi
 
+      # Test the tagged commit itself, so that nothing broken is released.
+      # --ignore-scripts, because the native build of textmate-tester's
+      # oniguruma fails on current Node, and the tests don't need it.
+      - name: Test
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
       # --no-dependencies, because the runtime dependency oniguruma isn't used
-      # by the extension and isn't installed here.
+      # by the extension, and its native part isn't built here.
       - name: Package
         run: |
           npx --yes @vscode/vsce@4 package --no-dependencies --out "perl-syntax-caravan-$TAG.vsix"
