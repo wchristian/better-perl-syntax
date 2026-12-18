@@ -56,21 +56,42 @@ sub mask_of {
     for my $token (@$tokens) {
         my ($kind) = map $_->[1], grep $token->isa( $_->[0] ), @kinds;
         $kind = "g" if $kind and $kind eq "v" and $token->content =~ /^\*/;
-        add( \$text, \$mask, $token->content, $kind || "?", \@heredocs );
+        add( \$text, \$mask, $token->content, kinds_of( $token, $kind || "?" ), \@heredocs );
         push @heredocs, $token if $token->isa("PPI::Token::HereDoc");
     }
     return ( $text, $mask );
 }
 
+# Returns one kind letter for each character of the token. Two kinds of tokens that PPI keeps as text are Perl code,
+# so they get the kinds of their own tokens, as PPI sees them when it parses them alone: the replacement part of an
+# s///e, and a prototype with variable names, which is a signature in a file where PPI didn't see the feature turned on.
+sub kinds_of {
+    my ( $token, $kind ) = @_;
+    my $kinds = $token->content =~ s/[^\n]/$kind/gr;
+    if ( $token->isa("PPI::Token::Prototype") and $token->content =~ /[\$\@%][A-Za-z_]/ ) {
+        my ( $text, $code_kinds ) = mask_of( $token->content );
+        return defined $text && $text eq $token->content ? $code_kinds : $kinds;
+    }
+    return $kinds if not $token->isa("PPI::Token::Regexp::Substitute") or not $token->get_modifiers->{e};
+    my $replacement = $token->{sections}[1] or return $kinds;
+    my $code = substr $token->content, $replacement->{position}, $replacement->{size};
+    my ( $text, $code_kinds ) = mask_of($code);
+    substr( $kinds, $replacement->{position}, $replacement->{size} ) = $code_kinds if defined $text and $text eq $code;
+    return $kinds;
+}
+
 sub add {
-    my ( $text, $mask, $content, $kind, $heredocs ) = @_;
-    if ( @$heredocs and $content =~ /\A([^\n]*\n)(.*)\z/s ) {
-        my ( $first, $rest ) = ( $1, $2 );
+    my ( $text, $mask, $content, $kinds, $heredocs ) = @_;
+    if ( @$heredocs and $content =~ /\A([^\n]*\n)/ ) {
+        my $first   = length $1;
         my @pending = splice @$heredocs;
-        add( $text, $mask, $first, $kind, [] );
-        add( $text, $mask, join( "", $_->heredoc ), "h", [] ), add( $text, $mask, $_->{_terminator_line} // $_->terminator . "\n", "H", [] ) for @pending;
-        return add( $text, $mask, $rest, $kind, [] );
+        add( $text, $mask, substr( $content, 0, $first ), substr( $kinds, 0, $first ), [] );
+        for (@pending) {
+            my ( $body, $end ) = ( join( "", $_->heredoc ), $_->{_terminator_line} // $_->terminator . "\n" );
+            add( $text, $mask, $body, $body =~ s/[^\n]/h/gr, [] ), add( $text, $mask, $end, $end =~ s/[^\n]/H/gr, [] );
+        }
+        return add( $text, $mask, substr( $content, $first ), substr( $kinds, $first ), [] );
     }
     $$text .= $content;
-    $$mask .= $content =~ s/[^\n]/$kind/gr;
+    $$mask .= $kinds;
 }

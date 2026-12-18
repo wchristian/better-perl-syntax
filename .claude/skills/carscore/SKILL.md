@@ -44,6 +44,7 @@ The script prints the versions it used and how many files were skipped because t
 ## Reading the result
 
 - The comparison treats PPI as right, so some of Caravan's few "code coloured as string/regex/comment" places are PPI misreads. On 2026-12-18 all of them were (PPI#459's `pcl_rewrite` and PPI#487), and with PPI's local fix branches merged, the count was 0. Check new ones against perl itself (`compare-with-perl.js`, see the `grammar-work-on-windows` memory) before calling them grammar bugs.
+- `ppi-masks.pl` counts two kinds of PPI text tokens as code, by letting PPI parse them alone: the replacement part of an `s///e`, and a prototype with variable names in it, which is a signature in a file where PPI didn't see the feature turned on.
 - "+ tokens, perl-lsp#10191 fixed" is a simulation: `CLIP=1` cuts each `function` token to the function's name, as a fix for EffortlessMetrics/perl-lsp#10191 would. Once a release fixes that, the shipped column already shows it, and the simulated one can go.
 - To see examples behind a number, run the comparison with a filter in the work folder, for example `node compare-with-ppi.js grammars\caravan.json '^[nvgkowxa] -> (pod|comment|data|heredoc|regexp|string|readline)$' 10`, with `$env:SEMTOK = "semtok"` (and `$env:CLIP = "1"`) for the semantic-token columns. For tree-sitter, pass `grammars\tree-sitter-perl.wasm`. `node summarize.js perl-lsp-rs tree-sitter-perl jeff caravan` without `--table` shows the full breakdown by what PPI saw.
 
