@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.6
+
+- The `-` of negative numbers, as in `$list[-1]` or `return -1`, now has the number's color instead of the minus operator's
+- Sub prototypes like `($$;$)` and `()` are now colored like strings, because their sigils aren't variables
+- `print while <$fh>` and other reads after `while`, `if` and similar words are now colored as reads instead of two comparisons
+- `s`, `tr`, `q`, `qq` and `qw` at the end of a line now work with their delimiter on the next line
+
 ## 2.0.5
 
 - The README calls the extension Caravan throughout, so that it can't be mixed up with Better Perl Syntax
