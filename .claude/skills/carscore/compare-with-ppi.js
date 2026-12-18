@@ -43,7 +43,7 @@ function kindOf(scopes, text, previousScopes = []) {
     if (has("string.unquoted.data")) return "data"; if (/heredoc|\btext\.|source\.(sql|js|css|post)/.test(all)) return "heredoc";
     if (has("string.regexp") || has("punctuation.section.regexp")) return "regexp"; if (has("string")) return "string";
     if (has("constant.other.key")) return "key"; if (has("meta.readline") && has("punctuation.separator.readline")) return "readline";
-    if (has("constant.numeric") || has("keyword.other.unit")) return "number"; if (has("invalid")) return "invalid";
+    if (has("constant.numeric") || has("keyword.other.unit") || has("keyword.operator.minus.exponent") || has("keyword.operator.plus.exponent")) return "number"; if (has("invalid")) return "invalid";
     if (has("entity.name.function.call") && has("punctuation.definition.function")) return "variable"; if (has("variable.parameter")) return "word"; if (has("variable")) return all.includes("glob") && !all.includes("global") || /global\.glob/.test(all) ? "glob" : "variable";
     if (has("keyword.operator.filetest") || has("keyword.operator.alias") || has("keyword.operator.logical") && /logical/.test(all) && has("keyword.operator.alias")) return "wordoperator";
     if (has("keyword.operator")) return "operator"; if (has("punctuation")) return "punctuation";
