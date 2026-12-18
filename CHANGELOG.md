@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.8
+
+- Highlighting is about 20% faster again, and about 40% faster with VS Code's WebAssembly tokenizer (`editor.textMateWebAssembly`), which 2.0.7 had made about 5% slower; the colors are the same as before
+
 ## 2.0.7
 
 - Highlighting is about 30% faster, with the same colors as before
