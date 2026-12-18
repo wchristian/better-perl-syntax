@@ -768,13 +768,18 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             match: "#{second_delimiter}(#{up_to[1]})(\\1)(?=[a-z]*e)",
             captures: { "1" => in_substitution[quote], "2" => code, "3" => in_substitution[quote] },
         }
-        two_parts = ->(names) { "#{quote_like}(#{names})#{delimiter}#{up_to_delimiter}#{up_to_delimiter}" }
+        # a name of nil is for a delimiter at the start of the line after the operator, which can't be a "#", because that starts a comment
+        two_parts = ->(names) do
+            start = names ? "#{quote_like}(#{names})#{delimiter}" : "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])"
+            "#{start}#{up_to_delimiter}#{up_to_delimiter}"
+        end
         first_part = { name: "#{substitution}.simple_delimiter.perl", patterns: [regexp] }
         substitution_in_brackets = ->(name) { in_two_brackets[name, substitution, regexp_in, replacement_in, *code_in_brackets, code_behind_bracket] }
-        grammar[:substitution] = {
-            patterns: [
+        # the substitutions with a simple delimiter that end on their line, with code or text in the second part
+        substitution_on_one_line = ->(name) do
+            [
                 {
-                    match: "#{two_parts["s"]}([a-z]*e[a-z]*)",
+                    match: "#{two_parts[name]}([a-z]*e[a-z]*)",
                     captures: {
                         "1" => in_substitution[operator],
                         "2" => in_substitution[quote],
@@ -786,7 +791,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                     },
                 },
                 {
-                    match: "#{two_parts["s"]}([a-z]*)",
+                    match: "#{two_parts[name]}([a-z]*)",
                     name: "#{substitution}.simple_delimiter.perl",
                     captures: {
                         "1" => operator,
@@ -798,6 +803,11 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                         "7" => modifiers,
                     },
                 },
+            ]
+        end
+        grammar[:substitution] = {
+            patterns: [
+                *substitution_on_one_line["s"],
                 # takes a second part with several lines for code, because it nearly always is, and the modifiers only come at its end
                 {
                     begin: "#{quote_like}(s)#{multiline_delimiter}#{up_to_delimiter}",
@@ -835,34 +845,43 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # skips escapes, because they can hide a bracket
         characters = ->(kind) { [{ match: "\\\\." }, *([{ include: "#nested_#{kind}" }] if kind != "simple")] }
         transliteration_in_brackets = ->(name) { in_two_brackets[name, substitution, characters, characters] }
-        grammar[:transliteration] = {
-            patterns: [
-                {
-                    match: "#{two_parts["tr|y"]}([a-z]*)",
-                    name: "#{substitution}.perl",
-                    captures: { "1" => operator, "2" => quote, "4" => quote, "6" => quote, "7" => modifiers },
-                },
-                transliteration_in_brackets["tr|y"],
-            ]
-        }
-        # takes an operator alone at the end of its line for one whose brackets start on the next line, because such a word is hardly ever
-        # anything else
+        transliteration_on_one_line = ->(names) do
+            { match: "#{two_parts[names]}([a-z]*)", name: "#{substitution}.perl", captures: { "1" => operator, "2" => quote, "4" => quote, "6" => quote, "7" => modifiers } }
+        end
+        grammar[:transliteration] = { patterns: [transliteration_on_one_line["tr|y"], transliteration_in_brackets["tr|y"]] }
+        # takes an operator alone at the end of its line for one whose brackets start on the next line, or for s and tr any delimiter,
+        # because such a word is hardly ever anything else
         # starts at the end of the line, because a rule can't look back at the line before, and ends right at the start of the next line when
-        # no bracket follows there
+        # no bracket follows there, or for s and tr no delimiter
         # leaves out operators behind a delimiter, because the "s" in /a/s is a modifier
         before_operator = "^[^#]*(?:^|[\\s(,;{=~])"
         # checks the last character of the line first, for the same reason as at :regex_on_next_line
-        on_next_line = ->(names, patterns) do
+        on_next_line = ->(names, patterns, delimiters = "[\\[({<]") do
             last_letters = names.split("|").map { |name| name[-1] }.join
-            { begin: "#{line_end}(?<=[#{last_letters}\\s]\\n)(?<=#{before_operator}(?:#{names})\\s*\\n)", end: "^(?!\\s*[\\[({<])|(?<=\\S)", patterns: patterns }
+            { begin: "#{line_end}(?<=[#{last_letters}\\s]\\n)(?<=#{before_operator}(?:#{names})\\s*\\n)", end: "^(?!\\s*#{delimiters})|(?<=\\S)", patterns: patterns }
         end
-        operator_alone = "(?:m|qr|s|tr|y)"
+        any_delimiter = "[^\\s\\w#]"
+        # gives the operator alone the scope of what it starts as well, like it has in front of its delimiter
+        operator_alone = ->(names, scope) do
+            { match: "(?=(?:#{names})\\s*$)(?<=#{before_operator})(?:#{names})", name: "#{scope}.perl #{operator[:name]}" }
+        end
+        # the qq, qx, and q or qw strings in brackets from "modified.tmLanguage.json", started at the bracket instead of the operator
+        legacy_rules = JSON.parse(File.read("./main/modified.tmLanguage.json"))["repository"]
+        q_strings_in_brackets = ->(numbers) do
+            legacy_rules.values_at(*numbers.map { |n| "anon_pattern_#{n}" })
+                .map { |rule| rule.merge("begin" => rule["begin"].sub(/\A(?:\(\?<!->\))?\\bq[qwx]?\??\\s\*/) { "\\G\\s*" }) }
+        end
         grammar[:quote_like_on_next_line] = {
             patterns: [
-                { match: "(?=#{operator_alone}\\s*$)(?<=#{before_operator})#{operator_alone}", name: operator[:name] },
+                *regex_operators.map { |name, scope| operator_alone[name, scope] },
+                operator_alone["s|tr|y", substitution],
+                { match: "(?=q[qwx]?\\s*$)(?<=#{before_operator})q[qwx]?", name: "string.quoted.other.q.perl punctuation.definition.string.begin.perl" },
                 *regex_operators.map { |name, scope| on_next_line[name, regex_in_brackets[nil, scope]] },
-                on_next_line["s", [substitution_in_brackets[nil]]],
-                on_next_line["tr|y", [transliteration_in_brackets[nil]]],
+                on_next_line["s", [substitution_in_brackets[nil], *substitution_on_one_line[nil]], any_delimiter],
+                on_next_line["tr|y", [transliteration_in_brackets[nil], transliteration_on_one_line[nil]], any_delimiter],
+                on_next_line["qq", q_strings_in_brackets[50..53]],
+                on_next_line["qx", q_strings_in_brackets[54..57]],
+                on_next_line["q|qw", q_strings_in_brackets[58..61]],
             ]
         }
     #

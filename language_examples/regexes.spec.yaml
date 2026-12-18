@@ -1757,6 +1757,7 @@
     - keyword.operator.comparison
 - source: m
   scopes:
+    - string.regexp.find-m
     - punctuation.definition.string
     - support.function
 - source: '{'
@@ -1793,6 +1794,7 @@
     - keyword.operator.comparison
 - source: s
   scopes:
+    - string.regexp.replace
     - punctuation.definition.string
     - support.function
 - source: '{'
@@ -1841,6 +1843,7 @@
     - keyword.operator.comparison
 - source: s
   scopes:
+    - string.regexp.replace
     - punctuation.definition.string
     - support.function
 - source: '['
@@ -1913,6 +1916,127 @@
     - string.regexp.replace
     - punctuation.definition.string
 - source: ex
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.replace
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' other delimiters on the line after the operator'
+  scopesEnd:
+    - comment.line.number-sign
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: s
+  scopes:
+    - string.regexp.replace
+    - punctuation.definition.string
+    - support.function
+- source: '!'
+  scopesBegin:
+    - string.regexp.replace.simple_delimiter
+  scopes:
+    - punctuation.definition.string
+- source: a
+- source: '!'
+  scopes:
+    - punctuation.definition.string
+- source: b
+  scopes:
+    - string.regexp.replace.format.simple_delimiter
+- source: '!'
+  scopesBegin:
+    - punctuation.definition.string
+- source: g
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.replace.simple_delimiter
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: s
+  scopesBegin:
+    - string.regexp.replace
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: /
+  scopesEnd:
+    - string.regexp.replace
+    - punctuation.definition.string
+- source: (
+  scopesBegin:
+    - string.regexp.replace.simple_delimiter
+  scopes:
+    - punctuation.definition.group.regexp
+- source: a
+- source: )
+  scopes:
+    - punctuation.definition.group.regexp
+  scopesEnd:
+    - string.regexp.replace.simple_delimiter
+- source: /
+  scopes:
+    - string.regexp.replace
+    - punctuation.definition.string
+- source: $
+  scopesBegin:
+    - meta.embedded.expression
+    - variable.other.subpattern
+  scopes:
+    - punctuation.definition.variable
+- source: '1'
+  scopesEnd:
+    - variable.other.subpattern
+- source: .
+  scopes:
+    - keyword.operator
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: b
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - meta.embedded.expression
+    - string.quoted.double
+- source: /
+  scopesBegin:
+    - string.regexp.replace
+    - punctuation.definition.string
+- source: e
   scopes:
     - keyword.control.regexp-option
   scopesEnd:

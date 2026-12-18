@@ -694,6 +694,7 @@
     - keyword.operator.comparison
 - source: s
   scopes:
+    - string.regexp.replace
     - punctuation.definition.string
     - support.function
 - source: '{'

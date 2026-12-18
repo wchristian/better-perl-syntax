@@ -7,6 +7,8 @@ $text =~ tr{"a-z}
 $text =~ tr
     ["a-z]
     ['A-Z];
+$text =~ tr
+    /a-z/A-Z/;
 
 # no transliterations
 my %point = ( y => 1, x => 2, tr => 3 );

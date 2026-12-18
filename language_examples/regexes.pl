@@ -60,6 +60,12 @@ $text =~ s
     [^ (a) ]   # comment
     [ $1 ? "b" : 'c' ]ex;
 
+# other delimiters on the line after the operator
+$text =~ s
+    !a!b!g;
+$text =~ s
+    /(a)/$1 . "b"/e;
+
 # no regexes
 my %letters = ( s => 1, m => 2, y => $hash{s} + $hash{m} );
 $object->s(1) / $object->m(2);
