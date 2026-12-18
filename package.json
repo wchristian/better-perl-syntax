@@ -30,7 +30,9 @@
         "color": "#2b1f3a",
         "theme": "dark"
     },
-    "scripts": {},
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
     "keywords": [
         "perl",
         "perl5",
@@ -98,6 +100,7 @@
     "devDependencies": {
         "chalk": "^2.4.2",
         "dictionary-en-us": "^2.1.1",
+        "jest-mock-vscode": "^4.14.0",
         "lodash": "^4.17.19",
         "nspell": "^2.1.2",
         "ovsx": "^0.5.1",
