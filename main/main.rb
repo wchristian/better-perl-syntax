@@ -910,8 +910,11 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             ]
         }
         # the same for "&", which is a bitwise "and" behind a value
+        # also takes "&" right before a name behind the filehandle of print, printf or say, and behind a "}" and a space, as in
+        # "print $fh &header()" and "grep { ... } &records(...)", because Perl reads both as calls (see "print $fh &sub" in toke.c)
+        call_after_handle_or_block = "(?<=(?:(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100})|\\})\\s{1,20})(?=&[a-zA-Z_:])"
         grammar[:ampersand_name] = {
-            match: "(?=&)#{value_expected}(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::)(?:\\w|::)*)",
+            match: "(?=&)(?:#{value_expected}|#{call_after_handle_or_block})(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::)(?:\\w|::)*)",
             name: "entity.name.function.call.perl",
             captures: { "1" => { name: "punctuation.definition.function.perl" } },
         }

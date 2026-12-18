@@ -11,3 +11,5 @@ $bits &= 0xFF if $x && $y &&$z;
 &{ $code }(2);
 goto &$code if defined &$code or $x &$y;
 push @subs, \&$code, \&{"Foo::$name"}, &$$code_ref;
+print $fh &header(); print STDERR &name;
+my @mx = grep { $_->{mx} } &records(@list), $h{x} & $mask;
