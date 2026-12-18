@@ -1182,7 +1182,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 match: Pattern.new(variableBounds[/sub/]).or(not_in_a_name.then(/method(?=\s+[a-zA-Z_]\w*\s*(?:[;{(]|:(?!:)|$)|\s*\{)/)),
                 tag_as: "storage.type.sub",
             ).then(std_space).maybe(
-                match: @variable,
+                # takes the package with the name, as in "sub Some::Package::name" or the old "sub Some'name", because the "::" would otherwise start attributes
+                match: variableBounds[/(?:::)?[a-zA-Z_]\w*(?:(?:::|'(?=[a-zA-Z_]))\w+)*/],
                 tag_as: "entity.name.function.definition",
             ),
             end_pattern: Pattern.new(match: /\}/, tag_as: "punctuation.section.block.function").or(grammar[:semicolon]),
