@@ -25,9 +25,15 @@ function semanticOf(maskFile, source) {
     return lines;
 }
 
-function kindOf(scopes) {
+// Counts the name in "&name" as a variable, like its "&", because PPI reads "&name" as one symbol; the name alone has the same scopes as in
+// "name()", so only the token before it tells them apart.
+// Counts the "$x" in "*$x" as a variable, like the "$x" in "@$x", because both are a dereference of $x.
+function kindOf(scopes, text, previousScopes = []) {
     const all = scopes.join(" ");
     const has = p => scopes.some(s => s.split(" ").some(x => x.startsWith(p)));
+    const ampersandBefore = previousScopes.some(s => s.includes("punctuation.definition.function")) && previousScopes.some(s => s.includes("entity.name.function.call"));
+    if (ampersandBefore && has("entity.name.function.call") && !has("punctuation")) return "variable";
+    if (/^\$/.test(text) && /global\.glob/.test(all)) return "variable";
     if (has("comment.block")) return "pod"; if (has("comment.line")) return "comment";
     if (has("string.unquoted.data")) return "data"; if (/heredoc|\btext\.|source\.(sql|js|css|post)/.test(all)) return "heredoc";
     if (has("string.regexp") || has("punctuation.section.regexp")) return "regexp"; if (has("string")) return "string";
@@ -50,8 +56,8 @@ async function check({ grammarFile, files, filter, samples }) {
         let stack = vsctm.INITIAL; const sem = semanticOf(maskFile, lines);
         lines.forEach((line, n) => {
             const r = grammar.tokenizeLine(line, stack); stack = r.ruleStack; let last = "";
-            for (const t of r.tokens) {
-                const grammarKind = kindOf(t.scopes);
+            r.tokens.forEach((t, index) => {
+                const grammarKind = kindOf(t.scopes, line.slice(t.startIndex, t.endIndex), r.tokens[index - 1]?.scopes);
                 for (let i = t.startIndex; i < Math.min(t.endIndex, line.length); i++) {
                     if (/\s/.test(line[i]) || mask[n]?.[i] === undefined) continue; const st = sem[n]?.[i], kind = st ? st.kind : grammarKind;
                     const key = `${mask[n][i]} -> ${kind}`, entry = result[key] ||= { count: 0, files: new Set(), samples: [] };
@@ -59,7 +65,7 @@ async function check({ grammarFile, files, filter, samples }) {
                     entry.count++; entry.files.add(name);
                     if (wanted.test(key) && entry.samples.length < samples && last !== key) { last = key; entry.samples.push(`${line.slice(Math.max(0, i - 50), i)}⟦${line[i]}⟧${line.slice(i + 1, i + 40)}`.trim() + `    ${path.basename(name)}:${n + 1}`); }
                 }
-            }
+            });
         });
     }
     for (const k in result) result[k].files = result[k].files.size;
