@@ -1,8 +1,9 @@
 // Groups the PPI-vs-grammar disagreements of compare-with-ppi.js into broad classes per grammar.
 // Usage: node summarize.js [--table] <name>...   reads out-<name>.txt for each name.
 // With --table it prints only the four classes, rounded, as the tab-separated table for the README and blog post,
-// each count followed by its share of the largest count in its row, a first row with the average of those shares, and a last
-// row with the time each took to highlight.
+// each count followed by its share of the largest count in its row, a first row with the average of those shares, and two last
+// rows with the time each took to highlight, one per TextMate tokenizer of VS Code. The times come from the output of
+// time-engines.js in time-js.txt, time-wasm.txt and time-tree-sitter.txt, plus the server's answer time for semantic tokens.
 const fs = require("fs");
 const table = process.argv[2] === "--table";
 if (table) process.argv.splice(2, 1);
@@ -15,7 +16,7 @@ const rows = {};
 for (const g of process.argv.slice(2)) {
   const r = rows[g] = { total: 0, codeAsText: 0, textAsCode: 0, wrongText: 0, byPpi: {}, worst: [] };
   for (const line of fs.readFileSync(`out-${g}.txt`, "utf8").split("\n")) {
-    const time = line.match(/^#time-ms\s+(\d+)/); if (time) r.ms = +time[1];
+    const semantic = line.match(/^#semantic-ms\s+(\d+)/); if (semantic) r.semanticSeconds = semantic[1] / 1000;
     const m = line.match(/^(\S) -> (\S+)\s+(\d+)/); if (!m) continue;
     const [, p, kind, n] = m, count = +n; r.total += count;
     if (fits[p] && !fits[p].includes(kind) || !fits[p] && textish.has(kind)) {
@@ -31,7 +32,7 @@ if (table) {
   const headers = { "perl-lsp-rs": "perl-lsp-rs grammar alone", "perl-lsp-rs+sem": "+ semantic tokens (as shipped)", "perl-lsp-rs+sem-clipped": "+ tokens, perl-lsp#10191 fixed",
     "tree-sitter-perl": "tree-sitter-perl", jeff: "Better Perl Syntax", caravan: "Caravan" };
   const rounded = n => n < 1000 ? String(n) : n < 10000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : `${Math.round(n / 1000)}k`;
-  const seconds = ms => ms < 10000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`;
+  const seconds = s => s < 10 ? `${s.toFixed(1)} s` : `${Math.round(s)} s`;
   console.log(["Mistake Types", ...g.map(x => headers[x] || x)].join("\t"));
   const percent = share => share > 0 && Math.round(share) === 0 ? "<1%" : `${Math.round(share)}%`;
   const printRow = (label, counts, format) => {
@@ -41,7 +42,16 @@ if (table) {
   const shares = classes.map(([k]) => { const counts = g.map(x => rows[x][k] || 0), worst = Math.max(...counts) || 1; return counts.map(n => 100 * n / worst); });
   console.log(["Average of the four accuracy percentages", ...g.map((_, column) => percent(shares.reduce((sum, row) => sum + row[column], 0) / shares.length))].join("\t"));
   for (const [k, label] of classes) printRow(label, g.map(x => rows[x][k] || 0), rounded);
-  printRow("Time to highlight the corpus", g.map(x => rows[x].ms || 0), seconds);
+  // Take the fastest round, because other load on the machine only ever adds time.
+  const fastest = (engine, grammar) => {
+    const line = fs.readFileSync(`time-${engine}.txt`, "utf8").split(/\r?\n/).find(l => l.startsWith("median") && l.includes(`${grammar}.`));
+    if (!line) throw new Error(`time-${engine}.txt has no time for ${grammar}`);
+    return +line.match(/fastest ([\d.]+) s/)[1];
+  };
+  // tree-sitter has a parser of its own, so its time is the same in both rows.
+  const timeOf = (engine, x) => fastest(x === "tree-sitter-perl" ? "tree-sitter" : engine, x.replace(/\+.*/, "")) + rows[x].semanticSeconds;
+  printRow("Time to highlight the corpus, JavaScript tokenizer", g.map(x => timeOf("js", x)), seconds);
+  printRow("Time to highlight the corpus, WebAssembly tokenizer", g.map(x => timeOf("wasm", x)), seconds);
   process.exit();
 }
 console.log("class".padEnd(34) + g.map(x => x.padStart(12)).join(""));

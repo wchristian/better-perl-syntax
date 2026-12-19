@@ -1,6 +1,6 @@
 // Collects the semantic tokens that the perl-lsp-rs server (perllsp --stdio) gives for each file of the PPI-masked corpus,
-// one server per CPU, and keeps them in semtok/<mask name>.json, with the time the server took to answer, so that a rerun skips
-// finished files.
+// and keeps them in semtok/<mask name>.json, with the time the server took to answer, so that a rerun skips finished files.
+// Runs one server per physical core (assuming two logical CPUs per core), because servers that share a core answer more slowly.
 // Run it in a folder with node_modules from this skill's package.json and the masks in "masks", as compute-table.ps1 does.
 // Usage: node semantic-tokens.js <perllsp.exe> [<number of files, for a trial run>]
 const fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
@@ -63,7 +63,7 @@ async function collect({ exe, files }) {
 
 if (!isMainThread) collect(workerData).then(r => parentPort.postMessage({ result: r }));
 else {
-    const [exe, limit] = process.argv.slice(2), jobs = os.cpus().length;
+    const [exe, limit] = process.argv.slice(2), jobs = os.cpus().length / 2;
     fs.mkdirSync("semtok", { recursive: true });
     let files = fs.readdirSync("masks").filter(f => !f.endsWith(".tmp")).map(f => `masks/${f}`);
     if (limit) files = files.slice(0, +limit);

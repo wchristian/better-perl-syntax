@@ -2,8 +2,7 @@
 // Reads the masks from the folder "masks" in the current directory; files that changed since their mask was made are counted as "#changed" and skipped.
 // With SEMTOK=<folder of semantic-tokens.js output>, it lays the server's semantic tokens over the grammar's kinds, as VS Code does.
 // A grammar ending in .wasm is a tree-sitter grammar, highlighted with the highlights query in the .scm file of the same name.
-// The "#time-ms" line gives the time spent highlighting, summed over all workers: tokenizing for TextMate grammars, parsing and
-// running the query for tree-sitter, plus the server's answer time for semantic tokens.
+// The "#semantic-ms" line gives the server's answer time for the semantic tokens, summed over all files, or 0 without SEMTOK.
 // Usage, in a folder with node_modules from this skill's package.json (compute-table.ps1 sets one up):
 //   node compare-with-ppi.js <grammar.json or .wasm> [<regex that selects "ppi kind -> grammar kind", like '^r -> '>] [<samples per kind>]
 // The kinds are the letters in ppi-masks.pl and the names in kindOf().
@@ -51,22 +50,19 @@ function kindOf(scopes, text, previousScopes = []) {
     return "plain";
 }
 
-// Returns a function that gives each line's tokens, as { startIndex, endIndex, kind }, and adds its time to .ms.
+// Returns a function that gives each line's tokens, as { startIndex, endIndex, kind }.
 async function loadHighlighter(grammarFile) {
     if (grammarFile.endsWith(".wasm")) return loadTreeSitter(grammarFile);
     await oniguruma.loadWASM(fs.readFileSync(path.join(__dirname, "node_modules/vscode-oniguruma/release/onig.wasm")).buffer);
     const onigLib = Promise.resolve({ createOnigScanner: p => new oniguruma.OnigScanner(p), createOnigString: s => new oniguruma.OnigString(s) });
     const grammar = await new vsctm.Registry({ onigLib, loadGrammar: async s => s === "source.perl" ? vsctm.parseRawGrammar(fs.readFileSync(grammarFile, "utf8"), grammarFile) : null }).loadGrammar("source.perl");
-    const highlight = lines => {
+    return lines => {
         let stack = vsctm.INITIAL;
         return lines.map(line => {
-            const started = performance.now(), r = grammar.tokenizeLine(line, stack);
-            highlight.ms += performance.now() - started; stack = r.ruleStack;
+            const r = grammar.tokenizeLine(line, stack); stack = r.ruleStack;
             return r.tokens.map((t, index) => ({ startIndex: t.startIndex, endIndex: t.endIndex, kind: kindOf(t.scopes, line.slice(t.startIndex, t.endIndex), r.tokens[index - 1]?.scopes) }));
         });
     };
-    highlight.ms = 0;
-    return highlight;
 }
 
 // Turns the captures of a tree-sitter highlights query into the kinds of kindOf(). Where captures nest, the one earliest in this list
@@ -84,9 +80,8 @@ async function loadTreeSitter(grammarFile) {
     parser.setLanguage(language);
     // Read Neovim's #lua-match? as #match?, which web-tree-sitter knows; the query only uses it with patterns that mean the same in both.
     const query = new Query(language, fs.readFileSync(grammarFile.replace(/\.wasm$/, ".scm"), "utf8").replace(/#lua-match\?/g, "#match?"));
-    const highlight = lines => {
-        const started = performance.now(), tree = parser.parse(lines.join("\n")), captures = query.captures(tree.rootNode);
-        highlight.ms += performance.now() - started;
+    return lines => {
+        const tree = parser.parse(lines.join("\n")), captures = query.captures(tree.rootNode);
         const ranks = lines.map(line => new Uint8Array(line.length).fill(255));
         for (const { name, node } of captures) {
             const rank = captureRank(name), { startPosition: from, endPosition: to } = node;
@@ -104,8 +99,6 @@ async function loadTreeSitter(grammarFile) {
             return tokens;
         });
     };
-    highlight.ms = 0;
-    return highlight;
 }
 
 async function check({ grammarFile, files, filter, samples }) {
@@ -129,7 +122,7 @@ async function check({ grammarFile, files, filter, samples }) {
         });
     }
     for (const k in result) result[k].files = result[k].files.size;
-    result["#time-ms"] = { count: Math.round(highlight.ms + semanticMs), files: 0, samples: [] };
+    result["#semantic-ms"] = { count: Math.round(semanticMs), files: 0, samples: [] };
     return result;
 }
 

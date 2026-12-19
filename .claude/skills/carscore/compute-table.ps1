@@ -10,7 +10,8 @@ there, and how long each took, and prints the result as a tab-separated table.
 
 It builds Caravan's grammar from main/main.rb in this checkout, downloads the other extensions from the
 Marketplace, and perl-lsp-rs's server and tree-sitter-perl from GitHub's releases, makes the PPI masks with
-Cygwin's perl and the PPI installed there, collects the server's semantic tokens, and runs the comparisons.
+Cygwin's perl and the PPI installed there, collects the server's semantic tokens, runs the comparisons, and times
+the highlighting, for the TextMate grammars with both tokenizers that VS Code ships.
 
 Everything goes into the work folder, and a rerun in the same folder skips finished masks and semantic tokens,
 so use a new folder for each measurement and reuse one only to resume an interrupted run.
@@ -30,7 +31,9 @@ param(
     # Release of tree-sitter-perl, such as 2.1.3.
     [string] $TreeSitterVersion = "latest",
     # A PPI lib folder (Windows path) to make the masks with, instead of the PPI installed in Cygwin.
-    [string] $PpiLib
+    [string] $PpiLib,
+    # How often to time each grammar; the table shows the fastest round.
+    [int] $TimingRounds = 3
 )
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
@@ -65,6 +68,7 @@ Write-Step "Installing vscode-textmate, vscode-oniguruma and vscode-jsonrpc"
 foreach ($file in "package.json", "compare-with-ppi.js", "semantic-tokens.js", "summarize.js", "ppi-masks.pl", "corpus-list.txt") {
     Copy-Item (Join-Path $PSScriptRoot $file) $Work
 }
+Copy-Item D:/cpan/perl-syntax-caravan-work/tools/time-engines.js $Work
 npm install --no-audit --no-fund --loglevel=error
 
 if (-not $CaravanGrammar) {
@@ -121,6 +125,15 @@ node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem.txt
 $env:CLIP = "1"
 node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem-clipped.txt
 Remove-Item Env:\SEMTOK, Env:\CLIP
+
+# Time one grammar after the other, with nothing else running, because parallel runs would slow each other down.
+$textMateGrammars = "grammars\perl-lsp-rs.json", "grammars\jeff.json", "grammars\caravan.json"
+Write-Step "Timing the JavaScript tokenizer"
+node time-engines.js js $TimingRounds @textMateGrammars | Tee-Object time-js.txt
+Write-Step "Timing the WebAssembly tokenizer"
+node time-engines.js wasm $TimingRounds @textMateGrammars | Tee-Object time-wasm.txt
+Write-Step "Timing tree-sitter"
+node time-engines.js tree-sitter $TimingRounds grammars\tree-sitter-perl.wasm | Tee-Object time-tree-sitter.txt
 
 "`nCaravan $caravanState, perl-lsp-rs extension $extensionVersionUsed, server $serverVersionUsed, Better Perl Syntax $jeffVersionUsed, tree-sitter-perl $treeSitterTag, PPI $ppiVersion, {0:n0} s" -f ((Get-Date) - $started).TotalSeconds
 foreach ($name in "caravan", "jeff", "perl-lsp-rs") {

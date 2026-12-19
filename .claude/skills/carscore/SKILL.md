@@ -1,6 +1,6 @@
 ---
 name: carscore
-description: Measures Caravan's current score against other Perl grammars, as a table of how often perl-lsp-rs (grammar alone, with its semantic tokens, and with perl-lsp#10191 fixed), tree-sitter-perl, Jeff's Better Perl Syntax and Caravan colour Perl differently from PPI on the 10,158-file corpus, and how long each takes. Use when asked for that table or Caravan's score, to refresh its numbers after grammar changes or new releases of the others, or before quoting Caravan's lead over these extensions.
+description: Measures Caravan's current score against other Perl grammars, as a table of how often perl-lsp-rs (grammar alone, with its semantic tokens, and with perl-lsp#10191 fixed), tree-sitter-perl, Jeff's Better Perl Syntax and Caravan colour Perl differently from PPI on the 10,158-file corpus, and how long each takes with VS Code's JavaScript and WebAssembly tokenizers. Use when asked for that table or Caravan's score, to refresh its numbers after grammar changes or new releases of the others, or before quoting Caravan's lead over these extensions.
 ---
 
 # Disagreements with PPI
@@ -14,12 +14,17 @@ Code coloured as string/regex/comment	...
 String/regex/POD/heredoc coloured as code	...
 Wrong kind of string	...
 Numbers/variables coloured as other code	...
-Time to highlight the corpus	...
+Time to highlight the corpus, JavaScript tokenizer	...
+Time to highlight the corpus, WebAssembly tokenizer	...
 ```
 
 Numbers are rounded: exact below 1,000, one decimal below 10,000 (`3.4k`), whole thousands above. Each is followed by its share of the largest number in its row in whole percent, such as `327k (44%)`, and `<1%` for shares that would round to 0. The first row averages each column's four shares, unrounded, as one score.
 
-The time row sums, over all 16 workers, the time spent highlighting: tokenizing for the TextMate grammars, parsing and running the highlights query for tree-sitter, and for the semantic-token columns the grammar plus the server's answer times. Reading files and counting aren't included. The workers share the CPU, so the seconds are larger than a single file's wait in an editor; compare them only within one run, and expect them to vary with the machine's load. Everything runs in JavaScript and WebAssembly, so editors that run tree-sitter natively, such as Neovim, are faster than its column suggests.
+The two time rows give the CPU time spent highlighting the whole corpus, one for each of the TextMate tokenizers VS Code ships: the JavaScript one, its default, and the WebAssembly one, which `editor.textMateWebAssembly` turns on and which Microsoft gives to some users as an experiment. Quote both, because they rank the grammars differently. They colour alike, so the mistakes are counted only once.
+
+- The times come from `time-engines.js` in `d:/cpan/perl-syntax-caravan-work/tools`, which gives each worker a physical core of its own. Each number is the fastest of three rounds (`-TimingRounds`), because other load on the machine only ever adds time. Reading files and loading the grammar aren't included. Differences of a few percent can still be noise on a busy machine; `time-js.txt` and `time-wasm.txt` in the work folder have every round.
+- tree-sitter has a parser of its own, so its column shows the same time in both rows: parsing and running the highlights query. It runs as WebAssembly here, so editors that run tree-sitter natively, such as Neovim, are faster than the column suggests.
+- The semantic-token columns add the server's answer times, measured once as elapsed time, with one server per physical core. That makes them less steady than the others.
 
 ## Running it
 
@@ -29,7 +34,7 @@ Always measure afresh when the skill is called, because the point is Caravan's c
 pwsh -NoProfile -File d:\cpan\perl-syntax-caravan-work\better-perl-syntax\.claude\skills\carscore\compute-table.ps1 -Work <scratchpad>\carscore
 ```
 
-It takes 3 to 5 minutes: building the grammar, masks about 30 s, semantic tokens 10 s to a minute, six comparisons of 10 to 30 s each. Tell the user before starting. It starts one `perllsp.exe` per CPU, hidden and with dialog boxes for crashes suppressed, so nothing appears on the desktop.
+It takes 5 to 8 minutes: building the grammar, masks about 30 s, semantic tokens 10 s to a minute, six comparisons of 10 to 30 s each, and about 3 minutes of timing. Tell the user before starting, and run nothing else heavy meanwhile, because it would distort the times. It starts one `perllsp.exe` per physical core, hidden and with dialog boxes for crashes suppressed, so nothing appears on the desktop.
 
 What it measures by default, and the options to change that:
 
