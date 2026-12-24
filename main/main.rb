@@ -559,7 +559,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         comment_without = ->(delimiters) { { match: "(?<=^|\\s)(#)[^#{delimiters}]*", name: "comment.line.number-sign.perl", captures: { "1" => { name: "punctuation.definition.comment.perl" } } } }
         # one of the words, but not as the end of a longer name, a variable, a method or a package
         word_from = ->(words) { "(?:^|[^\\w$@%&*>:-])(?:#{words.join("|")})" }
-        regex_function = word_from[%w[split grep if unless while until and or not return when]]
+        regex_function = word_from[%w[split grep map if unless while until and or xor not return when eq ne lt gt le ge cmp]]
         # the builtins that take no arguments, so that Perl reads a "/", "*" or "&" behind them as an operator
         no_argument_builtin = word_from[%w[
             time times wait wantarray fork getppid getlogin getpwent getgrent gethostent getnetent getprotoent getservent setpwent setgrent
@@ -573,7 +573,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # checks for the "/" before the lookbehinds, and limits how far back they look, because Oniguruma tries a lookbehind of unlimited length
         # back to the start of the line wherever it fails, which makes lines with many slashes slow
         # leaves out the builtins without arguments, and "++" and "--", because a slash behind them is nearly always behind a variable
-        regex_expected = "(?<!(?:\\+\\+|--|#{no_argument_builtin})#{spaces_behind})(?<=(?:^|[^\\w\\s)\\]}\"'`$@.>]|=>|\\.\\.|#{function_behind}|#{regex_function})#{spaces_behind})(?!(?<=^#{spaces_behind})/\\s)"
+        regex_expected = "(?<!(?:\\+\\+|--|#{no_argument_builtin})#{spaces_behind})(?<=(?:^|[^\\w\\s)\\]}\"'`$@.>]|=>|\\.\\.|(?:^|[^$\\d])\\.\\s|#{function_behind}|#{regex_function})#{spaces_behind})(?!(?<=^#{spaces_behind})/\\s)"
         empty_regex_expected = "(?<=(?:[~(,]|(?:^|\\W)split)#{spaces_behind})"
         slash = { name: "string.regexp.perl punctuation.definition.string.perl" }
         # puts the modifiers into the scope of the regex, because they are part of it
@@ -586,8 +586,10 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             captures: { "1" => slash, "2" => { name: "string.regexp.perl", patterns: [regexp] }, "3" => slash, "4" => plain_modifiers },
         ]
         # only starts where no division can stand, or with a "/" alone on its line, because it would otherwise run on through the file
-        # leaves out "=", "(", "{", ",", "&" and "|" behind a "$", because $&, $| and friends are variables
-        no_division_expected = "(?:[=!]~|(?:^|[^$])[=({,&|]|#{regex_function})#{spaces_behind}"
+        # leaves out the operators and brackets behind a "$", because $&, $| and friends are variables, a "." behind a digit, because it can
+        # be the end of a number, and "::", because it can be the end of a package name
+        # leaves out a "/" directly behind a ".", because that is mostly a path, like "./configure"
+        no_division_expected = "(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|#{regex_function})#{spaces_behind}"
         multiline_regex = ->(start) do
             {
                 begin: start,
@@ -604,7 +606,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # ends right at the start of the next line when no "/" follows there, and otherwise directly behind the regex
         # checks the last character of the line first, because this runs at the end of every line, and the full lookbehind reads the whole line
         grammar[:regex_on_next_line] = {
-            begin: "#{line_end}(?<=[~=({,&|a-z\\s]\\n)(?<=^[^#]*#{no_division_expected}\\n)",
+            # leaves out lines that end with ";", because there are many of them, and hardly any statement starts with a regex
+            begin: "#{line_end}(?<=[~=>({,&|!?:.\\[a-z\\s]\\n)(?<=^[^#]*(?:#{no_division_expected}|\\.)\\n)",
             end: "^(?!\\s*/)|(?<=\\S)",
             patterns: [{ include: "#inline_regex" }, multiline_regex["/(?!/)"]],
         }

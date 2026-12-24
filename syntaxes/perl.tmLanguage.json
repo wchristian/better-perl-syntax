@@ -3245,7 +3245,7 @@
     "inline_regex": {
       "patterns": [
         {
-          "match": "(?=/)(?:(?<!(?:\\+\\+|--|(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__))\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`$@.>]|=>|\\.\\.|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|if|unless|while|until|and|or|not|return|when))\\s{0,200})(?!(?<=^\\s{0,200})/\\s)(?!//)|(?<=(?:[~(,]|(?:^|\\W)split)\\s{0,200}))(/)((?>[^/\\\\]|\\\\.)*)(/)([a-z]*)",
+          "match": "(?=/)(?:(?<!(?:\\+\\+|--|(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__))\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`$@.>]|=>|\\.\\.|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200})(?!(?<=^\\s{0,200})/\\s)(?!//)|(?<=(?:[~(,]|(?:^|\\W)split)\\s{0,200}))(/)((?>[^/\\\\]|\\\\.)*)(/)([a-z]*)",
           "captures": {
             "1": {
               "name": "string.regexp.perl punctuation.definition.string.perl"
@@ -3991,7 +3991,7 @@
       }
     },
     "multiline_regex": {
-      "begin": "(?=/)(?:(?<=(?:[=!]~|(?:^|[^$])[=({,&|]|(?:^|[^\\w$@%&*>:-])(?:split|grep|if|unless|while|until|and|or|not|return|when))\\s{0,200})/(?!/)|(?<=^\\s{0,200})/(?=\\s*$))",
+      "begin": "(?=/)(?:(?<=(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200})/(?!/)|(?<=^\\s{0,200})/(?=\\s*$))",
       "end": "(/)([a-z]*)",
       "beginCaptures": {
         "0": {
@@ -6497,7 +6497,7 @@
       ]
     },
     "regex_on_next_line": {
-      "begin": "\\n\\Z(?<=[~=({,&|a-z\\s]\\n)(?<=^[^#]*(?:[=!]~|(?:^|[^$])[=({,&|]|(?:^|[^\\w$@%&*>:-])(?:split|grep|if|unless|while|until|and|or|not|return|when))\\s{0,200}\\n)",
+      "begin": "\\n\\Z(?<=[~=>({,&|!?:.\\[a-z\\s]\\n)(?<=^[^#]*(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|\\.)\\n)",
       "end": "^(?!\\s*/)|(?<=\\S)",
       "patterns": [
         {

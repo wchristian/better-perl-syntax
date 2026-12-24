@@ -47,3 +47,18 @@ my @numbers = ( 1 .. $count / 2 / 3 );
 my $calls = wantarray / 2 / 3 + getppid / 2 / 3 + __LINE__ / 2 / 3 + wait * 2;
 $text =~ s/start/$&
 /g;
+# regexes with several lines behind other operators
+my @kept = grep !/a"
+    b/x, @list;
+my $found = "found: " . /a"
+    b/x . "!";
+my $kind = $x ? /a"
+    b/x : /b'
+    a/x;
+my %regexes = ( first => /a"
+    b/x );
+$found = $x .
+    /a"
+    b/x;
+$found = "found: " . / "a/;
+$half = $. / 2 / 3 . "it's code";
