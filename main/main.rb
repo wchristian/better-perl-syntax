@@ -993,7 +993,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # the same for "&", which is a bitwise "and" behind a value
         # also takes "&" right before a name behind the filehandle of print, printf or say, and behind a "}" and a space, as in
         # "print $fh &header()" and "grep { ... } &records(...)", because Perl reads both as calls (see "print $fh &sub" in toke.c)
-        call_after_handle_or_block = "(?<=(?:(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100})|\\})\\s{1,20})(?=&[a-zA-Z_:])"
+        print_handle = "(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100})"
+        call_after_handle_or_block = "(?<=(?:#{print_handle}|\\})\\s{1,20})(?=&[a-zA-Z_:])"
         grammar[:ampersand_name] = {
             # takes the old package separator as well, like in &main'name, because the "'" would otherwise start a string
             match: "(?=&)(?:#{value_expected}|#{call_after_handle_or_block})(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::|'(?=[a-zA-Z_]))(?:\\w|::|'(?=[a-zA-Z_]))*)",
@@ -1080,7 +1081,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # includes the builtins that often have a line read from a handle as their one argument, because Perl takes no comparison behind them
         read_before = %w[print say return unlink sort reverse scalar defined length lc uc lcfirst ucfirst quotemeta int hex oct ord chr die warn eval]
         read_after_space = %w[while until for foreach if unless and or not eq ne lt gt le ge cmp]
-        read_expected = "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:#{read_before.join("|")}))|(?<=\\s(?:#{read_after_space.join("|")})))\\s{0,20}"
+        # takes only a plain read, like <DATA>, behind the filehandle of print, printf or say, because the variable there is mostly a value
+        read_expected = "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:#{read_before.join("|")}))|(?<=\\s(?:#{read_after_space.join("|")}))|(?<=#{print_handle})(?=\\s{1,20}<\\$?[\\w:]*>))\\s{0,20}"
         # Perl reads the pattern in <*.c *.h> like a double-quoted string, but takes <STDIN>, <$handle> and <> for reads from a handle
         grammar[:file_glob] = in_patterns[
             match: "#{read_expected}(<)((?!\\$?[\\w:]*>)(?![<=\\s])(?:[^<>;\\n-]|-(?!>))+)(>)",

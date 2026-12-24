@@ -503,6 +503,95 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
+- source: print
+  scopes:
+    - support.function
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: css
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: <
+  scopesBegin:
+    - meta.readline
+  scopes:
+    - punctuation.separator.readline
+- source: DATA
+  scopes:
+    - support.function
+- source: '>'
+  scopes:
+    - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: print
+  scopes:
+    - support.function
+- source: ' CSS'
+- source: <
+  scopesBegin:
+    - meta.readline
+  scopes:
+    - punctuation.separator.readline
+- source: DATA
+  scopes:
+    - support.function
+- source: '>'
+  scopes:
+    - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: printf
+  scopesBegin:
+    - support.function
+- source: STDERR
+  scopesEnd:
+    - support.function
+- source: <
+  scopesBegin:
+    - meta.readline
+  scopes:
+    - punctuation.separator.readline
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: handle
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '>'
+  scopes:
+    - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: say
+  scopes:
+    - support.function
+- source: ' CSS'
+- source: <
+  scopesBegin:
+    - meta.readline
+    - punctuation.separator.readline
+- source: '>'
+  scopesEnd:
+    - meta.readline
+    - punctuation.separator.readline
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
 - source: '#'
   scopesBegin:
     - comment.line.number-sign
@@ -764,6 +853,68 @@
 - source: )
   scopes:
     - punctuation.section.parens
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: print
+  scopes:
+    - support.function
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: width
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: <
+  scopes:
+    - keyword.operator.comparison
+- source: '5'
+  scopes:
+    - constant.numeric.decimal
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: print
+  scopes:
+    - support.function
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: width
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: <
+  scopes:
+    - keyword.operator.comparison
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: height
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: size
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '>'
+  scopes:
+    - keyword.operator.comparison
+- source: '3'
+  scopes:
+    - constant.numeric.decimal
 - source: ;
   scopes:
     - punctuation.terminator.statement

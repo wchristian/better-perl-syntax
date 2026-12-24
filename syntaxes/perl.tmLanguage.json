@@ -2323,7 +2323,7 @@
     "file_glob": {
       "patterns": [
         {
-          "match": "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:print|say|return|unlink|sort|reverse|scalar|defined|length|lc|uc|lcfirst|ucfirst|quotemeta|int|hex|oct|ord|chr|die|warn|eval))|(?<=\\s(?:while|until|for|foreach|if|unless|and|or|not|eq|ne|lt|gt|le|ge|cmp)))\\s{0,20}(<)((?!\\$?[\\w:]*>)(?![<=\\s])(?:[^<>;\\n-]|-(?!>))+)(>)",
+          "match": "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:print|say|return|unlink|sort|reverse|scalar|defined|length|lc|uc|lcfirst|ucfirst|quotemeta|int|hex|oct|ord|chr|die|warn|eval))|(?<=\\s(?:while|until|for|foreach|if|unless|and|or|not|eq|ne|lt|gt|le|ge|cmp))|(?<=(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100}))(?=\\s{1,20}<\\$?[\\w:]*>))\\s{0,20}(<)((?!\\$?[\\w:]*>)(?![<=\\s])(?:[^<>;\\n-]|-(?!>))+)(>)",
           "captures": {
             "1": {
               "name": "punctuation.definition.string.begin.perl string.quoted.other.glob.perl"
@@ -4771,7 +4771,7 @@
           "include": "#file_glob"
         },
         {
-          "begin": "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:print|say|return|unlink|sort|reverse|scalar|defined|length|lc|uc|lcfirst|ucfirst|quotemeta|int|hex|oct|ord|chr|die|warn|eval))|(?<=\\s(?:while|until|for|foreach|if|unless|and|or|not|eq|ne|lt|gt|le|ge|cmp)))\\s{0,20}(<)(?=(?![<=\\s])(?:[^<>;-]|-(?!>))*>)",
+          "begin": "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:print|say|return|unlink|sort|reverse|scalar|defined|length|lc|uc|lcfirst|ucfirst|quotemeta|int|hex|oct|ord|chr|die|warn|eval))|(?<=\\s(?:while|until|for|foreach|if|unless|and|or|not|eq|ne|lt|gt|le|ge|cmp))|(?<=(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100}))(?=\\s{1,20}<\\$?[\\w:]*>))\\s{0,20}(<)(?=(?![<=\\s])(?:[^<>;-]|-(?!>))*>)",
           "end": ">",
           "beginCaptures": {
             "1": {
