@@ -367,8 +367,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :anon_pattern_46,
             :anon_pattern_48,
             :anon_pattern_49,
-            # the quote-like operators q, qq, qw and qx
-            gate("(?=q)", *[43, 44, 45, 47, *50..61].map { |number| :"anon_pattern_#{number}" }),
+            # the quote-like operators q, qq, qw and qx, but not the names of subs, like in main::q(...)
+            gate("(?=q)(?<!::)", *[43, 44, 45, 47, *50..61].map { |number| :"anon_pattern_#{number}" }),
             :anon_pattern_62,
             :anon_pattern_63,
             :anon_pattern_65,

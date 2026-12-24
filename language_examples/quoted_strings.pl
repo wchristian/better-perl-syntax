@@ -3,6 +3,10 @@ my $cruft = q{])\},.'";};
 my @all = ( q(a\)b), q[a\]b], q<a\>b>, q/a\/b/, q!a\!b!, q{a {b} c}, q{a\\} );
 my $after = 1;
 
+# subs with the name of an operator, called with their package
+my $called = main::q('string') . main::qw( 'string' );
+$after = 1;
+
 # brackets on the line after the operator
 my $raw = q
     {a $b};
