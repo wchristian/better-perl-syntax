@@ -503,3 +503,143 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: letters
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: v65
+  scopes:
+    - constant.numeric.version
+- source: .
+  scopes:
+    - keyword.operator
+- source: (
+  scopes:
+    - punctuation.section.parens
+- source: '~'
+  scopes:
+    - keyword.operator.bitwise
+- source: v0
+  scopes:
+    - constant.numeric.version
+- source: )
+  scopes:
+    - punctuation.section.parens
+- source: .
+  scopes:
+    - keyword.operator
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: versions
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '{'
+  scopes:
+    - punctuation.section.curly-brackets
+- source: v1
+  scopes:
+    - constant.other.key
+- source: '}'
+  scopes:
+    - punctuation.section.curly-brackets
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: v1
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '2'
+  scopes:
+    - constant.numeric.decimal
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: object
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '->'
+  scopes:
+    - keyword.operator.comparison
+- source: v1
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '&'
+  scopesBegin:
+    - entity.name.function.call
+  scopes:
+    - punctuation.definition.function
+- source: v1
+  scopesEnd:
+    - entity.name.function.call
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: ' v1::'
+- source: name
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '3'
+  scopes:
+    - constant.numeric.decimal
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: v1
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: \
+  scopes:
+    - keyword.operator
+- source: '&'
+  scopesBegin:
+    - entity.name.function.call
+  scopes:
+    - punctuation.definition.function
+- source: v2
+  scopesEnd:
+    - entity.name.function.call
+- source: ;
+  scopes:
+    - punctuation.terminator.statement

@@ -544,8 +544,9 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 name: "constant.numeric.sign.perl",
             }] },
             # starts with a lookahead for the first character, because Oniguruma can't skip ahead to it by itself behind a lookbehind
+            # takes a "v" with a single number, like v65, only where it can't be the name of a sub or a package
             Pattern.new(
-                match: /(?=[v0-9])(?<![\w$@%&>:.])(?:v\d+(?:\.\d[\d_]*)+|\d+(?:\.\d[\d_]*){2,})(?![\w.])/,
+                match: /(?=[v0-9])(?<![\w$@%&>:.])(?:v\d+(?:(?:\.\d[\d_]*)+|(?!\s*(?:\(|::|=>)))|\d+(?:\.\d[\d_]*){2,})(?![\w.])/,
                 tag_as: "constant.numeric.version",
             ),
             numeric_constant(separator:"_"),

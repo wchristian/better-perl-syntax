@@ -10,3 +10,5 @@ no 5.042;
 use Foo::Bar v1.2.3 qw( first );
 die "too old" if $^V lt v5.21.7 or $] < 5.010;
 my %versions = ( v1 => v1.2 );
+my $letters = v65 . ( ~v0 ) . $versions{v1};
+v1(2); $object->v1; &v1; v1::name(3); my $v1 = \&v2;
