@@ -736,3 +736,89 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: address
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: ' AnyEvent::Socket::'
+- source: format_address
+- source: '&'
+  scopesBegin:
+    - entity.name.function.call
+  scopes:
+    - punctuation.definition.function
+- source: peeraddr
+  scopesEnd:
+    - entity.name.function.call
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: condition
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: ' new Automake::Condition '
+- source: '&'
+  scopesBegin:
+    - entity.name.function.call
+  scopes:
+    - punctuation.definition.function
+- source: conditional_negate
+  scopesEnd:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.parens
+- source: $
+  scopesBegin:
+    - variable.other.predefined
+  scopes:
+    - punctuation.definition.variable
+- source: _
+  scopesEnd:
+    - variable.other.predefined
+- source: )
+  scopes:
+    - punctuation.section.parens
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: bits
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: ' Foo::FLAGS '
+- source: '&'
+  scopes:
+    - keyword.operator.bitwise
+- source: mask
+- source: ;
+  scopes:
+    - punctuation.terminator.statement

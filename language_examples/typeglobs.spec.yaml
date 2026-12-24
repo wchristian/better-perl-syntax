@@ -1008,3 +1008,160 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' behind a function with its package, and behind the class of "new"'
+  scopesEnd:
+    - comment.line.number-sign
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: pager
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: ' new IO::Pager '
+- source: '*'
+  scopesBegin:
+    - variable.other.readwrite.global.glob
+  scopes:
+    - punctuation.definition.variable
+- source: STDOUT
+  scopesEnd:
+    - variable.other.readwrite.global.glob
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: 'IO::Pager::Unbuffered'
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: 'Foo::'
+- source: bar
+- source: '*'
+  scopesBegin:
+    - variable.other.readwrite.global.glob
+  scopes:
+    - punctuation.definition.variable
+- source: STDOUT
+  scopesEnd:
+    - variable.other.readwrite.global.glob
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '1'
+  scopes:
+    - constant.numeric.decimal
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: area
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: ' Foo::WIDTH '
+- source: '*'
+  scopes:
+    - keyword.operator.arithmetic
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: height
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: +
+  scopes:
+    - keyword.operator.arithmetic
+- source: ' Time::HiRes::'
+- source: time
+- source: '*'
+  scopes:
+    - keyword.operator.arithmetic
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: width
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: +
+  scopes:
+    - keyword.operator.arithmetic
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: new
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '*'
+  scopes:
+    - keyword.operator.arithmetic
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: height
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: +
+  scopes:
+    - keyword.operator.arithmetic
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: object
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '->'
+  scopes:
+    - keyword.operator.comparison
+- source: new
+- source: '*'
+  scopes:
+    - keyword.operator.arithmetic
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: width
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ;
+  scopes:
+    - punctuation.terminator.statement

@@ -979,8 +979,12 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # only matches where Perl expects a value, because a "*" behind one is a multiplication: at the start of a line, behind an
         # operator or an opening bracket, and behind a lowercase word, which is mostly a function
         # takes no uppercase words, because those are mostly constants, like in "WIDTH *$height", and no builtins without arguments
+        # takes a function with its package as well, like in "Foo::bar &baz", and the class behind "new", like in "new IO::Pager *STDOUT", but
+        # not Time::HiRes::time, which has no arguments either
         # checks for the "*" or "&" before this lookbehind, and limits how far back it looks, for the same reason as at the regexes
-        value_expected = "(?<!#{no_argument_builtin}#{spaces_behind})(?<=(?:^|[^\\w\\s)\\]}\"'`]|#{function_behind})#{spaces_behind})"
+        qualified_function_or_class_behind = "(?:^|[^\\w$@%&*>:#])(?:[\\w:]{0,100}::[a-z_]\\w{0,100}|new\\s{1,20}[A-Z][\\w:]{0,100})\\s"
+        value_expected = "(?<!(?:#{no_argument_builtin}|::time)#{spaces_behind})" \
+            "(?<=(?:^|[^\\w\\s)\\]}\"'`]|#{function_behind}|#{qualified_function_or_class_behind})#{spaces_behind})"
         glob = ->(match) { { match: match, name: "variable.other.readwrite.global.glob.perl", captures: { "1" => { name: "punctuation.definition.variable.perl" } } } }
         star_as_value = "(?=\\*)#{value_expected}(\\*)"
         grammar[:typeglob] = {

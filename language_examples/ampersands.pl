@@ -15,3 +15,6 @@ print $fh &header(); print STDERR &name;
 my @mx = grep { $_->{mx} } &records(@list), $h{x} & $mask;
 &main'first(1); &'second; my @old = ( \&Foo'bar, "a" );
 $bits = $x & 'text';
+my $address = AnyEvent::Socket::format_address &peeraddr;
+my $condition = new Automake::Condition &conditional_negate($_);
+$bits = Foo::FLAGS &mask;

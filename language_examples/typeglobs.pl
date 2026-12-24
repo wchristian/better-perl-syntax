@@ -22,3 +22,8 @@ $area = $width
   * $height ** 2;
 $area *= 2;
 $area = $width *$size{x} * $size{y};
+
+# behind a function with its package, and behind the class of "new"
+my $pager = new IO::Pager *STDOUT, "IO::Pager::Unbuffered";
+Foo::bar *STDOUT, 1;
+$area = Foo::WIDTH *$height + Time::HiRes::time *$width + $new *$height + $object->new *$width;
