@@ -66,7 +66,7 @@ function Get-MarketplaceGrammar([string] $publisher, [string] $extension, [strin
 }
 
 Write-Step "Installing vscode-textmate, vscode-oniguruma and vscode-jsonrpc"
-foreach ($file in "package.json", "compare-with-ppi.js", "mistake-class.js", "semantic-tokens.js", "summarize.js", "ppi-masks.pl", "corpus-list.txt") {
+foreach ($file in "package.json", "compare-with-ppi.js", "mistake-class.js", "tree-sitter-layers.js", "semantic-tokens.js", "summarize.js", "ppi-masks.pl", "corpus-list.txt") {
     Copy-Item (Join-Path $PSScriptRoot $file) $Work
 }
 Copy-Item D:/cpan/perl-syntax-caravan-work/tools/time-engines.js $Work
@@ -89,8 +89,10 @@ $jeffVersionUsed = Get-MarketplaceGrammar jeff-hykin better-perl-syntax $JeffVer
 $treeSitterTag = if ($TreeSitterVersion -ne "latest") { "v$TreeSitterVersion" }
     else { gh release view --repo tree-sitter-perl/tree-sitter-perl --json tagName --jq .tagName }
 gh release download $treeSitterTag --repo tree-sitter-perl/tree-sitter-perl --pattern tree-sitter-perl.wasm --dir grammars --clobber
-gh api "repos/tree-sitter-perl/tree-sitter-perl/contents/queries/highlights.scm?ref=$treeSitterTag" -H "Accept: application/vnd.github.raw" |
-    Set-Content grammars\tree-sitter-perl.scm
+foreach ($query in @{ highlights = "tree-sitter-perl.scm"; injections = "tree-sitter-perl.injections.scm" }.GetEnumerator()) {
+    gh api "repos/tree-sitter-perl/tree-sitter-perl/contents/queries/$($query.Key).scm?ref=$treeSitterTag" -H "Accept: application/vnd.github.raw" |
+        Set-Content "grammars\$($query.Value)"
+}
 
 Write-Step "Fetching the perllsp server"
 $releaseArgs = @("release", "download") + $(if ($ServerVersion -ne "latest") { "v$ServerVersion" }) +

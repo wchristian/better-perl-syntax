@@ -1,7 +1,7 @@
 // Compares what the grammar says about each character with what PPI says (the masks from ppi-masks.pl), on all CPUs.
 // Reads the masks from the folder "masks" in the current directory; files that changed since their mask was made are counted as "#changed" and skipped.
 // With SEMTOK=<folder of semantic-tokens.js output>, it lays the server's semantic tokens over the grammar's kinds, as VS Code does.
-// A grammar ending in .wasm is a tree-sitter grammar, highlighted with the highlights query in the .scm file of the same name.
+// A grammar ending in .wasm is a tree-sitter grammar, highlighted by tree-sitter-layers.js with the queries next to it.
 // The "#semantic-ms" line gives the server's answer time for the semantic tokens, summed over all files, or 0 without SEMTOK.
 // Usage, in a folder with node_modules from this skill's package.json (compute-table.ps1 sets one up):
 //   node compare-with-ppi.js <grammar.json or .wasm> [<regex that selects "ppi kind -> grammar kind", like '^r -> '>] [<samples per kind>]
@@ -75,32 +75,36 @@ const captureKinds = [["text", "pod"], ["comment", "comment"], ["string.regex", 
     ["keyword.operator", "operator"], ["operator", "operator"], ["punctuation", "punctuation"], ["", "word"]];
 const captureRank = name => captureKinds.findIndex(([prefix]) => prefix === "" || name === prefix || name.startsWith(`${prefix}.`));
 
+// Colours each character by the capture with the lowest priority number: first the ones of the innermost layer, and in a layer the ones
+// earliest in captureKinds. The node around injected code, such as the replacement of an s///e, comes last, so that its colour, the one for
+// strings, only shows where nothing else captures the code, as in editors.
 async function loadTreeSitter(grammarFile) {
-    const { Parser, Language, Query } = require("web-tree-sitter");
-    await Parser.init();
-    const language = await Language.load(grammarFile), parser = new Parser();
-    parser.setLanguage(language);
-    // Read Neovim's #lua-match? as #match?, which web-tree-sitter knows; the query only uses it with patterns that mean the same in both.
-    const query = new Query(language, fs.readFileSync(grammarFile.replace(/\.wasm$/, ".scm"), "utf8").replace(/#lua-match\?/g, "#match?"));
+    const layersOf = await require("./tree-sitter-layers.js")(grammarFile);
     return lines => {
-        const tree = parser.parse(lines.join("\n")), captures = query.captures(tree.rootNode);
-        const ranks = lines.map(line => new Uint8Array(line.length).fill(255));
-        for (const { name, node } of captures) {
-            const rank = captureRank(name), { startPosition: from, endPosition: to } = node;
-            for (let row = from.row; row <= Math.min(to.row, lines.length - 1); row++)
-                for (let i = row === from.row ? from.column : 0; i < (row === to.row ? to.column : lines[row].length); i++)
-                    if (rank < ranks[row][i]) ranks[row][i] = rank;
+        const priorities = lines.map(line => new Uint16Array(line.length).fill(NO_CAPTURE));
+        for (const { captures, injected, depth } of layersOf(lines.join("\n"))) {
+            const holdsCode = new Set(injected.map(node => node.id));
+            for (const { name, node } of captures) paint(priorities, node, captureRank(name) + 100 * (holdsCode.has(node.id) ? 99 : 98 - depth));
         }
-        tree.delete();
-        return ranks.map(rank => {
-            const tokens = [];
-            rank.forEach((r, i) => {
-                const kind = r === 255 ? "plain" : captureKinds[r][1];
-                if (tokens.at(-1)?.kind === kind) tokens.at(-1).endIndex = i + 1; else tokens.push({ startIndex: i, endIndex: i + 1, kind });
-            });
-            return tokens;
-        });
+        return priorities.map(tokensOf);
     };
+}
+
+const NO_CAPTURE = 65535;
+
+function paint(priorities, { startPosition: from, endPosition: to }, priority) {
+    for (let row = from.row; row <= Math.min(to.row, priorities.length - 1); row++)
+        for (let i = row === from.row ? from.column : 0; i < (row === to.row ? to.column : priorities[row].length); i++)
+            if (priority < priorities[row][i]) priorities[row][i] = priority;
+}
+
+function tokensOf(priorities) {
+    const tokens = [];
+    priorities.forEach((priority, i) => {
+        const kind = priority === NO_CAPTURE ? "plain" : captureKinds[priority % 100][1];
+        if (tokens.at(-1)?.kind === kind) tokens.at(-1).endIndex = i + 1; else tokens.push({ startIndex: i, endIndex: i + 1, kind });
+    });
+    return tokens;
 }
 
 async function check({ grammarFile, files, filter, samples }) {
