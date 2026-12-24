@@ -16,3 +16,13 @@ Nested ones like B<bold I<and italic> text>, I<B<< $a > $b >>>, S<C<my $x> text>
 and F<some/file>, E<gt>, X<index>, Z<>.
 
 =cut
+
+my $code = 1;
+
+=cut
+
+A C<=cut> without POD in front of it starts POD, up to the next one.
+
+=cut
+
+$code = 2;

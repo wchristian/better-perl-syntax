@@ -281,3 +281,63 @@
 - source: '=cut'
   scopes:
     - storage.type.class.pod
+  scopesEnd:
+    - comment.block.documentation
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: code
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: '1'
+  scopes:
+    - constant.numeric.decimal
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '=cut'
+  scopesBegin:
+    - comment.block.documentation
+  scopes:
+    - storage.type.class.pod
+- source: 'A '
+- source: C<
+  scopesBegin:
+    - entity.name.type.instance.pod
+- source: '=cut'
+  scopes:
+    - markup.raw.pod
+- source: '>'
+  scopesEnd:
+    - entity.name.type.instance.pod
+- source: ' without POD in front of it starts POD, up to the next one.'
+- source: '=cut'
+  scopes:
+    - storage.type.class.pod
+  scopesEnd:
+    - comment.block.documentation
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: code
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: '2'
+  scopes:
+    - constant.numeric.decimal
+- source: ;
+  scopes:
+    - punctuation.terminator.statement

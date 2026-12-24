@@ -412,7 +412,11 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         tag_as: "comment.block.documentation.perl",
         start_pattern: Pattern.new(
             # starts with a lookahead for the first character, for the same reason as the version numbers
-            match: /(?==)^(?==[a-zA-Z]+)/,
+            # takes in a "=cut" without POD before it, because Perl starts POD there as well, and ends it only at the next "=cut"
+            match: /(?==)^(?:=cut\b.*|(?==[a-zA-Z]+))/,
+            includes: [
+                :pod,
+            ]
         ),
         end_pattern: Pattern.new(
             match: /^(?:=cut\b.*$)/,

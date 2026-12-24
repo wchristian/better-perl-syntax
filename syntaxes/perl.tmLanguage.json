@@ -2056,9 +2056,16 @@
       ]
     },
     "block_comment": {
-      "begin": "(?:(?==)^(?==[a-zA-Z]+))",
+      "begin": "(?==)^(?:=cut\\b.*|(?==[a-zA-Z]+))",
       "end": "^(?:=cut\\b.*$)",
       "beginCaptures": {
+        "0": {
+          "patterns": [
+            {
+              "include": "#pod"
+            }
+          ]
+        }
       },
       "endCaptures": {
         "0": {
