@@ -325,6 +325,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             # has to come before the variables, because it looks at the one in front of the "%"
             :modulus,
             gate("(?=[$@%*&])",
+                # has to come before :variable, which would take the name only up to the "'"
+                :old_package_variable,
                 :variable,
                 # not part of :variable, because strings and regexes include that, and hashes don't interpolate
                 :hash_variable,
@@ -953,6 +955,13 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # only takes names that start with a capital letter, because a "'" behind other words, like in eq'a', mostly starts a string, and
         # Test::More's isn't as the one common exception
         grammar[:old_package_separator] = in_patterns[match: "(?<![\\w$@%&*:'])(?:[A-Z]\\w*(?:(?:::|')\\w+)*'[a-zA-Z_]\\w*|isn't(?!\\w))"]
+        # the same for variables, like $main'name, and $'name, which is in main
+        # isn't part of :variable, because in strings like "$name's" the "'" is mostly meant as text, though Perl reads a package there as well
+        grammar[:old_package_variable] = {
+            match: "([$@])(?:[a-zA-Z_]\\w*(?:::\\w+)*)?(?:'[a-zA-Z_]\\w*)+",
+            name: "variable.other.readwrite.global.perl",
+            captures: { "1" => { name: "punctuation.definition.variable.perl" } },
+        }
         # the filehandle "_" behind a file test, stat or lstat, which reuses the result of the last one, in the scope of STDERR and friends
         grammar[:stat_filehandle] = {
             match: "(?=_(?!\\w))(?<=(?:^|[^\\w-])-[rwxoRWXOezsfdlpSbcugktTBAMC]\\s{1,20}|\\bl?stat\\s{0,20}\\(?\\s{0,20})_",
@@ -1253,7 +1262,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             lookAheadFor(/[a-zA-Z_]/).then(match: @variable, tag_as: "entity.name.function.call", word_cannot_be_any_of: quote_like_operators).then(std_space)
         ]
         # starts at the arrow, because the rules for quote-like operators would otherwise take "->q" first
-        arrow_and_package = arrow.then(/\s*(?:[a-zA-Z_][a-zA-Z0-9_]*::)*/)
+        # takes the old package separator as well, like in ->SUPER'new, because the "'" would otherwise start a string
+        arrow_and_package = arrow.then(/\s*(?:[a-zA-Z_][a-zA-Z0-9_]*(?:::|'(?=[a-zA-Z_])))*/)
         grammar[:method_call] = [
             arguments_behind[arrow_and_package.then(match: part_of_a_variable, tag_as: "entity.name.function.call").then(/\s*/)],
             arrow_and_package.then(part_of_a_variable),

@@ -8,6 +8,7 @@ package Foo::Bar 1.2 { $x = 1 }
 BEGIN { use Foo sub { 1; 2 } } $x = 1;
 use Foo { a => 1 }, 'b';
 Internals'SvREFCNT $$glob; print Foo'Bar'baz(), 'string';
+$main'name = $Some::Package'name . $'name; $object->SUPER'method('string');
 
 # neither of them
 my %options = ( package => 1, used => 2 );

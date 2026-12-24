@@ -87,10 +87,10 @@
       "include": "#modulus"
     },
     {
-      "match": "(?=[$@%*&])(?:(?:((?<=->|->\\s)(@(?:\\*|(?=[\\[{]))|\\$#\\*)))|(?:((\\$#)[+\\-](?!\\w)))|(?:((\\$)&(?![A-Za-z0-9_])))|(?:((\\$)`(?![A-Za-z0-9_])))|(?:((\\$)'(?![A-Za-z0-9_])))|(?:((\\$)\\+(?![A-Za-z0-9_])))|(?:((\\$)\"(?![A-Za-z0-9_])))|(?:((\\$)0(?![A-Za-z0-9_])))|(?:((\\$)(?:[_ab\\*\\.\\/\\|,\\\\;%=\\-~^?!\\$<>\\(\\)\\[\\]@]|#(?![{$])|:(?!:))(?![A-Za-z0-9_]|::\\w)))|(?:((\\$)[0-9]+(?![A-Za-z0-9_])))|(?:((\\$)([a-zA-Zx7f-xff\\$]|_(?=\\w)|::)([a-zA-Z0-9_x7f-xff\\$]|::)*(?:\\b|(?<=::))))|(?:((\\@|\\$#)([a-zA-Zx7f-xff\\$]|_(?=\\w)|::)([a-zA-Z0-9_x7f-xff\\$]|::)*(?:\\b|(?<=::))))|(?:((\\$\\{)(?:[a-zA-Z_x7f-xff\\$]|::)(?:[a-zA-Z0-9_x7f-xff\\$]|::)*(\\})))|(?:(([\\$\\@](#)?)[0-9_]\\b))|(?:(([\\$\\@]\\{)\\^\\w+(\\})))|(?:(\\$\\^[A-Z]))|(?:((\\$)(?=\\{)))|(?:((\\@|\\$#)(?=\\$*\\{)))|(?:((?<=->|->\\s)(%(?:\\*|(?=[\\[{])))))|(?:((%)([a-zA-Zx7f-xff\\$]|_(?=\\w)|::)([a-zA-Z0-9_x7f-xff\\$]|::)*(?:\\b|(?<=::))))|(?:((%)(?:[+\\-!](?![\\w$@%&(\\[{\\\\.])|\\^[A-Z]\\b)))|(?:((@)[+\\-](?![\\w$@%&(\\\\.])))|(?:((@)\\^[A-Z](?=\\s*\\{)))|(?:((\\$)(?=\\s+\\{)))|(?:((@)(?=\\s+\\{)))|(?:((%)_\\b))|(?:((%)(?=\\{)))|(?:((?<=->|->\\s)(\\*(?:\\*|(?=\\{)))))|(?:((?=\\*)(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})(\\*)(?:(?=\\$?\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::|'(?=[a-zA-Z_]))*)))|(?:((?=\\*)(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})(\\*)(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)))|(?:((?=&)(?:(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})|(?<=(?:(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100})|\\})\\s{1,20})(?=&[a-zA-Z_:]))(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::)(?:\\w|::)*))))",
+      "match": "(?=[$@%*&])(?:(?:(([$@])(?:[a-zA-Z_]\\w*(?:::\\w+)*)?(?:'[a-zA-Z_]\\w*)+))|(?:((?<=->|->\\s)(@(?:\\*|(?=[\\[{]))|\\$#\\*)))|(?:((\\$#)[+\\-](?!\\w)))|(?:((\\$)&(?![A-Za-z0-9_])))|(?:((\\$)`(?![A-Za-z0-9_])))|(?:((\\$)'(?![A-Za-z0-9_])))|(?:((\\$)\\+(?![A-Za-z0-9_])))|(?:((\\$)\"(?![A-Za-z0-9_])))|(?:((\\$)0(?![A-Za-z0-9_])))|(?:((\\$)(?:[_ab\\*\\.\\/\\|,\\\\;%=\\-~^?!\\$<>\\(\\)\\[\\]@]|#(?![{$])|:(?!:))(?![A-Za-z0-9_]|::\\w)))|(?:((\\$)[0-9]+(?![A-Za-z0-9_])))|(?:((\\$)([a-zA-Zx7f-xff\\$]|_(?=\\w)|::)([a-zA-Z0-9_x7f-xff\\$]|::)*(?:\\b|(?<=::))))|(?:((\\@|\\$#)([a-zA-Zx7f-xff\\$]|_(?=\\w)|::)([a-zA-Z0-9_x7f-xff\\$]|::)*(?:\\b|(?<=::))))|(?:((\\$\\{)(?:[a-zA-Z_x7f-xff\\$]|::)(?:[a-zA-Z0-9_x7f-xff\\$]|::)*(\\})))|(?:(([\\$\\@](#)?)[0-9_]\\b))|(?:(([\\$\\@]\\{)\\^\\w+(\\})))|(?:(\\$\\^[A-Z]))|(?:((\\$)(?=\\{)))|(?:((\\@|\\$#)(?=\\$*\\{)))|(?:((?<=->|->\\s)(%(?:\\*|(?=[\\[{])))))|(?:((%)([a-zA-Zx7f-xff\\$]|_(?=\\w)|::)([a-zA-Z0-9_x7f-xff\\$]|::)*(?:\\b|(?<=::))))|(?:((%)(?:[+\\-!](?![\\w$@%&(\\[{\\\\.])|\\^[A-Z]\\b)))|(?:((@)[+\\-](?![\\w$@%&(\\\\.])))|(?:((@)\\^[A-Z](?=\\s*\\{)))|(?:((\\$)(?=\\s+\\{)))|(?:((@)(?=\\s+\\{)))|(?:((%)_\\b))|(?:((%)(?=\\{)))|(?:((?<=->|->\\s)(\\*(?:\\*|(?=\\{)))))|(?:((?=\\*)(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})(\\*)(?:(?=\\$?\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::|'(?=[a-zA-Z_]))*)))|(?:((?=\\*)(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})(\\*)(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)))|(?:((?=&)(?:(?<!(?:^|[^\\w$@%&*>:-])(?:time|times|wait|wantarray|fork|getppid|getlogin|getpwent|getgrent|gethostent|getnetent|getprotoent|getservent|setpwent|setgrent|endpwent|endgrent|endhostent|endnetent|endprotoent|endservent|__FILE__|__LINE__|__PACKAGE__|__SUB__)\\s{0,200})(?<=(?:^|[^\\w\\s)\\]}\"'`]|(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s)\\s{0,200})|(?<=(?:(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100})|\\})\\s{1,20})(?=&[a-zA-Z_:]))(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::)(?:\\w|::)*))))",
       "captures": {
         "1": {
-          "name": "variable.other.readwrite.global.array.perl"
+          "name": "variable.other.readwrite.global.perl"
         },
         "2": {
           "name": "punctuation.definition.variable.perl"
@@ -102,106 +102,106 @@
           "name": "punctuation.definition.variable.perl"
         },
         "5": {
-          "name": "variable.other.regexp.match.perl"
+          "name": "variable.other.readwrite.global.array.perl"
         },
         "6": {
           "name": "punctuation.definition.variable.perl"
         },
         "7": {
-          "name": "variable.other.regexp.pre-match.perl"
+          "name": "variable.other.regexp.match.perl"
         },
         "8": {
           "name": "punctuation.definition.variable.perl"
         },
         "9": {
-          "name": "variable.other.regexp.post-match.perl"
+          "name": "variable.other.regexp.pre-match.perl"
         },
         "10": {
           "name": "punctuation.definition.variable.perl"
         },
         "11": {
-          "name": "variable.other.regexp.last-paren-match.perl"
+          "name": "variable.other.regexp.post-match.perl"
         },
         "12": {
           "name": "punctuation.definition.variable.perl"
         },
         "13": {
-          "name": "variable.other.readwrite.list-separator.perl"
+          "name": "variable.other.regexp.last-paren-match.perl"
         },
         "14": {
           "name": "punctuation.definition.variable.perl"
         },
         "15": {
-          "name": "variable.other.predefined.program-name.perl"
+          "name": "variable.other.readwrite.list-separator.perl"
         },
         "16": {
           "name": "punctuation.definition.variable.perl"
         },
         "17": {
-          "name": "variable.other.predefined.perl"
+          "name": "variable.other.predefined.program-name.perl"
         },
         "18": {
           "name": "punctuation.definition.variable.perl"
         },
         "19": {
-          "name": "variable.other.subpattern.perl"
+          "name": "variable.other.predefined.perl"
         },
         "20": {
           "name": "punctuation.definition.variable.perl"
         },
         "21": {
-          "name": "variable.other.readwrite.global.perl"
+          "name": "variable.other.subpattern.perl"
         },
         "22": {
           "name": "punctuation.definition.variable.perl"
         },
-        "25": {
-          "name": "variable.other.readwrite.global.array.perl"
-        },
-        "26": {
-          "name": "punctuation.definition.variable.perl"
-        },
-        "29": {
+        "23": {
           "name": "variable.other.readwrite.global.perl"
         },
-        "30": {
+        "24": {
+          "name": "punctuation.definition.variable.perl"
+        },
+        "27": {
+          "name": "variable.other.readwrite.global.array.perl"
+        },
+        "28": {
           "name": "punctuation.definition.variable.perl"
         },
         "31": {
-          "name": "punctuation.definition.variable.perl"
+          "name": "variable.other.readwrite.global.perl"
         },
         "32": {
-          "name": "variable.other.readwrite.global.special.perl"
+          "name": "punctuation.definition.variable.perl"
         },
         "33": {
           "name": "punctuation.definition.variable.perl"
         },
-        "35": {
-          "name": "variable.other.predefined.perl"
+        "34": {
+          "name": "variable.other.readwrite.global.special.perl"
         },
-        "36": {
+        "35": {
           "name": "punctuation.definition.variable.perl"
         },
         "37": {
-          "name": "punctuation.definition.variable.perl"
+          "name": "variable.other.predefined.perl"
         },
         "38": {
-          "name": "variable.language.special.caret.perl"
-        },
-        "39": {
-          "name": "variable.other.readwrite.global.perl"
-        },
-        "40": {
           "name": "punctuation.definition.variable.perl"
         },
+        "39": {
+          "name": "punctuation.definition.variable.perl"
+        },
+        "40": {
+          "name": "variable.language.special.caret.perl"
+        },
         "41": {
-          "name": "variable.other.readwrite.global.array.perl"
+          "name": "variable.other.readwrite.global.perl"
         },
         "42": {
           "name": "punctuation.definition.variable.perl"
         },
         "43": {
-          "name": "variable.other.readwrite.global.hash.perl"
+          "name": "variable.other.readwrite.global.array.perl"
         },
         "44": {
           "name": "punctuation.definition.variable.perl"
@@ -212,14 +212,14 @@
         "46": {
           "name": "punctuation.definition.variable.perl"
         },
-        "49": {
+        "47": {
           "name": "variable.other.readwrite.global.hash.perl"
         },
-        "50": {
+        "48": {
           "name": "punctuation.definition.variable.perl"
         },
         "51": {
-          "name": "variable.other.readwrite.global.array.perl"
+          "name": "variable.other.readwrite.global.hash.perl"
         },
         "52": {
           "name": "punctuation.definition.variable.perl"
@@ -231,31 +231,31 @@
           "name": "punctuation.definition.variable.perl"
         },
         "55": {
-          "name": "variable.other.readwrite.global.perl"
+          "name": "variable.other.readwrite.global.array.perl"
         },
         "56": {
           "name": "punctuation.definition.variable.perl"
         },
         "57": {
-          "name": "variable.other.readwrite.global.array.perl"
+          "name": "variable.other.readwrite.global.perl"
         },
         "58": {
           "name": "punctuation.definition.variable.perl"
         },
         "59": {
-          "name": "variable.other.readwrite.global.special.perl"
+          "name": "variable.other.readwrite.global.array.perl"
         },
         "60": {
           "name": "punctuation.definition.variable.perl"
         },
         "61": {
-          "name": "variable.other.readwrite.global.hash.perl"
+          "name": "variable.other.readwrite.global.special.perl"
         },
         "62": {
           "name": "punctuation.definition.variable.perl"
         },
         "63": {
-          "name": "variable.other.readwrite.global.glob.perl"
+          "name": "variable.other.readwrite.global.hash.perl"
         },
         "64": {
           "name": "punctuation.definition.variable.perl"
@@ -273,9 +273,15 @@
           "name": "punctuation.definition.variable.perl"
         },
         "69": {
-          "name": "entity.name.function.call.perl"
+          "name": "variable.other.readwrite.global.glob.perl"
         },
         "70": {
+          "name": "punctuation.definition.variable.perl"
+        },
+        "71": {
+          "name": "entity.name.function.call.perl"
+        },
+        "72": {
           "name": "punctuation.definition.function.perl"
         }
       }
@@ -3903,7 +3909,7 @@
     "method_call": {
       "patterns": [
         {
-          "begin": "(->)(?:\\s*(?:[a-zA-Z_][a-zA-Z0-9_]*::)*)([a-zA-Z_][a-zA-Z0-9_]*)(?:\\s*)(\\()",
+          "begin": "(->)(?:\\s*(?:[a-zA-Z_][a-zA-Z0-9_]*(?:::|'(?=[a-zA-Z_])))*)([a-zA-Z_][a-zA-Z0-9_]*)(?:\\s*)(\\()",
           "end": "\\)",
           "beginCaptures": {
             "1": {
@@ -3928,7 +3934,7 @@
           ]
         },
         {
-          "match": "(->)(?:\\s*(?:[a-zA-Z_][a-zA-Z0-9_]*::)*)(?:[a-zA-Z_][a-zA-Z0-9_]*)",
+          "match": "(->)(?:\\s*(?:[a-zA-Z_][a-zA-Z0-9_]*(?:::|'(?=[a-zA-Z_])))*)(?:[a-zA-Z_][a-zA-Z0-9_]*)",
           "captures": {
             "1": {
               "name": "keyword.operator.comparison.perl"
@@ -4609,6 +4615,15 @@
           "match": "(?<![\\w$@%&*:'])(?:[A-Z]\\w*(?:(?:::|')\\w+)*'[a-zA-Z_]\\w*|isn't(?!\\w))"
         }
       ]
+    },
+    "old_package_variable": {
+      "match": "([$@])(?:[a-zA-Z_]\\w*(?:::\\w+)*)?(?:'[a-zA-Z_]\\w*)+",
+      "name": "variable.other.readwrite.global.perl",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.variable.perl"
+        }
+      }
     },
     "operator_alone": {
       "patterns": [
