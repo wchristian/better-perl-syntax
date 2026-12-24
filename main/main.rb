@@ -994,7 +994,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # "print $fh &header()" and "grep { ... } &records(...)", because Perl reads both as calls (see "print $fh &sub" in toke.c)
         call_after_handle_or_block = "(?<=(?:(?:^|[^\\w$@%&*>:#])(?:print|printf|say)\\s{1,20}(?:\\$\\w{1,100}|[A-Z_]\\w{0,100})|\\})\\s{1,20})(?=&[a-zA-Z_:])"
         grammar[:ampersand_name] = {
-            match: "(?=&)(?:#{value_expected}|#{call_after_handle_or_block})(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::)(?:\\w|::)*)",
+            # takes the old package separator as well, like in &main'name, because the "'" would otherwise start a string
+            match: "(?=&)(?:#{value_expected}|#{call_after_handle_or_block})(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::|'(?=[a-zA-Z_]))(?:\\w|::|'(?=[a-zA-Z_]))*)",
             name: "entity.name.function.call.perl",
             captures: { "1" => { name: "punctuation.definition.function.perl" } },
         }

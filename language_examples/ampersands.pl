@@ -13,3 +13,5 @@ goto &$code if defined &$code or $x &$y;
 push @subs, \&$code, \&{"Foo::$name"}, &$$code_ref;
 print $fh &header(); print STDERR &name;
 my @mx = grep { $_->{mx} } &records(@list), $h{x} & $mask;
+&main'first(1); &'second; my @old = ( \&Foo'bar, "a" );
+$bits = $x & 'text';
