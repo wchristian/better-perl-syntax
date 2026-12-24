@@ -340,8 +340,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             gate("(?=[mqsty])#{quote_like}", :match_operator, :substitution, :transliteration),
             # the ones that are one match
             gate("",
-                # has to come before the keywords, because the braces of ${ name } quote them
-                gate("(?<=\\{)", :anon_pattern_8),
+                # has to come before the keywords, because the braces of &{ name } and ${ name[0] } quote them
+                gate("(?<=\\{)", :subscripted_name_in_braces, :anon_pattern_8),
                 gate("^(?=\\s*+[ABCDEIU])", :anon_pattern_11),
                 gate("(?=-)", :anon_pattern_18),
                 gate("(?=[_a-z])#{word_start}", :anon_pattern_10, :anon_pattern_14, :anon_pattern_16, :anon_pattern_17, :anon_pattern_19, :operator_alone),

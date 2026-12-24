@@ -43,3 +43,10 @@ my $signed = $scalar %-3 + $scalar %+$element;
 
 # scalars and arrays interpolate
 print "$scalar @array\n";
+
+# names in braces are the same as without them, also in front of a subscript
+my @copied = ( @{array}, @{Foo::Bar::list}, ${ scalar }, %{Foo::Bar::map}, $#{array} );
+my $picked = ${array[-1]} + ${Foo::Bar::map{$key}} + ${ hash{key} };
+my $element_ref = \${Foo::Bar::map{$key}};
+my @picked = ( @{array[ 0, 1 ]}, @{hash{qw( key other )}}, $hash_ref->@{key}, $hash_ref->%{key} );
+print "@{array} ${ scalar } ${array[-1]}[2] \${array[0]} $hash_ref->@{key}\n";

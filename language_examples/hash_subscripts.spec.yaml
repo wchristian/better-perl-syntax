@@ -942,19 +942,17 @@
 - source: '}'
   scopes:
     - punctuation.section.curly-brackets
-- source: '@'
-  scopes:
+- source: '@{'
+  scopesBegin:
     - variable.other.readwrite.global.array
+  scopes:
     - punctuation.definition.variable
-- source: '{'
-  scopes:
-    - punctuation.section.curly-brackets
 - source: names
-  scopes:
-    - constant.other.bareword
 - source: '}'
   scopes:
-    - punctuation.section.curly-brackets
+    - punctuation.definition.variable
+  scopesEnd:
+    - variable.other.readwrite.global.array
 - source: ;
   scopes:
     - punctuation.terminator.statement

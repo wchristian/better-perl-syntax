@@ -1481,6 +1481,11 @@
 			"comment": "Match empty parenthesis for ↩ snippet",
 			"match": "(\\()(\\))"
 		},
+		"subscripted_name_in_braces": {
+			"comment": "The name in ${name[0]} and @{name{key}}, which are the same as $name[0] and @name{key}. Takes only the name, because the \"}\" stands behind the subscript",
+			"match": "(?<=[$@]\\{)\\s*(?:[a-zA-Z_]|::)(?:\\w|::)*(?=\\s*[\\[{])",
+			"name": "variable.other.readwrite.global.perl"
+		},
 		"escaped_char": {
 			"patterns": [
 				{
@@ -1867,7 +1872,24 @@
 							"name": "punctuation.definition.variable.perl"
 						}
 					},
-					"match": "(\\$\\{)(?:[a-zA-Z_x7f-xff\\$]|::)(?:[a-zA-Z0-9_x7f-xff\\$]|::)*(\\})",
+					"match": "(\\$\\{)(?:(?:[a-zA-Z_x7f-xff\\$]|::)(?:[a-zA-Z0-9_x7f-xff\\$]|::)*|\\s*(?:[a-zA-Z_]|::)(?:\\w|::)*\\s*)(\\})",
+					"name": "variable.other.readwrite.global.perl"
+				},
+				{
+					"captures": {
+						"1": {
+							"name": "punctuation.definition.variable.perl"
+						},
+						"2": {
+							"name": "punctuation.definition.variable.perl"
+						}
+					},
+					"match": "((?:\\@|\\$#)\\{)\\s*(?:[a-zA-Z_]|::)(?:\\w|::)*\\s*(\\})",
+					"name": "variable.other.readwrite.global.array.perl"
+				},
+				{
+					"comment": "The same as #subscripted_name_in_braces, for strings, where a \"\\\" in front of the sigil makes it text",
+					"match": "(?<=(?:^|[^\\\\])[$@]\\{)\\s*(?:[a-zA-Z_]|::)(?:\\w|::)*(?=\\s*[\\[{])",
 					"name": "variable.other.readwrite.global.perl"
 				},
 				{
@@ -1993,6 +2015,18 @@
 					},
 					"match": "(%)_\\b",
 					"name": "variable.other.readwrite.global.special.perl"
+				},
+				{
+					"captures": {
+						"1": {
+							"name": "punctuation.definition.variable.perl"
+						},
+						"2": {
+							"name": "punctuation.definition.variable.perl"
+						}
+					},
+					"match": "(%\\{)\\s*(?:[a-zA-Z_]|::)(?:\\w|::)*\\s*(\\})",
+					"name": "variable.other.readwrite.global.hash.perl"
 				},
 				{
 					"captures": {
