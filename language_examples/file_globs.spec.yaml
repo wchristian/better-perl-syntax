@@ -397,14 +397,10 @@
 - source: (
   scopes:
     - punctuation.section.parens
-- source: <
-  scopesBegin:
-    - keyword.operator.comparison
-- source: <
-- source: '>'
-- source: '>'
-  scopesEnd:
-    - keyword.operator.comparison
+- source: <<>>
+  scopes:
+    - meta.readline
+    - punctuation.separator.readline
 - source: )
   scopes:
     - punctuation.section.parens
@@ -436,6 +432,67 @@
   scopes:
     - punctuation.definition.variable
 - source: 'Some::HANDLE'
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '>'
+  scopes:
+    - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: next
+  scopesBegin:
+    - keyword.control
+- source: unless
+  scopesEnd:
+    - keyword.control
+- source: defined
+  scopes:
+    - support.function
+- source: <
+  scopesBegin:
+    - meta.readline
+  scopes:
+    - punctuation.separator.readline
+- source: HANDLE
+- source: '>'
+  scopes:
+    - punctuation.separator.readline
+  scopesEnd:
+    - meta.readline
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: length
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: length
+  scopes:
+    - support.function
+- source: <
+  scopesBegin:
+    - meta.readline
+  scopes:
+    - punctuation.separator.readline
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: handle
   scopesEnd:
     - variable.other.readwrite.global
 - source: '>'
@@ -595,6 +652,64 @@
 - source: right
   scopesEnd:
     - variable.other.readwrite.global
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: within
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: (
+  scopes:
+    - punctuation.section.parens
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '->'
+  scopes:
+    - keyword.operator.comparison
+- source: length
+- source: <
+  scopes:
+    - keyword.operator.comparison
+- source: '5'
+  scopes:
+    - constant.numeric.decimal
+- source: and
+  scopes:
+    - keyword.operator.alias.and
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: size
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '>'
+  scopes:
+    - keyword.operator.comparison
+- source: '3'
+  scopes:
+    - constant.numeric.decimal
+- source: )
+  scopes:
+    - punctuation.section.parens
 - source: ;
   scopes:
     - punctuation.terminator.statement

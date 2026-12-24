@@ -348,7 +348,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             # the leading tabs, outside of a gate, because most lines start with them
             :anon_pattern_12,
             gate("(?=[_p])#{word_start}", :anon_pattern_9, :anon_pattern_15),
-            gate("(?=<)", :heredoc_marker),
+            gate("(?=<)", :heredoc_marker, :safe_readline),
             # looks for any "<<" on the line once for all heredocs, because that reads the whole line
             gate("(?=\\n\\Z(?<=<<.*\\n))", :heredoc_text),
             # has to come after the heredocs, because their text also starts at the end of a line
@@ -1019,7 +1019,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # often stand before one, because "<" behind other words is mostly a comparison
         # takes the statement modifiers and word operators only behind a space, because in $hash{if} < 5 they are a key
         # allows spaces back to the start of the line, because the rule for leading tabs takes an indentation of 4 spaces first
-        read_before = %w[print say return unlink sort reverse scalar]
+        # includes the builtins that often have a line read from a handle as their one argument, because Perl takes no comparison behind them
+        read_before = %w[print say return unlink sort reverse scalar defined length lc uc lcfirst ucfirst quotemeta int hex oct ord chr die warn eval]
         read_after_space = %w[while until for foreach if unless and or not eq ne lt gt le ge cmp]
         read_expected = "(?=\\s{0,20}<)(?:(?<![\\s\\w<)\\]])|(?<=^\\s{1,200})|(?<=(?:^|[^\\w$@%&>:])(?:#{read_before.join("|")}))|(?<=\\s(?:#{read_after_space.join("|")})))\\s{0,20}"
         # Perl reads the pattern in <*.c *.h> like a double-quoted string, but takes <STDIN>, <$handle> and <> for reads from a handle
@@ -1031,6 +1032,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 "3" => { name: "punctuation.definition.string.end.perl string.quoted.other.glob.perl" },
             },
         ]
+        # reads from the files in @ARGV like <>, and is never an operator, because nothing can stand between "<<" and ">>"
+        grammar[:safe_readline] = { match: "<<>>", name: "meta.readline.perl punctuation.separator.readline.perl" }
         # leaves out the word operators, like "eq" and "and", which :keyword_operators takes
         symbol_operators = ->(*adjectives, scope) { Pattern.new(match: @tokens.that(*adjectives, not(:areOperatorAliases)), tag_as: scope) }
         grammar[:operators] = [

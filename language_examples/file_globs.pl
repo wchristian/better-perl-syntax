@@ -13,9 +13,12 @@ my @lines = (<$handle>);
 my @rest = (<>);
 my @safe = (<<>>);
 my $next = <$Some::HANDLE>;
+next unless defined <HANDLE>;
+my $length = length <$handle>;
 
 # comparisons are not either
 my $between = ( $list[0] <5 and $hash{size} >3 );
 my $order = $left <=> $right;
 my $smaller = $left <$right;
+my $within = ( $text->length <5 and $size >3 );
 my $ordered = ( $sort <5 and $size >3 );
