@@ -12,6 +12,7 @@ print {*STDERR} $glob->**, $glob->*{IO};
 *LIST_SEPARATOR = *" ;
 *POSTMATCH = *'; *PROGRAM_NAME = *0;
 *ERRNO = *!, *WARNING = *^W, *OS_ERROR = *!{HASH};
+*FORMAT_LINE_BREAK_CHARACTERS = *: ; my $glob = $x ? *foo : *bar;
 *isn't = \&isnt;
 my $name = *${^LAST_FH}{NAME}, tied *${$fh};
 

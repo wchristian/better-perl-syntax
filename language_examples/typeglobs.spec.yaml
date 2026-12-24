@@ -586,6 +586,75 @@
     - variable.other.readwrite.global.glob
   scopes:
     - punctuation.definition.variable
+- source: FORMAT_LINE_BREAK_CHARACTERS
+  scopesEnd:
+    - variable.other.readwrite.global.glob
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: '*'
+  scopesBegin:
+    - variable.other.readwrite.global.glob
+  scopes:
+    - punctuation.definition.variable
+- source: ':'
+  scopesEnd:
+    - variable.other.readwrite.global.glob
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: glob
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: x
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '?'
+  scopes:
+    - keyword.operator
+- source: '*'
+  scopesBegin:
+    - variable.other.readwrite.global.glob
+  scopes:
+    - punctuation.definition.variable
+- source: foo
+  scopesEnd:
+    - variable.other.readwrite.global.glob
+- source: ':'
+  scopes:
+    - keyword.operator
+- source: '*'
+  scopesBegin:
+    - variable.other.readwrite.global.glob
+  scopes:
+    - punctuation.definition.variable
+- source: bar
+  scopesEnd:
+    - variable.other.readwrite.global.glob
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '*'
+  scopesBegin:
+    - variable.other.readwrite.global.glob
+  scopes:
+    - punctuation.definition.variable
 - source: isn't
   scopesEnd:
     - variable.other.readwrite.global.glob

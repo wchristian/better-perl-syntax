@@ -986,7 +986,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 # takes only the "*" before "${", so that a variable like ${^LAST_FH} in *${^LAST_FH} is left to the variable rules
                 glob["#{star_as_value}(?:(?=\\$?\\{)|(?:[a-zA-Z_$]|::)(?:[\\w$]|::|'(?=[a-zA-Z_]))*)"],
                 # the typeglobs of punctuation variables, like *" and *^W, as in English.pm
-                glob["#{star_as_value}(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)"],
+                glob["#{star_as_value}(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/:;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)"],
             ]
         }
         # the same for "&", which is a bitwise "and" behind a value
