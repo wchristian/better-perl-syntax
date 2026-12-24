@@ -71,6 +71,18 @@ $text =~ s # it's a comment
     {"a}
     {'b};
 
+# other delimiters in regexes with several lines
+my $pattern = qr'it"s $text
+    a\'b'x;
+$pattern = qr`it's
+    a`x;
+$pattern = qr^it's
+    a^x;
+$text =~ m,it's
+    a,x;
+$text =~ s"it's
+    a"b";
+
 # no regexes
 my %letters = ( s => 1, m => 2, y => $hash{s} + $hash{m} );
 $object->s(1) / $object->m(2);

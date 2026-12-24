@@ -620,6 +620,75 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: tr
+  scopesBegin:
+    - string.regexp.replace
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: /
+  scopesEnd:
+    - punctuation.definition.string
+- source: '"a-'
+- source: '    z'
+- source: /
+  scopes:
+    - punctuation.definition.string
+- source: '''A-'
+- source: '    Z'
+- source: /
+  scopes:
+    - punctuation.definition.string
+  scopesEnd:
+    - string.regexp.replace
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: 'y'
+  scopesBegin:
+    - string.regexp.replace
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: '!'
+  scopesEnd:
+    - punctuation.definition.string
+- source: '"a-z'
+- source: '!'
+  scopes:
+    - punctuation.definition.string
+- source: '''A-'
+- source: '    Z'
+- source: '!'
+  scopes:
+    - punctuation.definition.string
+  scopesEnd:
+    - string.regexp.replace
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
 - source: '#'
   scopesBegin:
     - comment.line.number-sign

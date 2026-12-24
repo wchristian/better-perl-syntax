@@ -2114,6 +2114,201 @@
     - comment.line.number-sign
   scopes:
     - punctuation.definition.comment
+- source: ' other delimiters in regexes with several lines'
+  scopesEnd:
+    - comment.line.number-sign
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: pattern
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: qr
+  scopesBegin:
+    - string.regexp.compile.single-quote
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: ''''
+  scopesEnd:
+    - punctuation.definition.string
+- source: 'it"s '
+- source: $
+  scopes:
+    - keyword.control.anchor.regexp
+- source: text
+- source: '    a'
+- source: \'
+  scopes:
+    - constant.character.escape.backslash.regexp
+- source: b
+- source: ''''
+  scopesBegin:
+    - punctuation.definition.string
+- source: x
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.compile.single-quote
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: pattern
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: qr
+  scopesBegin:
+    - string.regexp.compile.simple-delimiter
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: '`'
+  scopesEnd:
+    - punctuation.definition.string
+- source: it's
+- source: '    a'
+- source: '`'
+  scopesBegin:
+    - punctuation.definition.string
+- source: x
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.compile.simple-delimiter
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: pattern
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: qr
+  scopesBegin:
+    - string.regexp.compile.simple-delimiter
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: ^
+  scopesEnd:
+    - punctuation.definition.string
+- source: it's
+- source: '    a'
+- source: ^
+  scopesBegin:
+    - punctuation.definition.string
+- source: x
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.compile.simple-delimiter
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: m
+  scopesBegin:
+    - string.regexp.find-m.simple-delimiter
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: ','
+  scopesEnd:
+    - punctuation.definition.string
+- source: it's
+- source: '    a'
+- source: ','
+  scopesBegin:
+    - punctuation.definition.string
+- source: x
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.find-m.simple-delimiter
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: s
+  scopesBegin:
+    - string.regexp.replace
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: '"'
+  scopesEnd:
+    - string.regexp.replace
+    - punctuation.definition.string
+- source: it's
+  scopesBegin:
+    - string.regexp.replace.simple_delimiter
+- source: '    a'
+- source: '"'
+  scopes:
+    - punctuation.definition.string
+  scopesEnd:
+    - string.regexp.replace.simple_delimiter
+- source: b
+  scopes:
+    - string.regexp.replace.format.simple_delimiter
+- source: '"'
+  scopes:
+    - string.regexp.replace
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
 - source: ' no regexes'
   scopesEnd:
     - comment.line.number-sign

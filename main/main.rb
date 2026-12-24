@@ -697,12 +697,20 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # the text up to the delimiter in the given group, which doesn't count behind a backslash
         up_to = ->(group) { "(?>(?!\\#{group})[^\\\\]|\\\\.)*" }
         up_to_delimiter = "(#{up_to[2]})(\\2)"
-        # only allows the common delimiters in a regex with several lines, and others only behind a =~ or at the start of a line, because it
-        # would otherwise run on through the file
+        # only allows the common delimiters in a regex with several lines, and others only behind "qr", behind a =~ or at the start of a line,
+        # because it would otherwise run on through the file
         # allows no space in front of a "#", because that starts a comment
         # has several groups, because most comments have no "/" in them, but many a "!" or "%"
-        multiline_delimiters = { "/" => "\\s*(/)", "!|#%~@" => "(?:\\s*(?=[!|%~@])|(?=#))(.)", ",:;" => "(?=[,:;])(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2})([,:;])" }
-        multiline_delimiter = "(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;])(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2}))(.)"
+        rare_delimiter = "[,:;^+\\-.?&*$\"`]|=(?!>)"
+        behind_binding = "(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2})"
+        multiline_delimiters = ->(name) do
+            {
+                "/" => "\\s*(/)",
+                "!|#%~@" => "(?:\\s*(?=[!|%~@])|(?=#))(.)",
+                ",:;^+\\-=.?&*$\"`" => "(?=#{rare_delimiter})#{behind_binding unless name == "qr"}(.)",
+            }
+        end
+        multiline_delimiter = "(?:\\s*(?=[/!|%~@])|(?=#)|(?=#{rare_delimiter}|')#{behind_binding})(.)"
         quote = { name: "punctuation.definition.string.perl" }
         operator = { name: "punctuation.definition.string.perl support.function.perl" }
         modifiers = { name: "punctuation.definition.string.perl keyword.control.regexp-option.perl" }
@@ -737,7 +745,15 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                         name: "#{scope}.simple-delimiter.perl",
                         captures: { "1" => operator, "2" => quote, "3" => { patterns: [regexp] }, "4" => quote, "5" => modifiers },
                     },
-                    *multiline_delimiters.map do |delimiters, start|
+                    {
+                        begin: "#{quote_like}(#{name})(?=')#{behind_binding unless name == "qr"}(')",
+                        end: closing_delimiter,
+                        name: "#{scope}.single-quote.perl",
+                        beginCaptures: operator_captures,
+                        endCaptures: closing_captures,
+                        patterns: [comment_without["'"], { include: "#regexp_without_variables" }],
+                    },
+                    *multiline_delimiters[name].map do |delimiters, start|
                         {
                             begin: "#{quote_like}(#{name})#{start}",
                             end: closing_delimiter,
@@ -866,7 +882,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                             end: "\\1",
                             name: first_part[:name],
                             endCaptures: { "0" => quote },
-                            patterns: [comment_without[multiline_delimiters.keys.join], regexp],
+                            patterns: [comment_without[multiline_delimiters["s"].keys.join], regexp],
                         },
                         # the second part, which starts right behind the first, so that "(?<=(.))" takes the delimiter in the middle
                         # code or text that ends on its line, told apart by the modifiers
@@ -885,7 +901,27 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         transliteration_on_one_line = ->(names) do
             { match: "#{two_parts[names]}([a-z]*)", name: "#{substitution}.perl", captures: { "1" => operator, "2" => quote, "4" => quote, "6" => quote, "7" => modifiers } }
         end
-        grammar[:transliteration] = { patterns: [transliteration_on_one_line["tr|y"], transliteration_in_brackets["tr|y"]] }
+        # the ones with a simple delimiter and several lines, only behind a =~, because they would otherwise run on through the file
+        transliteration_on_several_lines = ->(rest, patterns) do
+            {
+                begin: "#{quote_like}(tr|y)(?<=[=!]~#{spaces_behind}(?:tr|y))#{delimiter}#{rest}",
+                end: closing_delimiter,
+                name: "#{substitution}.perl",
+                beginCaptures: { **operator_captures, "4" => quote },
+                endCaptures: closing_captures,
+                patterns: patterns,
+            }
+        end
+        # the first part, up to the delimiter in the middle
+        first_characters = { begin: "\\G(?<=(.))", end: "\\1", endCaptures: { "0" => quote }, patterns: characters["simple"] }
+        grammar[:transliteration] = {
+            patterns: [
+                transliteration_on_one_line["tr|y"],
+                transliteration_on_several_lines[up_to_delimiter, characters["simple"]],
+                transliteration_on_several_lines["", [first_characters, *characters["simple"]]],
+                transliteration_in_brackets["tr|y"],
+            ]
+        }
         # takes an operator alone at the end of its line for one whose brackets start on the next line, or for s and tr any delimiter,
         # because such a word is hardly ever anything else
         # starts at the end of the line, because a rule can't look back at the line before, and ends right at the start of the next line when
