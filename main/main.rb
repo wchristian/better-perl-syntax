@@ -1271,7 +1271,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # colors a prototype like a string, because its characters are a code for the arguments that the sub takes, not variables
         # takes only the parentheses behind "sub" and its name and in :prototype(...), because the ones behind "method" are a signature
         grammar[:prototype] = in_patterns[
-            match: "(?=\\()(?<=(?:^|[^\\w$@%&])sub(?:\\s{1,20}[\\w:']{1,200})?\\s{0,20}|:\\s{0,20}prototype)(\\()[$@%&*+_;\\\\\\[\\]\\s]*(\\))",
+            match: "(?=\\()(?<=(?:^|[^\\w$@%&])sub(?:\\s{1,20}[\\w:']{1,200})?#{spaces_behind}|:\\s{0,20}prototype)(\\()[$@%&*+_;\\\\\\[\\]\\s]*(\\))",
             name: "string.quoted.other.prototype.perl",
             captures: { "1" => { name: "punctuation.definition.string.begin.perl" }, "2" => { name: "punctuation.definition.string.end.perl" } },
         ]

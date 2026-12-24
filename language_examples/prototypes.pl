@@ -6,6 +6,7 @@ sub add ($$;$) { return "a" }
 sub each_of(&@);
 sub merge (\%\[$@%];$) { return "a" }
 sub read_line(*;_+) { return "a" }
+sub with_a_wide_gap                            ($$) { return "a" }
 my $code = sub (&;@) { return "a" };
 sub none() { return "a" }
 
