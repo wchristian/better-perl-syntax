@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.9
+
+- Several heredocs with the same label on one line, as in `(<<EOM, <<EOM)`, are now all colored as heredocs, for up to four with uppercase labels
+- `<$fh>` and `<STDIN>` after `defined`, `length`, `uc` and other builtins are now colored as reads instead of two comparisons, and so is `<<>>`
+- The old package separator, as in `$main'name`, `->SUPER'method` or `sub Old'style`, no longer starts a string
+- Subs named like a quote operator, as in `main::q('a')`, no longer start a string
+- `qw` lists in `use` lines no longer end at the first `)` when their words have parentheses, as in `use Future::AsyncAwait qw( :experimental(cancel) );`
+- Sub names with a package, like `sub Some::Package::name`, are now colored as sub names instead of attributes
+- The prototype in `sub : prototype($$)` is now colored like a string, as it already was without the space after the colon
+- The code of an `s///e` whose pattern spans several lines is now colored as code
+- Formats: the lines with the values are now colored as code, and numeric fields like `@##.##` no longer look like comments
+- The text between two `=cut` lines without other POD is now colored as POD, because Perl skips it
+- The `&` of a sub call after a filehandle or a block, as in `print $fh &header();`, no longer looks like a bitwise "and"
+- `*${^LAST_FH}` is now colored as the glob of a variable, without an operator in it
+- The `-` of a negative number now has the number's color after more than 20 spaces, too
+
 ## 2.0.8
 
 - Highlighting is about 20% faster again, and about 40% faster with VS Code's WebAssembly tokenizer (`editor.textMateWebAssembly`), which 2.0.7 had made about 5% slower; the colors are the same as before
