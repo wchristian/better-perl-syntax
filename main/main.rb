@@ -333,6 +333,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 :variable,
                 # not part of :variable, because strings and regexes include that, and hashes don't interpolate
                 :hash_variable,
+                :punctuation_hash,
                 :typeglob,
                 :ampersand_name,
             ),
@@ -996,6 +997,13 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 # the typeglobs of punctuation variables, like *" and *^W, as in English.pm
                 glob["#{star_as_value}(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/:;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)"],
             ]
+        }
+        # the hashes of punctuation variables, like %/ and %, which are a modulus behind a value
+        # leaves out quotes and brackets, which are more likely to be on their own, and "%=", which can continue the line before
+        grammar[:punctuation_hash] = {
+            match: "(?=%)#{value_expected}(%)[&,.\\/:;<>?@\\\\|~](?=\\s|[;,)}{]|$)",
+            name: "variable.other.readwrite.global.hash.perl",
+            captures: { "1" => { name: "punctuation.definition.variable.perl" } },
         }
         # the same for "&", which is a bitwise "and" behind a value
         # also takes "&" right before a name behind the filehandle of print, printf or say, and behind a "}" and a space, as in

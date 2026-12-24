@@ -21,6 +21,12 @@ $number %= 3;
 my @keys  = ( keys %hash, keys %$hash_ref, keys %_ );
 my @pairs = map { $_ } %hash;
 my %merged = ( %hash, %$hash_ref, %{ $object->{args} } );
+undef %/;
+%/ = %$hash_ref;
+@list = %, ; my $options = \%/;
+$number = $number %
+  $divisor;
+$number = @list % @list;
 
 # dereferences
 my @items = @{ $object->{items} };
