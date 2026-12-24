@@ -1,6 +1,7 @@
 # Prototypes are colored like strings, because their sigils are a code for the arguments, though they look like the variables $) and $; elsewhere.
 sub pair($$) { return "a" }
 sub first :prototype($@) { return "a" }
+my $spaced = sub : prototype($$) { return "a" };
 sub add ($$;$) { return "a" }
 sub each_of(&@);
 sub merge (\%\[$@%];$) { return "a" }

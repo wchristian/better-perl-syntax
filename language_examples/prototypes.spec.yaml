@@ -87,6 +87,64 @@
 - source: '}'
   scopes:
     - punctuation.section.block.function
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: spaced
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: sub
+  scopes:
+    - storage.type.sub
+- source: ':'
+  scopes:
+    - punctuation.definition.attribute
+    - entity.name.attribute
+- source: prototype
+  scopes:
+    - entity.name.attribute
+- source: (
+  scopesBegin:
+    - string.quoted.other.prototype
+  scopes:
+    - punctuation.definition.string.begin
+- source: $$
+- source: )
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.prototype
+- source: '{'
+  scopes:
+    - punctuation.section.block.function
+- source: return
+  scopes:
+    - keyword.control
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: a
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: '}'
+  scopes:
+    - punctuation.section.block.function
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
 - source: sub
   scopes:
     - storage.type.sub
