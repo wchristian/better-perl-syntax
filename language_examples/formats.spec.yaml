@@ -1,0 +1,163 @@
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' The line after a picture line with fields, which start with @ or ^, holds their values and is code. The others are text.'
+  scopesEnd:
+    - comment.line.number-sign
+- source: format
+  scopesBegin:
+    - meta.format
+  scopes:
+    - support.function
+- source: STDOUT_TOP
+  scopes:
+    - entity.name.function.format
+- source: ' ='
+- source: Name       it's the "Size"
+- source: '--------------------------'
+- source: .
+- source: format
+  scopes:
+    - support.function
+- source: STDOUT
+  scopes:
+    - entity.name.function.format
+- source: ' ='
+- source: '@<<<<<<<<< @>>>>> @##.## ^<<<<~~'
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: name
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: none
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: size
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '*'
+  scopes:
+    - keyword.operator.arithmetic
+- source: '2'
+  scopes:
+    - constant.numeric.decimal
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: rest
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' a comment'
+- source: '#'
+  scopes:
+    - punctuation.definition.comment
+- source: ' a comment'
+  scopesEnd:
+    - comment.line.number-sign
+- source: it's only text
+- source: '@*'
+- source: '{'
+  scopes:
+    - punctuation.section.curly-brackets
+- source: join
+  scopes:
+    - support.function
+- source: (
+  scopes:
+    - punctuation.section.parens
+- source: ''''
+  scopesBegin:
+    - string.quoted.single
+  scopes:
+    - punctuation.definition.string.begin
+- source: ', '
+- source: ''''
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.single
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '@'
+  scopesBegin:
+    - variable.other.readwrite.global.array
+  scopes:
+    - punctuation.definition.variable
+- source: names
+  scopesEnd:
+    - variable.other.readwrite.global.array
+- source: )
+  scopes:
+    - punctuation.section.parens
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '}'
+  scopes:
+    - punctuation.section.curly-brackets
+- source: .
+  scopesEnd:
+    - meta.format
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: after
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: ''''
+  scopesBegin:
+    - string.quoted.single
+  scopes:
+    - punctuation.definition.string.begin
+- source: string
+- source: ''''
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.single
+- source: ;
+  scopes:
+    - punctuation.terminator.statement

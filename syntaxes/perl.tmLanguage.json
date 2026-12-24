@@ -1977,7 +1977,24 @@
       "name": "meta.format.perl",
       "patterns": [
         {
-          "include": "#line_comment"
+          "comment": "Only at the start of a line, because elsewhere a # is part of a numeric field, like @##.##",
+          "match": "^(#).*",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.perl"
+            }
+          },
+          "name": "comment.line.number-sign.perl"
+        },
+        {
+          "comment": "The line after a picture line with fields holds their values, which are code",
+          "begin": "\\n\\Z(?<=^(?:[^#].*)?[@^].*\\n)",
+          "end": "\\n\\Z|^(?=\\.\\s*$)",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
         },
         {
           "include": "#variable"
