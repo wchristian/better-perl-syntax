@@ -971,7 +971,8 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
-- source: 'My::any '
+- source: 'My::'
+- source: any
 - source: '{'
   scopes:
     - punctuation.section.curly-brackets

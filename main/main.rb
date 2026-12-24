@@ -310,6 +310,9 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             ),
             # the keywords that start a range
             gate("",
+                # has to come before everything that matches words, because a sub in a package can have the name of any keyword, builtin or
+                # operator, like Type::Tiny::cmp
+                gate("(?=[a-z])(?<=::)", :qualified_function_call, :qualified_name),
                 gate("(?=[cfmrsu])#{word_start}", :newer_keyword_statements, :using_statement, :function_definition),
                 gate("#{statement_start}(?=\\s*+[efiw])", :control_flow),
                 # has to come after "sub" and "my", which can't be labels
@@ -1119,7 +1122,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
     #
     # state
     #
-        grammar[:storage_declares] = Pattern.new(match: /\b(?:my|our|local|state)\b/, tag_as: "storage.modifier.$match")
+        grammar[:storage_declares] = Pattern.new(match: /\b(?<!::)(?:my|our|local|state)\b/, tag_as: "storage.modifier.$match")
     #
     # punctuation
     #
@@ -1317,6 +1320,11 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         grammar[:function_call] = arguments_behind[
             lookAheadFor(/[a-zA-Z_]/).then(match: @variable, tag_as: "entity.name.function.call", word_cannot_be_any_of: quote_like_operators).then(std_space)
         ]
+        # the last part of a name like Foo::print, but not of CORE::print, which is the builtin
+        # leaves out names that start with a capital letter, because Foo::STDERR and friends are filehandles
+        qualified_name = /(?<=::)(?<!CORE::|CORE::GLOBAL::)[a-z]\w*/
+        grammar[:qualified_function_call] = arguments_behind[Pattern.new(match: qualified_name, tag_as: "entity.name.function.call").then(/\s*/)]
+        grammar[:qualified_name] = in_patterns[match: qualified_name.source]
         # starts at the arrow, because the rules for quote-like operators would otherwise take "->q" first
         # takes the old package separator as well, like in ->SUPER'new, because the "'" would otherwise start a string
         arrow_and_package = arrow.then(/\s*(?:[a-zA-Z_][a-zA-Z0-9_]*(?:::|'(?=[a-zA-Z_])))*/)

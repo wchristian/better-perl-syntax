@@ -424,7 +424,8 @@
   scopes:
     - punctuation.definition.string
     - string.unquoted.heredoc
-- source: 'Foo::show '
+- source: 'Foo::'
+- source: show
 - source: '<<'
   scopesBegin:
     - punctuation.definition.string

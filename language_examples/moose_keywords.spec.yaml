@@ -1195,7 +1195,8 @@
 - source: '}'
   scopes:
     - punctuation.section.block.function
-- source: 'My::has '
+- source: 'My::'
+- source: has
 - source: ''''
   scopesBegin:
     - string.quoted.single

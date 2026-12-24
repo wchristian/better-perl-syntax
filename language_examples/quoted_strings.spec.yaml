@@ -225,10 +225,13 @@
 - source: '='
   scopes:
     - keyword.operator.assignment
-- source: ' main::q'
+- source: ' main::'
+- source: q
+  scopes:
+    - entity.name.function.call
 - source: (
   scopes:
-    - punctuation.section.parens
+    - punctuation.section.arguments
 - source: ''''
   scopesBegin:
     - string.quoted.single
@@ -242,14 +245,17 @@
     - string.quoted.single
 - source: )
   scopes:
-    - punctuation.section.parens
+    - punctuation.section.arguments
 - source: .
   scopes:
     - keyword.operator
-- source: ' main::qw'
+- source: ' main::'
+- source: qw
+  scopes:
+    - entity.name.function.call
 - source: (
   scopes:
-    - punctuation.section.parens
+    - punctuation.section.arguments
 - source: ''''
   scopesBegin:
     - string.quoted.single
@@ -263,7 +269,7 @@
     - string.quoted.single
 - source: )
   scopes:
-    - punctuation.section.parens
+    - punctuation.section.arguments
 - source: ;
   scopes:
     - punctuation.terminator.statement
