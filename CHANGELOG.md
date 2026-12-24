@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.11
+
+- The picture lines of a `format =` without a name are now colored as text instead of code
+- Names in braces, as in `@{name}`, `%{Foo::Bar::map}` or `${name[0]}`, are now colored as variables
+- Subs in a package that are named like a builtin or operator, as in `Foo::print(...)` or `Type::Tiny::cmp(...)`, are now colored as function calls
+- The `&` and `*` in `Foo::bar &baz` and `new Foo *STDOUT` are now colored as a sub call and a glob instead of operators
+- `<DATA>` after a filehandle, as in `print $out <DATA>`, is now colored as a read instead of two comparisons
+- Hashes named after punctuation, like `%/` and `%,`, and the glob `*:` are no longer colored as operators
+- Names with a space or line break after their sigil, as in `$ name` or `\& name`, now have the same color as without it
+- V-strings with a single number, like `v65`, are now colored as versions
+
 ## 2.0.10
 
 - Regexes with several lines after `!`, `.`, `?`, `:`, `[`, `;`, `=>`, `map`, `eq` and other operators, as in `grep !/`, are now colored as regexes instead of divisions and code
