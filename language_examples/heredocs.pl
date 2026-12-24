@@ -73,3 +73,25 @@ $name = 1;
 # a "<<" in a string from q(), qq{} and friends, which starts no heredoc
 $code = q($_=<<'';y;a;b;);
 $name = 1;
+
+# several with the same label on one line
+show(<<END, <<END, <<END);
+first $text with a " quote
+END
+second $text
+END
+third $text
+END
+show(<<'END', <<'END');
+first $text
+END
+second $text
+END
+show(<<ONE, <<TWO, <<TWO);
+first text
+ONE
+second text
+TWO
+third text
+TWO
+$name = 1;
