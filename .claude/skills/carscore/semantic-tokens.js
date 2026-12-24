@@ -1,4 +1,4 @@
-// Collects the semantic tokens that the perl-lsp-rs server (perllsp --stdio) gives for each file of the PPI-masked corpus,
+// Collects the semantic tokens that the perl-lsp-rs server (perllsp --stdio) gives for each file of the corpus,
 // and keeps them in semtok/<mask name>.json, with the time the server took to answer, so that a rerun skips finished files.
 // Runs one server per physical core (assuming two logical CPUs per core), because servers that share a core answer more slowly.
 // Run it in a folder with node_modules from this skill's package.json and the masks in "masks", as compute-table.ps1 does.

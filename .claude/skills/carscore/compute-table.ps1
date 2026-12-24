@@ -1,24 +1,25 @@
 <#
 .SYNOPSIS
-Computes the table of disagreements with PPI for perl-lsp-rs, tree-sitter-perl, Better Perl Syntax and Caravan.
+Computes the table of disagreements with perl for perl-lsp-rs, tree-sitter-perl, Better Perl Syntax and Caravan.
 
 .DESCRIPTION
-Measures, on the PPI-masked corpus in corpus-list.txt, how often perl-lsp-rs (its grammar alone, with its
-semantic tokens, and with those tokens cut as a fix for EffortlessMetrics/perl-lsp#10191 would cut them),
-tree-sitter-perl, Jeff Hykin's Better Perl Syntax and Caravan colour something differently from what PPI sees
-there, and how long each took, and prints the result as a tab-separated table. Each mistake counts once, however
-many lines with the same text have it in the same place.
+Measures, on the files in corpus-list.txt, how often perl-lsp-rs (its grammar alone, with its semantic tokens, and
+with those tokens cut as a fix for EffortlessMetrics/perl-lsp#10191 would cut them), tree-sitter-perl, Jeff Hykin's
+Better Perl Syntax and Caravan colour something differently from what perl reads there, and how long each took, and
+prints the result as a tab-separated table. Each mistake counts once, however many lines with the same text have it
+in the same place.
 
 It builds Caravan's grammar from main/main.rb in this checkout, downloads the other extensions from the
-Marketplace, and perl-lsp-rs's server and tree-sitter-perl from GitHub's releases, makes the PPI masks with
-Cygwin's perl and the PPI installed there, collects the server's semantic tokens, runs the comparisons, and times
-the highlighting, for the TextMate grammars with both tokenizers that VS Code ships.
+Marketplace, and perl-lsp-rs's server and tree-sitter-perl from GitHub's releases, makes the masks from
+what a patched perl reads in each file (see make-masks.sh), collects the server's semantic tokens, runs the comparisons,
+and times the highlighting, for the TextMate grammars with both tokenizers that VS Code ships.
 
-Everything goes into the work folder, and a rerun in the same folder skips finished masks and semantic tokens,
-so use a new folder for each measurement and reuse one only to resume an interrupted run.
+The patched perl and its token logs stay in a folder of their own, because they only change with the corpus.
+Everything else goes into the work folder, and a rerun in the same folder skips finished semantic tokens, so use a
+new folder for each measurement and reuse one only to resume an interrupted run.
 
 .EXAMPLE
-pwsh -NoProfile -File compute-table.ps1 -Work C:\temp\ppi-table
+pwsh -NoProfile -File compute-table.ps1 -Work C:\temp\carscore
 #>
 param(
     [Parameter(Mandatory)] [string] $Work,
@@ -31,8 +32,10 @@ param(
     [string] $JeffVersion = "latest",
     # Release of tree-sitter-perl, such as 2.1.3.
     [string] $TreeSitterVersion = "latest",
-    # A PPI lib folder (Windows path) to make the masks with, instead of the PPI installed in Cygwin.
-    [string] $PpiLib,
+    # Folder with the patched perl and its token logs; built and filled when it is missing or outdated.
+    [string] $TokenPerl = "D:/cpan/perl-syntax-caravan-work/token-perl",
+    # Git checkout of perl5 to build the patched perl from, only needed for that.
+    [string] $Perl5Checkout = "D:/cpan/perl5-work/perl5",
     # How often to time each grammar; the table shows the fastest round.
     [int] $TimingRounds = 3
 )
@@ -41,8 +44,8 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 # Set SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX and SEM_NOOPENFILEERRORBOX, which node and the perllsp servers
 # inherit, so that a crashing server can't open a dialog box on the desktop.
-Add-Type -Namespace PpiTable -Name Native -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint mode);'
-[void][PpiTable.Native]::SetErrorMode(0x8003)
+Add-Type -Namespace TableOfMistakes -Name Native -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint mode);'
+[void][TableOfMistakes.Native]::SetErrorMode(0x8003)
 
 New-Item -ItemType Directory -Force $Work, "$Work\grammars", "$Work\dl" | Out-Null
 $Work = (Resolve-Path $Work).Path
@@ -66,7 +69,7 @@ function Get-MarketplaceGrammar([string] $publisher, [string] $extension, [strin
 }
 
 Write-Step "Installing vscode-textmate, vscode-oniguruma and vscode-jsonrpc"
-foreach ($file in "package.json", "compare-with-ppi.js", "mistake-class.js", "tree-sitter-layers.js", "semantic-tokens.js", "summarize.js", "ppi-masks.pl", "corpus-list.txt") {
+foreach ($file in "package.json", "compare-with-masks.js", "mistake-class.js", "tree-sitter-layers.js", "semantic-tokens.js", "summarize.js", "corpus-list.txt") {
     Copy-Item (Join-Path $PSScriptRoot $file) $Work
 }
 Copy-Item D:/cpan/perl-syntax-caravan-work/tools/time-engines.js $Work
@@ -105,28 +108,23 @@ Expand-Archive $serverZip dl -Force
 $server = Get-ChildItem dl -Recurse -Filter perllsp.exe | Select-Object -First 1
 $serverVersionUsed = $serverZip.Name -replace '^perllsp-(.*)-x86_64-pc-windows-msvc\.zip$', '$1'
 
-Write-Step "Making the PPI masks"
-$include = if ($PpiLib) { "-I`"`$(cygpath -u '$PpiLib')`"" } else { "" }
-& C:\Users\Mithaldu\.claude\bin\cyg-claude.ps1 @"
-cd "`$(cygpath -u '$Work')" && mkdir -p masks parts && split -n l/16 corpus-list.txt parts/part &&
-for part in parts/part*; do perl $include ppi-masks.pl masks < "`$part" & done; wait
-perl $include -MPPI -e 'print `$PPI::VERSION' > ppi-version.txt
-"@
-$ppiVersion = Get-Content ppi-version.txt
-"{0:n0} masks of {1:n0} corpus files" -f (Get-ChildItem masks -Exclude *.tmp).Count, (Get-Content corpus-list.txt).Count
+Write-Step "Asking perl what it reads in each file, and making the masks"
+& C:\Users\Mithaldu\.claude\bin\cyg-claude.ps1 "bash `"`$(cygpath -u '$PSScriptRoot')/make-masks.sh`" `"`$(cygpath -u '$TokenPerl')`" `"`$(cygpath -u '$Perl5Checkout')`""
+"Files by whether they have a mask, or why they don't:"
+Get-Content masks.txt | Group-Object { ($_ -split "`t")[0] } -NoElement | Sort-Object Count -Descending | ForEach-Object { "{0,7:n0} {1}" -f $_.Count, $_.Name }
 
 Write-Step "Collecting the semantic tokens"
 node semantic-tokens.js $server.FullName
 
-Write-Step "Comparing with PPI"
-node compare-with-ppi.js grammars\caravan.json > out-caravan.txt
-node compare-with-ppi.js grammars\jeff.json > out-jeff.txt
-node compare-with-ppi.js grammars\tree-sitter-perl.wasm > out-tree-sitter-perl.txt
-node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs.txt
+Write-Step "Comparing with perl"
+node compare-with-masks.js grammars\caravan.json > out-caravan.txt
+node compare-with-masks.js grammars\jeff.json > out-jeff.txt
+node compare-with-masks.js grammars\tree-sitter-perl.wasm > out-tree-sitter-perl.txt
+node compare-with-masks.js grammars\perl-lsp-rs.json > out-perl-lsp-rs.txt
 $env:SEMTOK = "semtok"
-node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem.txt
+node compare-with-masks.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem.txt
 $env:CLIP = "1"
-node compare-with-ppi.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem-clipped.txt
+node compare-with-masks.js grammars\perl-lsp-rs.json > out-perl-lsp-rs+sem-clipped.txt
 Remove-Item Env:\SEMTOK, Env:\CLIP
 
 # Time one grammar after the other, with nothing else running, because parallel runs would slow each other down.
@@ -138,7 +136,7 @@ node time-engines.js wasm $TimingRounds @textMateGrammars | Tee-Object time-wasm
 Write-Step "Timing tree-sitter"
 node time-engines.js tree-sitter $TimingRounds grammars\tree-sitter-perl.wasm | Tee-Object time-tree-sitter.txt
 
-"`nCaravan $caravanState, perl-lsp-rs extension $extensionVersionUsed, server $serverVersionUsed, Better Perl Syntax $jeffVersionUsed, tree-sitter-perl $treeSitterTag, PPI $ppiVersion, {0:n0} s" -f ((Get-Date) - $started).TotalSeconds
+"`nCaravan $caravanState, perl-lsp-rs extension $extensionVersionUsed, server $serverVersionUsed, Better Perl Syntax $jeffVersionUsed, tree-sitter-perl $treeSitterTag, Cygwin's perl 5.32.1, {0:n0} s" -f ((Get-Date) - $started).TotalSeconds
 foreach ($name in "caravan", "jeff", "perl-lsp-rs") {
     Select-String -Path "out-$name.txt" -Pattern '^#(changed|skipped)\s+(\d+)' | ForEach-Object { "$name`: $($_.Matches[0].Groups[2].Value) files $($_.Matches[0].Groups[1].Value)" }
 }

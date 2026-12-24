@@ -1,11 +1,11 @@
-// Compares what the grammar says about each character with what PPI says (the masks from ppi-masks.pl), on all CPUs.
+// Compares what the grammar says about each character with what perl says (the masks from perl-masks.pl), on all CPUs.
 // Reads the masks from the folder "masks" in the current directory; files that changed since their mask was made are counted as "#changed" and skipped.
 // With SEMTOK=<folder of semantic-tokens.js output>, it lays the server's semantic tokens over the grammar's kinds, as VS Code does.
 // A grammar ending in .wasm is a tree-sitter grammar, highlighted by tree-sitter-layers.js with the queries next to it.
 // The "#semantic-ms" line gives the server's answer time for the semantic tokens, summed over all files, or 0 without SEMTOK.
 // Usage, in a folder with node_modules from this skill's package.json (compute-table.ps1 sets one up):
-//   node compare-with-ppi.js <grammar.json or .wasm> [<regex that selects "ppi kind -> grammar kind", like '^r -> '>] [<samples per kind>]
-// The kinds are the letters in ppi-masks.pl and the names in kindOf().
+//   node compare-with-masks.js <grammar.json or .wasm> [<regex that selects "perl kind -> grammar kind", like '^r -> '>] [<samples per kind>]
+// The kinds are the letters in perl-masks.pl and the names in kindOf().
 // Each mistake counts once, however many lines with the same text have it in the same place; the count with those repeats follows it.
 const fs = require("fs"), path = require("path"), os = require("os"), { Worker, isMainThread, workerData, parentPort } = require("worker_threads");
 const crypto = require("crypto"), mistakeClass = require("./mistake-class.js");
@@ -31,7 +31,7 @@ function semanticOf(maskFile, source) {
     return lines;
 }
 
-// Counts the name in "&name" as a variable, like its "&", because PPI reads "&name" as one symbol; the name alone has the same scopes as in
+// Counts the name in "&name" as a variable, like its "&", because perl reads "&name" as one symbol; the name alone has the same scopes as in
 // "name()", so only the token before it tells them apart.
 // Counts the "$x" in "*$x" as a variable, like the "$x" in "@$x", because both are a dereference of $x.
 function kindOf(scopes, text, previousScopes = []) {

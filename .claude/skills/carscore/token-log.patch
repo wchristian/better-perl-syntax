@@ -1,0 +1,573 @@
+Makes perl 5.32.1's lexer write a token log; the comment at the start of the added code describes it.
+build-token-perl.sh applies this patch.
+--- a/toke.c
++++ b/toke.c
+@@ -93,6 +93,147 @@
+     (SvTYPE(sv) >= SVt_PVNV \
+     && ((XPVIV*)SvANY(sv))->xiv_u.xivu_eval_seen)
+ 
++/* The token log: with PERL_TOKEN_LOG=<new file>, perl writes down where the main program's comments, POD, quotes,
++ * heredocs, numbers and variables are, as its lexer reads them. perl-masks.pl turns the log into masks.
++ *
++ * One event per line. Most are a kind and a range: the buffer, and the line and column where the range starts and
++ * where it ends, lines counted from 1 and columns from 0. Buffer 0 is the file. The others are the contents of a
++ * quote, copied without some of its backslashes, where the line is always 0.
++ *   c    comment
++ *   P    start of POD, "p <line>" is the last line of it
++ *   E    __END__ or __DATA__
++ *   O    word that starts a quote, such as qw
++ *   A    start of an attribute's arguments, which the next Q holds
++ *   Q    quote with its delimiters; one for each part of s/// and tr///, counted from 1
++ *   Mm, Mqr, Ms, Mtr   where the letters after m//, qr//, s/// or tr/// start, and m where they end
++ *   H    <<LABEL, "h <line> <line>" are the first line of the heredoc's text and the line that ends it
++ *   I    <...> that reads a line, G one that lists files
++ *   F    picture line of a format
++ *   n    number
++ *   v    variable or glob
++ *   k    word without quotes in a subscript
++ * The others are:
++ *   B <buffer> <quote> <text>   a buffer's contents, with \n and \\ escaped, and the number of the Q it came from
++ *   b <buffer> <quote> <text>   the same for the code of an s///e
++ *   X <reason>                  why the places in this log can't be trusted
++ *   Z                           perl has read the whole file */
++
++typedef struct { int buffer, line, column; } tl_position;
++
++static yy_parser *tl_parser = NULL;
++static bool tl_decided = FALSE;
++static int tl_fd = -1, tl_used = 0;
++static char tl_out[65536];
++static int tl_lines = 0;                              /* lines read from the file */
++static int *tl_map = NULL, tl_mapped = 0, tl_map_size = 0; /* the file line of each line in the file's buffer */
++static bool tl_in_heredoc = FALSE;
++static int tl_buffers = 0, tl_quotes = 0, tl_first = 0, tl_second = 0;
++static struct { int buffer, second; } tl_stack[256];
++static int tl_depth = 0;
++
++#define TL_ON (tl_parser && PL_parser == tl_parser)
++
++static void
++tl_flush(void)
++{
++    int done = 0;
++    while (done < tl_used) {
++        const int n = write(tl_fd, tl_out + done, tl_used - done);
++        if (n <= 0) break;
++        done += n;
++    }
++    tl_used = 0;
++}
++
++static void
++tl_char(const char c)
++{
++    if (tl_used == sizeof tl_out) tl_flush();
++    tl_out[tl_used++] = c;
++}
++
++static void
++tl_line(const char *text)
++{
++    while (*text) tl_char(*text++);
++    tl_char('\n');
++}
++
++static void
++S_tl_start(pTHX_ PerlIO *rsfp)
++{
++    const char *name;
++    if (tl_decided || !rsfp) return;
++    tl_decided = TRUE;
++    name = getenv("PERL_TOKEN_LOG");
++    if (!name || !*name) return;
++    tl_fd = open(name, O_WRONLY | O_CREAT | O_EXCL, 0666);
++    unsetenv("PERL_TOKEN_LOG");
++    if (tl_fd >= 0) tl_parser = PL_parser;
++}
++
++static void
++tl_map_line(const int line)
++{
++    if (tl_mapped == tl_map_size) {
++        tl_map_size = tl_map_size ? 2 * tl_map_size : 256;
++        tl_map = (int *)realloc(tl_map, tl_map_size * sizeof(int));
++    }
++    tl_map[tl_mapped++] = line;
++}
++
++/* Counts the lines from the end of the buffer, because the front of it may have been discarded. */
++static tl_position
++S_tl_where(pTHX_ const char *p)
++{
++    tl_position where;
++    const char * const start = SvPVX(PL_linestr);
++    const char * const end = start + SvCUR(PL_linestr);
++    const char *t;
++    int from_end = 0;
++    where.buffer = tl_depth ? tl_stack[tl_depth - 1].buffer : 0;
++    where.line = 0;
++    where.column = p - start;
++    if (tl_depth) return where;
++    for (t = p; t < end; t++) if (*t == '\n') from_end++;
++    if (end > start && end[-1] == '\n') from_end--;
++    where.line = from_end < 0 ? (tl_mapped ? tl_map[tl_mapped - 1] + 1 : 0)
++        : from_end < tl_mapped ? tl_map[tl_mapped - 1 - from_end] : 0;
++    for (t = p; t > start && t[-1] != '\n'; t--) ;
++    where.column = p - t;
++    return where;
++}
++
++static void
++S_tl_range(pTHX_ const char *kind, const tl_position from, const char *to)
++{
++    const tl_position end = S_tl_where(aTHX_ to);
++    char text[200];
++    my_snprintf(text, sizeof text, "%s %d %d %d %d %d", kind, from.buffer, from.line, from.column, end.line, end.column);
++    tl_line(text);
++}
++
++static void
++S_tl_buffer(pTHX_ const char kind, const int quote)
++{
++    const char *p = SvPVX(PL_linestr);
++    const char * const end = p + SvCUR(PL_linestr);
++    char text[200];
++    tl_stack[tl_depth - 1].buffer = ++tl_buffers;
++    my_snprintf(text, sizeof text, "%c %d %d ", kind, tl_buffers, quote);
++    for (; p < end; p++) {
++        if (p == SvPVX(PL_linestr)) { const char *t = text; while (*t) tl_char(*t++); }
++        if (*p == '\n') { tl_char('\\'); tl_char('n'); }
++        else if (*p == '\\') { tl_char('\\'); tl_char('\\'); }
++        else tl_char(*p);
++    }
++    if (p == SvPVX(PL_linestr)) { const char *t = text; while (*t) tl_char(*t++); }
++    tl_char('\n');
++}
++
++#define TL_RANGE(kind, from, to) \
++    STMT_START { if (TL_ON) S_tl_range(aTHX_ kind, S_tl_where(aTHX_ from), to); } STMT_END
++
+ static const char* const ident_too_long = "Identifier too long";
+ static const char* const ident_var_zero_multi_digit = "Numeric variables with more than one digit may not start with '0'";
+ 
+@@ -794,6 +935,7 @@
+                                                         |LEX_DONT_CLOSE_RSFP));
+ 
+     parser->in_pod = parser->filtered = 0;
++    S_tl_start(aTHX_ rsfp);
+ }
+ 
+ 
+@@ -804,6 +946,11 @@
+ {
+     PERL_ARGS_ASSERT_PARSER_FREE;
+ 
++    if (tl_parser == parser) {
++	tl_flush();
++	tl_parser = NULL;
++    }
++
+     PL_curcop = parser->saved_curcop;
+     SvREFCNT_dec(parser->linestr);
+ 
+@@ -1028,6 +1175,7 @@
+     dVAR;
+     char *bufptr;
+     PERL_ARGS_ASSERT_LEX_STUFF_PVN;
++    if (TL_ON) tl_line("X text put in by a module");
+     if (flags & ~(LEX_STUFF_UTF8))
+ 	Perl_croak(aTHX_ "Lexing code internal error (%s)", "lex_stuff_pvn");
+     if (UTF) {
+@@ -1150,6 +1298,7 @@
+     char *pv;
+     STRLEN len;
+     PERL_ARGS_ASSERT_LEX_STUFF_SV;
++    if (TL_ON) tl_line("X text put in by a module");
+     if (flags)
+ 	Perl_croak(aTHX_ "Lexing code internal error (%s)", "lex_stuff_sv");
+     pv = SvPV(sv, len);
+@@ -1391,6 +1540,14 @@
+ 	    sv_catpvs(linestr, ";");
+ 	got_some = 1;
+     }
++    if (TL_ON) {
++	if (got_some_for_debugger) tl_lines++;
++	if (got_some && !tl_in_heredoc && !tl_depth) {
++	    if (!old_bufend_pos) tl_mapped = 0;
++	    if (!old_bufend_pos || SvPVX(linestr)[old_bufend_pos - 1] == '\n')
++		tl_map_line(got_some_for_debugger ? tl_lines : tl_lines + 1);
++	}
++    }
+     buf = SvPVX(linestr);
+     new_bufend_pos = SvCUR(linestr);
+     PL_parser->bufend = buf + new_bufend_pos;
+@@ -1575,9 +1732,11 @@
+     while (1) {
+ 	char c = *s;
+ 	if (c == '#') {
++	    char * const comment = s;
+ 	    do {
+ 		c = *++s;
+ 	    } while (!(c == '\n' || (c == 0 && s == bufend)));
++	    TL_RANGE("c", comment, s);
+ 	} else if (c == '\n') {
+ 	    s++;
+ 	    if (can_incline) {
+@@ -2278,7 +2437,9 @@
+ 
+     if (is_STRICT_VERSION(s,&errstr)) {
+ 	SV *ver = newSV(0);
++	char * const number = s;
+ 	s = (char *)scan_version(s, ver, 0);
++	TL_RANGE("n", number, s);
+ 	version = newSVOP(OP_CONST, 0, ver);
+     }
+     else if ((*s != ';' && *s != '{' && *s != '}' )
+@@ -2521,6 +2682,12 @@
+     PL_parser->lex_re_reparsing = cBOOL(PL_in_eval & EVAL_RE_REPARSING);
+     PL_in_eval &= ~EVAL_RE_REPARSING;
+ 
++    if (TL_ON) {
++	if (tl_depth == 256) Perl_croak(aTHX_ "token log: too many nested quotes");
++	tl_stack[tl_depth++].second = tl_second;
++	S_tl_buffer(aTHX_ 'B', tl_first);
++    }
++
+     return SUBLEXSTART;
+ }
+ 
+@@ -2562,6 +2729,7 @@
+ 	PL_lex_casemods = 0;
+ 	*PL_lex_casestack = '\0';
+ 	PL_lex_starts = 0;
++	if (TL_ON) S_tl_buffer(aTHX_ SvEVALED(PL_lex_repl) ? 'b' : 'B', tl_stack[tl_depth - 1].second);
+ 	if (SvEVALED(PL_lex_repl)) {
+ 	    PL_lex_state = LEX_INTERPNORMAL;
+ 	    PL_lex_starts++;
+@@ -2585,6 +2753,7 @@
+     else {
+ 	const line_t l = CopLINE(PL_curcop);
+ 	LEAVE;
++	if (TL_ON) tl_depth--;
+         if (PL_parser->sub_error_count != PL_error_count) {
+             if (PL_parser->sub_no_recover) {
+                 yyquit();
+@@ -3487,6 +3656,7 @@
+              * friends */
+ 	else if (*s == '(' && PL_lex_inpat && s[1] == '?' && !in_charclass) {
+ 	    if (s[2] == '#') {
++                char * const comment = s;
+                 if (s_is_utf8) {
+                     PERL_UINT_FAST8_T  len = UTF8SKIP(s);
+ 
+@@ -3500,6 +3670,7 @@
+                 else while (s+1 < send && *s != ')') {
+                     *d++ = *s++;
+                 }
++                TL_RANGE("c", comment, s + 1);
+ 	    }
+ 	    else if (!PL_lex_casemods
+                      && (    s[2] == '{' /* This should match regcomp.c */
+@@ -3514,8 +3685,10 @@
+                  && !in_charclass
+                  && ((PMOP*)PL_lex_inpat)->op_pmflags & RXf_PMf_EXTENDED)
+         {
++	    char * const comment = s;
+ 	    while (s < send && *s != '\n')
+ 		*d++ = *s++;
++	    TL_RANGE("c", comment, s);
+ 	}
+             /* no further processing of single-quoted regex */
+ 	else if (PL_lex_inpat && SvIVX(PL_linestr) == '\'')
+@@ -4570,6 +4743,7 @@
+ 
+     if (PL_parser->lex_flags & LEX_IGNORE_UTF8_HINTS)
+ 	Perl_croak(aTHX_ "Source filters apply only to byte streams");
++    if (TL_ON) tl_line("X source filter");
+ 
+     if (!PL_rsfp_filters)
+ 	PL_rsfp_filters = newAV();
+@@ -4899,8 +5073,10 @@
+      */
+ 
+     U8 sigil;
++    tl_position sigil_position = { 0, 0, 0 };
+ 
+     s = skipspace(s);
++    if (TL_ON) sigil_position = S_tl_where(aTHX_ s);
+     sigil = *s++;
+     PL_bufptr = s; /* for error reporting */
+     switch (sigil) {
+@@ -4926,6 +5102,7 @@
+                 0, cBOOL(UTF), FALSE, FALSE);
+             *dest = '\0';
+             assert(PL_tokenbuf[1]); /* we have a variable name */
++            if (TL_ON) S_tl_range(aTHX_ "v", sigil_position, s);
+         }
+         else {
+             *PL_tokenbuf = 0;
+@@ -5806,6 +5983,7 @@
+             }
+             sv = newSVpvn_flags(s, len, UTF ? SVf_UTF8 : 0);
+             if (*d == '(') {
++                TL_RANGE("A", d, d + 1);
+                 d = scan_str(d,TRUE,TRUE,FALSE,NULL);
+                 if (!d) {
+                     if (attrs)
+@@ -6010,7 +6188,9 @@
+                 d++;
+             if (*d == '}') {
+                 const char minus = (PL_tokenbuf[0] == '-');
+-                s = force_word(s + minus, BAREWORD, FALSE, TRUE);
++                char * const word = s + minus;
++                s = force_word(word, BAREWORD, FALSE, TRUE);
++                TL_RANGE("k", word, s);
+                 if (minus)
+                     force_next('-');
+             }
+@@ -6905,6 +7085,10 @@
+ yyl_eol_needs_semicolon(pTHX_ char **ps)
+ {
+     char *s = *ps;
++    if (*s == '#') {
++        char * const eol = (char *)memchr(s, '\n', PL_bufend - s);
++        TL_RANGE("c", s, eol ? eol : PL_bufend);
++    }
+     if (PL_lex_state != LEX_NORMAL
+         || (PL_in_eval && !PL_rsfp && !PL_parser->filtered))
+     {
+@@ -6999,6 +7183,11 @@
+                 PL_bufend = SvPVX(PL_linestr) + SvCUR(PL_linestr);
+                 PL_last_lop = PL_last_uni = NULL;
+                 PL_parser->in_pod = 0;
++                if (TL_ON) {
++                    char text[40];
++                    my_snprintf(text, sizeof text, "p %d", tl_lines);
++                    tl_line(text);
++                }
+             }
+         }
+         if (PL_rsfp || PL_parser->filtered)
+@@ -7574,6 +7763,16 @@
+ yyl_word_or_keyword(pTHX_ char *s, STRLEN len, I32 key, I32 orig_keyword, struct code c)
+ {
+     switch (key) {
++    case KEY_q: case KEY_qq: case KEY_qw: case KEY_qx: case KEY_qr:
++    case KEY_m: case KEY_s: case KEY_tr: case KEY_y:
++        TL_RANGE("O", s - len, s);
++        break;
++    case KEY___DATA__: case KEY___END__:
++        TL_RANGE("E", s - len, s);
++        break;
++    }
++
++    switch (key) {
+     default:			/* not a keyword */
+         return yyl_just_a_word(aTHX_ s, len, orig_keyword, c);
+ 
+@@ -8663,6 +8862,7 @@
+     case 4:
+     case 26:
+         /* emulate EOF on ^D or ^Z */
++        TL_RANGE("E", s, s + 1);
+         if ((tok = yyl_fake_eof(aTHX_ LEX_FAKE_EOF, FALSE, s)) != YYL_RETRY)
+             return tok;
+     retry_bufptr:
+@@ -8685,6 +8885,10 @@
+             DEBUG_T({
+                 PerlIO_printf(Perl_debug_log, "### Tokener got EOF\n");
+             });
++	    if (TL_ON && !tl_depth) {
++		tl_line("Z");
++		tl_flush();
++	    }
+ 	    TOKEN(0);
+ 	}
+ 	if (s++ < PL_bufend)
+@@ -8914,6 +9118,7 @@
+                     }
+                     goto retry;
+                 }
++                TL_RANGE("P", s - 1, s);
+                 s = PL_bufend;
+                 PL_parser->in_pod = 1;
+                 goto retry;
+@@ -9919,7 +10124,7 @@
+                             && LIKELY((U8) *(s) != LATIN1_TO_NATIVE(0xAD)))))
+ 
+ STATIC char *
+-S_scan_ident(pTHX_ char *s, char *dest, STRLEN destlen, I32 ck_uni)
++S_scan_ident_unlogged(pTHX_ char *s, char *dest, STRLEN destlen, I32 ck_uni)
+ {
+     I32 herelines = PL_parser->herelines;
+     SSize_t bracket = -1;
+@@ -10232,6 +10437,54 @@
+ }
+ 
+ STATIC char *
++S_scan_heredoc_unlogged(pTHX_ char *s);
++STATIC char *
++S_scan_inputsymbol_unlogged(pTHX_ char *start);
++
++STATIC char *
++S_scan_ident(pTHX_ char *s, char *dest, STRLEN destlen, I32 ck_uni)
++{
++    tl_position from = { 0, 0, 0 };
++    if (TL_ON) from = S_tl_where(aTHX_ s);
++    s = S_scan_ident_unlogged(aTHX_ s, dest, destlen, ck_uni);
++    if (TL_ON && *dest) S_tl_range(aTHX_ "v", from, s);
++    return s;
++}
++
++STATIC char *
++S_scan_heredoc(pTHX_ char *s)
++{
++    const int lines = tl_lines;
++    tl_position from = { 0, 0, 0 };
++    if (!TL_ON) return S_scan_heredoc_unlogged(aTHX_ s);
++    from = S_tl_where(aTHX_ s);
++    tl_in_heredoc = TRUE;
++    s = S_scan_heredoc_unlogged(aTHX_ s);
++    tl_in_heredoc = FALSE;
++    tl_first = tl_second = 0;
++    if (tl_lines > lines) {
++	char text[80];
++	S_tl_range(aTHX_ "H", from, s);
++	my_snprintf(text, sizeof text, "h %d %d", lines + 1, tl_lines);
++	tl_line(text);
++    }
++    else
++	tl_line("X heredoc with its text inside a quote");
++    return s;
++}
++
++STATIC char *
++S_scan_inputsymbol(pTHX_ char *start)
++{
++    tl_position from = { 0, 0, 0 };
++    char *s;
++    if (TL_ON) from = S_tl_where(aTHX_ start);
++    s = S_scan_inputsymbol_unlogged(aTHX_ start);
++    if (TL_ON) S_tl_range(aTHX_ pl_yylval.ival == OP_GLOB ? "G" : "I", from, s);
++    return s;
++}
++
++STATIC char *
+ S_scan_pat(pTHX_ char *start, I32 type)
+ {
+     PMOP *pm;
+@@ -10289,6 +10542,7 @@
+ 	pm->op_pmflags |= PMf_IS_QR;
+     }
+ 
++    TL_RANGE(type == OP_QR ? "Mqr" : "Mm", s, s);
+     while (*s && S_pmflag(aTHX_ valid_flags, &(pm->op_pmflags),
+                                 &s, &charset, &x_mod_count))
+     {};
+@@ -10301,6 +10555,7 @@
+ 
+     PL_lex_op = (OP*)pm;
+     pl_yylval.ival = OP_MATCH;
++    TL_RANGE("m", s, s);
+     return s;
+ }
+ 
+@@ -10339,6 +10594,7 @@
+     PL_multi_start = first_start;	/* so whole substitution is taken together */
+ 
+     pm = (PMOP*)newPMOP(OP_SUBST, 0);
++    TL_RANGE("Ms", s, s);
+ 
+ 
+     while (*s) {
+@@ -10389,6 +10645,7 @@
+ 
+     PL_lex_op = (OP*)pm;
+     pl_yylval.ival = OP_SUBST;
++    TL_RANGE("m", s, s);
+     return s;
+ }
+ 
+@@ -10421,6 +10678,7 @@
+     }
+ 
+     complement = del = squash = 0;
++    TL_RANGE("Mtr", s, s);
+     while (1) {
+ 	switch (*s) {
+ 	case 'c':
+@@ -10448,6 +10706,7 @@
+ 
+     PL_lex_op = o;
+     pl_yylval.ival = nondestruct ? OP_TRANSR : OP_TRANS;
++    TL_RANGE("m", s, s);
+ 
+ 
+     return s;
+@@ -10478,7 +10737,7 @@
+ */
+ 
+ STATIC char *
+-S_scan_heredoc(pTHX_ char *s)
++S_scan_heredoc_unlogged(pTHX_ char *s)
+ {
+     I32 op_type = OP_SCALAR;
+     I32 len;
+@@ -10937,7 +11196,7 @@
+ */
+ 
+ STATIC char *
+-S_scan_inputsymbol(pTHX_ char *start)
++S_scan_inputsymbol_unlogged(pTHX_ char *start)
+ {
+     char *s = start;		/* current position in buffer */
+     char *end;
+@@ -11146,6 +11405,7 @@
+     U8 termstr[UTF8_MAXBYTES+1]; /* terminating string */
+     STRLEN termlen;		/* length of terminating string */
+     line_t herelines;
++    tl_position from = { 0, 0, 0 };
+ 
+     /* The delimiters that have a mirror-image closing one */
+     const char * opening_delims = "([{<";
+@@ -11168,6 +11428,7 @@
+ 
+     /* after skipping whitespace, the next character is the terminator */
+     term = *s;
++    if (TL_ON) from = S_tl_where(aTHX_ s);
+     if (!UTF || UTF8_IS_INVARIANT(term)) {
+ 	termcode = termstr[0] = term;
+ 	termlen = 1;
+@@ -11358,6 +11619,14 @@
+        for this op
+     */
+ 
++    if (TL_ON) {
++	tl_quotes++;
++	S_tl_range(aTHX_ "Q", from, s);
++	if (PL_lex_stuff)
++	    tl_second = tl_quotes;
++	else
++	    tl_first = tl_quotes, tl_second = 0;
++    }
+     if (PL_lex_stuff)
+ 	PL_parser->lex_sub_repl = sv;
+     else
+@@ -12036,6 +12305,9 @@
+ 	break;
+     }
+ 
++    /* The grammar calls this with a "1" of its own for an empty condition, as in "for (;;)". */
++    if (start >= SvPVX(PL_linestr) && start < SvEND(PL_linestr))
++	TL_RANGE("n", start, s);
+     /* make the op for the constant and return */
+ 
+     if (sv)
+@@ -12098,6 +12370,7 @@
+ 	    else
+ 	      break;
+ 	}
++	TL_RANGE(*s == '#' ? "c" : "F", s, eol);
+ 	s = (char*)eol;
+ 	if ((PL_rsfp || PL_parser->filtered)
+ 	 && PL_parser->form_lex_state == LEX_NORMAL) {

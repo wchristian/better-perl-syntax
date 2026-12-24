@@ -1,5 +1,5 @@
 // Highlights Perl with a tree-sitter grammar, including the Perl code that its injections query finds inside of other tokens, such as the
-// replacement of an s///e. Used by compare-with-ppi.js, and by time-engines.js in the work folder's tools.
+// replacement of an s///e. Used by compare-with-masks.js, and by time-engines.js in the work folder's tools.
 // Reads the queries from the files next to the grammar: <name>.scm for the highlights and <name>.injections.scm for the injections.
 const fs = require("fs");
 

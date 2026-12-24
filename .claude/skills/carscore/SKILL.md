@@ -1,15 +1,15 @@
 ---
 name: carscore
-description: Measures Caravan's current score against other Perl grammars, as a table of how often perl-lsp-rs (grammar alone, with its semantic tokens, and with perl-lsp#10191 fixed), tree-sitter-perl, Jeff's Better Perl Syntax and Caravan colour Perl differently from PPI on the 10,158-file corpus, and how long each takes with VS Code's JavaScript and WebAssembly tokenizers. Use when asked for that table or Caravan's score, to refresh its numbers after grammar changes or new releases of the others, or before quoting Caravan's lead over these extensions.
+description: Measures Caravan's current score against other Perl grammars, as a table of how often perl-lsp-rs (grammar alone, with its semantic tokens, and with perl-lsp#10191 fixed), tree-sitter-perl, Jeff's Better Perl Syntax and Caravan colour Perl differently from how perl itself reads it, on a corpus of about 10,000 files, and how long each takes with VS Code's JavaScript and WebAssembly tokenizers. Use when asked for that table or Caravan's score, to refresh its numbers after grammar changes or new releases of the others, or before quoting Caravan's lead over these extensions.
 ---
 
-# Disagreements with PPI
+# Disagreements with perl
 
-`compute-table.ps1` in this folder measures, character by character, where each grammar's colours disagree with the token PPI sees, over the files in `corpus-list.txt`, and prints a tab-separated table:
+`compute-table.ps1` in this folder measures, character by character, where each grammar's colours disagree with what perl's own lexer reads there, over the files in `corpus-list.txt`, and prints a tab-separated table:
 
 ```
 Mistake Types	perl-lsp-rs grammar alone	+ semantic tokens (as shipped)	+ tokens, perl-lsp#10191 fixed	tree-sitter-perl	Better Perl Syntax	Caravan
-Average of the four accuracy percentages	...
+Average of the four mistake percentages	...
 Code coloured as string/regex/comment	...
 String/regex/POD/heredoc coloured as code	...
 Wrong kind of string	...
@@ -17,6 +17,8 @@ Numbers/variables coloured as other code	...
 Time to highlight the corpus, JavaScript tokenizer	...
 Time to highlight the corpus, WebAssembly tokenizer	...
 ```
+
+Tables made before the evening of 2026-12-24 compared with PPI instead of perl, so their numbers can't be compared with newer ones.
 
 Each mistake counts once: the same kind of mistake in the same place of lines with the same text, apart from indentation, is one, however many files have that line. Copied code would otherwise count many times. Tables made before 2026-12-24 counted every repeat; `node summarize.js --table --repeats <names>` in the work folder still does, from the same run (the names are in the last line of `compute-table.ps1`).
 
@@ -36,27 +38,29 @@ Always measure afresh when the skill is called, because the point is Caravan's c
 pwsh -NoProfile -File d:\cpan\perl-syntax-caravan-work\better-perl-syntax\.claude\skills\carscore\compute-table.ps1 -Work <scratchpad>\carscore
 ```
 
-It takes 5 to 8 minutes: building the grammar, masks about 30 s, semantic tokens 10 s to a minute, six comparisons of 10 to 30 s each, and about 3 minutes of timing. Tell the user before starting, and run nothing else heavy meanwhile, because it would distort the times. It starts one `perllsp.exe` per physical core, hidden and with dialog boxes for crashes suppressed, so nothing appears on the desktop.
+It takes 5 to 8 minutes, or about 5 more when perl has to read the corpus afresh: building the grammar, masks about 30 s, semantic tokens 10 s to a minute, six comparisons of 10 to 30 s each, and about 3 minutes of timing. Tell the user before starting, and run nothing else heavy meanwhile, because it would distort the times. It starts one `perllsp.exe` per physical core, hidden and with dialog boxes for crashes suppressed, so nothing appears on the desktop.
 
 What it measures by default, and the options to change that:
 
 - Caravan: a fresh build of this checkout's `main/main.rb` (with `build-grammar.sh` from `d:/cpan/perl-syntax-caravan-work/tools`), including uncommitted changes, which the output then mentions. The build rewrites `syntaxes/perl.tmLanguage.json` and `syntaxes/perl_scopes.txt` when they were out of date; mention it when it did. `-CaravanGrammar <file>` measures another build instead, for example one saved with `git show <commit>:syntaxes/perl.tmLanguage.json`.
 - perl-lsp-rs: the latest Marketplace extension (for the grammar) and the latest GitHub release of its server (for the semantic tokens), with the checksum checked. `-ExtensionVersion` and `-ServerVersion` pin them, such as `0.17.0`.
 - Better Perl Syntax: the latest Marketplace release; `-JeffVersion` pins it. Release 1.0.17 has the same grammar as Jeff's `master`.
-- tree-sitter-perl: the `tree-sitter-perl.wasm` of the latest GitHub release of tree-sitter-perl/tree-sitter-perl, with the `queries/highlights.scm` and `queries/injections.scm` of the same tag, run through `web-tree-sitter`; `-TreeSitterVersion` pins it. Editors may ship their own Perl queries instead, so this column is tree-sitter-perl with its own query. `captureKinds` in `compare-with-ppi.js` maps the query's captures to the kinds of `kindOf`; where captures nest, the outer string, regex or comment wins, as the outermost scope does for TextMate grammars.
+- tree-sitter-perl: the `tree-sitter-perl.wasm` of the latest GitHub release of tree-sitter-perl/tree-sitter-perl, with the `queries/highlights.scm` and `queries/injections.scm` of the same tag, run through `web-tree-sitter`; `-TreeSitterVersion` pins it. Editors may ship their own Perl queries instead, so this column is tree-sitter-perl with its own query. `captureKinds` in `compare-with-masks.js` maps the query's captures to the kinds of `kindOf`; where captures nest, the outer string, regex or comment wins, as the outermost scope does for TextMate grammars.
 - tree-sitter-perl's injections: `tree-sitter-layers.js` highlights the replacement of an `s///e` (with exactly one `e`) as Perl, because `injections.scm` hands it to the Perl grammar. Code that nothing captures there keeps the colour of the replacement, the one for strings, as in editors. The other injections (comments, POD and heredocs named after a language) are left out, because their text counts as comment, POD or heredoc whatever is highlighted inside. Tables made before 2026-12-24 ran without injections and counted all code in an `s///e` as string: 6,300 distinct mistakes in the "Code coloured as string/regex/comment" row, against 33 with them.
 - The whole replacement is parsed, variables included, as in Neovim, where nvim-treesitter's copy of the query sets `injection.include-children`. tree-sitter-perl's own query (2.1.4) lacks that setting, so an editor that uses it unchanged would leave out the replacement's child nodes, and see only `->version` in `s/VERSION/$self->version/e`. Measured that way, the row has 431 mistakes instead of 33.
-- PPI: the one installed in Cygwin's local::lib. `-PpiLib <Windows path of a lib folder>` uses another, such as a branch of `d:\cpan\PPI-work\PPI`.
+- perl: a patched copy of Cygwin's perl 5.32.1 in `d:/cpan/perl-syntax-caravan-work/token-perl` (`-TokenPerl`), next to its logs of what it read in each file. The script builds it when it is missing or older than `token-log.patch`, from a git checkout of perl5 (`-Perl5Checkout`), and only logs files again that changed since. When Cygwin updates its perl, the patch has to be ported to that version.
 
-The script prints the versions it used and how many files were skipped because they no longer exist or changed between making the masks and comparing; quote the table with its date and those versions.
+The script prints the versions it used, how many files have no mask and why, and how many were skipped because they no longer exist or changed between making the masks and comparing; quote the table with its date and those versions.
 
 ## Reading the result
 
-- The comparison treats PPI as right, so some of Caravan's few "code coloured as string/regex/comment" places are PPI misreads. Of the 574 on 2026-12-18 (Caravan 62d7412, PPI 1.291), 446 were a grammar bug: the code in an `s///e` whose pattern spans several lines, coloured as regex (wchristian/better-perl-syntax#88). The others were PPI's: 110 readlines such as `return <$fh>` and `[<F>]`, which PPI splits into `<` and `>` operators, 4 in `unlink <tmp_imp/*>` (PPI#490), and 2 regexes that PPI read as divisions. The remaining 12 were in `:prototype(@)`, which `ppi-masks.pl` counted as a word until then. Check new ones against perl itself (`compare-with-perl.js`, see the `grammar-work-on-windows` memory) before calling them grammar bugs. It only judges where regexes start and end, so readlines and the code in an `s///e` have to be judged from the syntax.
-- `ppi-masks.pl` counts two kinds of PPI text tokens as code, by letting PPI parse them alone: the replacement part of an `s///e`, and a prototype with variable names in it, which is a signature in a file where PPI didn't see the feature turned on. It counts the prototype in a `:prototype(...)` attribute as a string, like a prototype token, which PPI makes a quote.
+- The reference is what perl's lexer read while compiling the file: `token-log.patch` makes it write down where each comment, POD block, quote, heredoc, number and variable starts and ends, and `perl-masks.pl` turns that into a mask with one letter per character. So a disagreement is the grammar's, unless the mask maker has a bug or the two only cut a token at different places.
+- Some places have two right answers, and count as a mistake only when the colour fits neither: the handle in `<$fh>` may have the colour of the variable or of the `<...>`, a word before `=>` or alone in a subscript may be a word or a string, and a comment in a regex may be a comment or part of the regex. Picture lines of formats may be strings or have no colour. The rules are in `mistake-class.js`.
+- Variables and code inside strings and regexes count as part of these, while the code in an `s///e` counts as code.
+- Until 2026-12-24 PPI was the reference. It misreads some code itself: of Caravan's last 1,150 places in the "String/regex/POD/heredoc coloured as code" row, 878 were handles in `<$fh>` and 272 were PPI misreads such as `*" ;` in `English.pm` and `undef %/;`. To compare with PPI again, use `ppi-masks.pl` and `compare-with-ppi.js` in `d:/cpan/perl-syntax-caravan-work/tools`.
 - "+ tokens, perl-lsp#10191 fixed" is a simulation: `CLIP=1` cuts each `function` token to the function's name, as a fix for EffortlessMetrics/perl-lsp#10191 would. Once a release fixes that, the shipped column already shows it, and the simulated one can go.
-- To see examples behind a number, run the comparison with a filter in the work folder, for example `node compare-with-ppi.js grammars\caravan.json '^[nvgkowxa] -> (pod|comment|data|heredoc|regexp|string|readline)$' 10`, with `$env:SEMTOK = "semtok"` (and `$env:CLIP = "1"`) for the semantic-token columns. For tree-sitter, pass `grammars\tree-sitter-perl.wasm`. `node summarize.js perl-lsp-rs tree-sitter-perl jeff caravan` without `--table` shows the full breakdown by what PPI saw, with exact numbers.
+- To see examples behind a number, run the comparison with a filter in the work folder, for example `node compare-with-masks.js grammars\caravan.json '^[nvgw] -> (pod|comment|data|heredoc|regexp|string|readline)$' 10`, with `$env:SEMTOK = "semtok"` (and `$env:CLIP = "1"`) for the semantic-token columns. For tree-sitter, pass `grammars\tree-sitter-perl.wasm`. `node summarize.js perl-lsp-rs tree-sitter-perl jeff caravan` without `--table` shows the full breakdown by what perl saw, with exact numbers.
 
 ## The corpus
 
-`corpus-list.txt` holds Cygwin paths: about 8,700 modules from Cygwin's local::lib (`/home/Mithaldu/perl5`), about 1,250 from Cygwin's own perl (`/usr/share/perl5`) and PPI's 174 files in `d:\cpan\PPI-work\PPI`. `ppi-masks.pl` skips files that aren't ASCII, are larger than 400 KB, or that PPI can't round-trip, which is why the counts of 2026-12-17 speak of 10,125 files. The scripts map the paths back to Windows (`toWindows` in `compare-with-ppi.js` and `semantic-tokens.js`), so they only run on XENBOX as they are.
+`corpus-list.txt` holds Cygwin paths: about 8,700 modules from Cygwin's local::lib (`/home/Mithaldu/perl5`), about 1,250 from Cygwin's own perl (`/usr/share/perl5`) and PPI's 174 files in `d:\cpan\PPI-work\PPI`. Files that perl can't compile have no mask and are left out for every grammar, 159 of the 10,158 on 2026-12-24, mostly because a module they load isn't installed. The scripts map the paths back to Windows (`toWindows` in `compare-with-masks.js` and `semantic-tokens.js`), so they only run on XENBOX as they are.

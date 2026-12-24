@@ -1,4 +1,4 @@
-// Groups the PPI-vs-grammar disagreements of compare-with-ppi.js into broad classes per grammar.
+// Groups the disagreements between perl and each grammar, found by compare-with-masks.js, into broad classes.
 // Usage: node summarize.js [--table] [--repeats] <name>...   reads out-<name>.txt for each name.
 // Each mistake counts once, however many lines with the same text have it in the same place; with --repeats, all of them count.
 // With --table it prints only the four classes, rounded, as the tab-separated table for the README and blog post,
@@ -7,15 +7,16 @@
 // time-engines.js in time-js.txt, time-wasm.txt and time-tree-sitter.txt, plus the server's answer time for semantic tokens.
 const fs = require("fs"), { parseArgs } = require("util"), mistakeClass = require("./mistake-class.js");
 const { values: { table, repeats }, positionals: g } = parseArgs({ options: { table: { type: "boolean" }, repeats: { type: "boolean" } }, allowPositionals: true });
-const names = { p: "POD", c: "comment", d: "__END__/__DATA__", s: "string", r: "regex", S: "s///", t: "tr///", h: "heredoc body", H: "heredoc end", l: "<readline>", n: "number", v: "variable", g: "glob" };
+const names = { p: "POD", c: "comment", d: "__END__/__DATA__", s: "string", r: "regex", C: "comment in a regex", S: "s///", t: "tr///", h: "heredoc", H: "heredoc end", f: "format picture line", l: "<...>",
+  L: "handle or variable in <...>", q: "string without quotes", n: "number", v: "variable", g: "glob", w: "other code" };
 const rows = {};
 for (const name of g) {
-  const r = rows[name] = { total: 0, codeAsText: 0, textAsCode: 0, wrongText: 0, byPpi: {}, worst: [] };
+  const r = rows[name] = { total: 0, codeAsText: 0, textAsCode: 0, wrongText: 0, byLetter: {}, worst: [] };
   for (const line of fs.readFileSync(`out-${name}.txt`, "utf8").split("\n")) {
     const semantic = line.match(/^#semantic-ms\s+(\d+)/); if (semantic) r.semanticSeconds = semantic[1] / 1000;
     const m = line.match(/^(\S) -> (\S+)\s+(\d+)  in \d+ files(?:, (\d+) with repeats)?/); if (!m) continue;
     const [, p, kind, distinct, all = distinct] = m, count = +(repeats ? all : distinct), cls = mistakeClass(p, kind); r.total += +all;
-    if (cls) { r[cls] = (r[cls] || 0) + count; r.byPpi[p] = (r.byPpi[p] || 0) + count; r.worst.push([count, `${p} -> ${kind}`]); }
+    if (cls) { r[cls] = (r[cls] || 0) + count; r.byLetter[p] = (r.byLetter[p] || 0) + count; r.worst.push([count, `${p} -> ${kind}`]); }
   }
 }
 const classes = [["codeAsText", "Code coloured as string/regex/comment"], ["textAsCode", "String/regex/POD/heredoc coloured as code"], ["wrongText", "Wrong kind of string"], ["codeMisc", "Numbers/variables coloured as other code"]];
@@ -31,7 +32,7 @@ if (table) {
     console.log([label, ...counts.map(n => `${format(n)} (${percent(100 * n / worst)})`)].join("\t"));
   };
   const shares = classes.map(([k]) => { const counts = g.map(x => rows[x][k] || 0), worst = Math.max(...counts) || 1; return counts.map(n => 100 * n / worst); });
-  console.log(["Average of the four accuracy percentages", ...g.map((_, column) => percent(shares.reduce((sum, row) => sum + row[column], 0) / shares.length))].join("\t"));
+  console.log(["Average of the four mistake percentages", ...g.map((_, column) => percent(shares.reduce((sum, row) => sum + row[column], 0) / shares.length))].join("\t"));
   for (const [k, label] of classes) printRow(label, g.map(x => rows[x][k] || 0), rounded);
   // Take the fastest round, because other load on the machine only ever adds time.
   const fastest = (engine, grammar) => {
@@ -46,8 +47,8 @@ if (table) {
   process.exit();
 }
 console.log("class".padEnd(34) + g.map(x => x.padStart(12)).join(""));
-for (const [k, label] of [["total", "PPI tokens compared"], ["codeAsText", "code coloured as string/regex/comment"], ["textAsCode", "string/regex/POD/heredoc coloured as code"], ["wrongText", "wrong kind of string-like"], ["codeMisc", "number/variable coloured as other code"]])
+for (const [k, label] of [["total", "tokens compared"], ["codeAsText", "code coloured as string/regex/comment"], ["textAsCode", "string/regex/POD/heredoc coloured as code"], ["wrongText", "wrong kind of string-like"], ["codeMisc", "number/variable coloured as other code"]])
   console.log(label.padEnd(34) + g.map(x => String(rows[x][k] || 0).padStart(12)).join(""));
-console.log("\nby what PPI saw:");
-for (const p of Object.keys(names)) console.log(`  ${names[p].padEnd(32)}` + g.map(x => String(rows[x].byPpi[p] || 0).padStart(12)).join(""));
+console.log("\nby what perl saw:");
+for (const p of Object.keys(names)) console.log(`  ${names[p].padEnd(32)}` + g.map(x => String(rows[x].byLetter[p] || 0).padStart(12)).join(""));
 for (const x of g) console.log(`\n${x} worst:`, rows[x].worst.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([c, k]) => `${k} ${c}`).join(" | "));
