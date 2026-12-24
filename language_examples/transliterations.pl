@@ -10,6 +10,9 @@ $text =~ tr
 $text =~ tr
     /a-z/A-Z/;
 
+$text =~ tr # it's a comment
+    {"a-z} {'A-Z};
+
 # no transliterations
 my %point = ( y => 1, x => 2, tr => 3 );
 print $point{y}, $y, $object->y(1);

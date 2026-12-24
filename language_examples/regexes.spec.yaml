@@ -2066,6 +2066,54 @@
     - comment.line.number-sign
   scopes:
     - punctuation.definition.comment
+- source: ' a comment between the operator and its brackets'
+  scopesEnd:
+    - comment.line.number-sign
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: s
+  scopes:
+    - string.regexp.replace
+    - punctuation.definition.string
+    - support.function
+- source: '# it''s a comment'
+  scopes:
+    - comment.line.number-sign
+- source: '{'
+  scopesBegin:
+    - string.regexp.replace.format.nested_braces
+  scopes:
+    - punctuation.definition.string
+- source: '"a'
+- source: '}'
+  scopesBegin:
+    - punctuation.definition.string
+- source: '{'
+  scopesEnd:
+    - punctuation.definition.string
+- source: '''b'
+- source: '}'
+  scopes:
+    - punctuation.definition.string
+  scopesEnd:
+    - string.regexp.replace.format.nested_braces
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
 - source: ' no regexes'
   scopesEnd:
     - comment.line.number-sign

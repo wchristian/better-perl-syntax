@@ -699,9 +699,10 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         up_to_delimiter = "(#{up_to[2]})(\\2)"
         # only allows the common delimiters in a regex with several lines, and others only behind a =~ or at the start of a line, because it
         # would otherwise run on through the file
+        # allows no space in front of a "#", because that starts a comment
         # has several groups, because most comments have no "/" in them, but many a "!" or "%"
-        multiline_delimiters = { "/" => "\\s*(/)", "!|#%~@" => "\\s*([!|#%~@])", ",:;" => "(?=[,:;])(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2})([,:;])" }
-        multiline_delimiter = "(?:\\s*(?=[/!|#%~@])|(?=[,:;])(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2}))(.)"
+        multiline_delimiters = { "/" => "\\s*(/)", "!|#%~@" => "(?:\\s*(?=[!|%~@])|(?=#))(.)", ",:;" => "(?=[,:;])(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2})([,:;])" }
+        multiline_delimiter = "(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;])(?<=(?:[=!]~|^)#{spaces_behind}\\w{1,2}))(.)"
         quote = { name: "punctuation.definition.string.perl" }
         operator = { name: "punctuation.definition.string.perl support.function.perl" }
         modifiers = { name: "punctuation.definition.string.perl keyword.control.regexp-option.perl" }
@@ -756,11 +757,13 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # has two brackets or delimiters, which can stand on different lines, so it has a range around both
         in_two_brackets = ->(name, scope, first, second, *more_seconds) do
             {
-                begin: name ? "#{quote_like}(?=(?:#{name})\\s*[\\[({<])" : "\\G(?=\\s*[\\[({<])",
+                # also takes a comment behind the operator, with the brackets on a later line
+                begin: name ? "#{quote_like}(?=(?:#{name})(?:\\s*[\\[({<]|\\s+#))" : "\\G(?=\\s*[\\[({<])",
                 end: "([a-z]*)(?=\\s+\\S|\\s*[^\\w\\s]|(?<!\\n)\\s*$)",
                 applyEndPatternLast: 1,
                 endCaptures: { "1" => { name: "#{scope}.perl punctuation.definition.string.perl keyword.control.regexp-option.perl" } },
                 patterns: [
+                    *([{ match: "\\G(?:#{name})(?=\\s+#)", name: "#{scope}.perl #{operator[:name]}" }] if name),
                     *brackets.map do |kind, (opening, closing)|
                         { begin: "#{name ? "(#{name})" : "\\G()"}\\s*(#{opening})", end: closing, name: "#{scope}.nested_#{kind}.perl", beginCaptures: operator_captures, endCaptures: { "0" => quote }, patterns: first[kind] }
                     end,

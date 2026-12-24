@@ -66,6 +66,11 @@ $text =~ s
 $text =~ s
     /(a)/$1 . "b"/e;
 
+# a comment between the operator and its brackets
+$text =~ s # it's a comment
+    {"a}
+    {'b};
+
 # no regexes
 my %letters = ( s => 1, m => 2, y => $hash{s} + $hash{m} );
 $object->s(1) / $object->m(2);
