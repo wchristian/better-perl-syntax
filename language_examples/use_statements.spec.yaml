@@ -399,6 +399,85 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
+- source: use
+  scopes:
+    - keyword.other.use
+- source: autouse
+  scopes:
+    - entity.name.package
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: 'Some::Module'
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: '=>'
+  scopes:
+    - keyword.operator.comparison
+- source: qw(
+  scopesBegin:
+    - string.quoted.other.q-paren
+  scopes:
+    - punctuation.definition.string.begin
+- source: ' first'
+- source: (
+- source: $
+  scopesBegin:
+    - variable.other.predefined
+  scopes:
+    - punctuation.definition.variable
+- source: ;
+  scopesEnd:
+    - variable.other.predefined
+- source: $
+- source: )
+- source: ' second'
+- source: (
+- source: '&'
+- source: $
+- source: )
+- source: )
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.q-paren
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: use
+  scopes:
+    - keyword.other.use
+- source: Future
+  scopes:
+    - entity.name.package
+- source: '::'
+  scopes:
+    - punctuation.separator.resolution
+- source: AsyncAwait
+  scopes:
+    - entity.name.package
+- source: qw(
+  scopesBegin:
+    - string.quoted.other.q-paren
+  scopes:
+    - punctuation.definition.string.begin
+- source: ' :experimental'
+- source: (
+- source: cancel
+- source: )
+- source: )
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.q-paren
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
   scopesEnd:
     - meta.import
 - source: my

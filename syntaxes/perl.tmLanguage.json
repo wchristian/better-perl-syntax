@@ -4195,6 +4195,28 @@
         }
       ]
     },
+    "nested_parens_in_import": {
+      "patterns": [
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            {
+              "include": "#nested_parens_in_import"
+            },
+            {
+              "match": "\\$(?=\\))"
+            },
+            {
+              "include": "#variable"
+            },
+            {
+              "include": "#hash_variable"
+            }
+          ]
+        }
+      ]
+    },
     "nested_parens_interpolated": {
       "begin": "\\(",
       "captures": {
@@ -7702,6 +7724,9 @@
           },
           "name": "string.quoted.other.q-paren.perl",
           "patterns": [
+            {
+              "include": "#nested_parens_in_import"
+            },
             {
               "include": "#variable"
             },

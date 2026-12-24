@@ -13,4 +13,6 @@ use constant {
     LIST => [ 2, 'three' ],
 };
 use overload "==" => sub { my $self = shift; $self->{if} }, fallback => undef;
+use autouse "Some::Module" => qw( first($;$) second(&$) );
+use Future::AsyncAwait qw( :experimental(cancel) );
 my $after = 1;

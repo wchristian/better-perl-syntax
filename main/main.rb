@@ -1088,6 +1088,9 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
     # 
     # imports
     # 
+        # keeps the last "$" of a prototype, like in "use autouse Foo => qw( bar(&$) )", from being read as the variable $)
+        nested_in_import = [{ include: "#nested_parens_in_import" }, { match: "\\$(?=\\))" }, { include: "#variable" }, { include: "#hash_variable" }]
+        grammar[:nested_parens_in_import] = { patterns: [{ begin: "\\(", end: "\\)", patterns: nested_in_import }] }
         grammar[:using_statement] = PatternRange.new(
             tag_as: "meta.import",
             start_pattern: Pattern.new(
@@ -1128,6 +1131,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                         tag_as: "punctuation.definition.string.end",
                     ),
                     includes: [
+                        # keeps the ")" of words like :experimental(cancel) from ending the list
+                        :nested_parens_in_import,
                         :variable,
                         :hash_variable,
                     ]
