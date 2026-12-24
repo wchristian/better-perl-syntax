@@ -532,13 +532,15 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
     #
     # numbers
     #
+        # the spaces in a lookbehind, limited because Oniguruma tries one of unlimited length back to the start of the line wherever it fails
+        spaces_behind = "\\s{0,200}"
         grammar[:numbers] = [
             # takes a "-" right before a number for its sign where a value is expected, as in "[-1]", "=> -1" or "return -1", but not behind a
             # value, as in "$x -1" or "foo()-1"
             # takes a word followed by a space for a function that "-1" is the argument of, because Perl reads "return -1" or "sleep -1"
             # that way, while a value behind a word without a space, as in "MAX-1", is mostly a subtraction
             { patterns: [{
-                match: "(?=-\\.?\\d)(?:(?<=^\\s{0,200})|(?<=[(\\[{,;=<>?:!~&|*/%.^\\\\]\\s{0,20})|(?<=(?:^|[^+])\\+\\s{0,20})|(?<=(?:^|[^-])-\\s{0,20})|(?<=(?:^|[^\\w$@%&*>:#'-])[A-Za-z_]\\w{0,50}\\s{1,20}))-",
+                match: "(?=-\\.?\\d)(?:(?<=(?:^|[(\\[{,;=<>?:!~&|*/%.^\\\\]|(?:^|[^+])\\+|(?:^|[^-])-)#{spaces_behind})|(?<=(?:^|[^\\w$@%&*>:#'-])[A-Za-z_]\\w{0,50}\\s{1,200}))-",
                 name: "constant.numeric.sign.perl",
             }] },
             # starts with a lookahead for the first character, because Oniguruma can't skip ahead to it by itself behind a lookbehind
@@ -555,12 +557,6 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # their end
         # leaves out the delimiters of the regex, because Perl also looks for its end inside of comments
         comment_without = ->(delimiters) { { match: "(?<=^|\\s)(#)[^#{delimiters}]*", name: "comment.line.number-sign.perl", captures: { "1" => { name: "punctuation.definition.comment.perl" } } } }
-        # only matches where Perl expects a value, because a "/" behind one is a division
-        # takes an empty regex only where it is common, because "//" is mostly the operator
-        # takes a "/ " at the start of a line for a division that goes on from the line before
-        # checks for the "/" before the lookbehinds, and limits how far back they look, because Oniguruma tries a lookbehind of unlimited length
-        # back to the start of the line wherever it fails, which makes lines with many slashes slow
-        spaces_behind = "\\s{0,200}"
         # one of the words, but not as the end of a longer name, a variable, a method or a package
         word_from = ->(words) { "(?:^|[^\\w$@%&*>:-])(?:#{words.join("|")})" }
         regex_function = word_from[%w[split grep if unless while until and or not return when]]
@@ -571,6 +567,11 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         ]]
         # a lowercase word and a space, which is mostly a function that takes arguments
         function_behind = "(?:^|[^\\w$@%&*>:#])[a-z_]\\w{0,100}\\s"
+        # only matches where Perl expects a value, because a "/" behind one is a division
+        # takes an empty regex only where it is common, because "//" is mostly the operator
+        # takes a "/ " at the start of a line for a division that goes on from the line before
+        # checks for the "/" before the lookbehinds, and limits how far back they look, because Oniguruma tries a lookbehind of unlimited length
+        # back to the start of the line wherever it fails, which makes lines with many slashes slow
         # leaves out the builtins without arguments, and "++" and "--", because a slash behind them is nearly always behind a variable
         regex_expected = "(?<!(?:\\+\\+|--|#{no_argument_builtin})#{spaces_behind})(?<=(?:^|[^\\w\\s)\\]}\"'`$@.>]|=>|\\.\\.|#{function_behind}|#{regex_function})#{spaces_behind})(?!(?<=^#{spaces_behind})/\\s)"
         empty_regex_expected = "(?<=(?:[~(,]|(?:^|\\W)split)#{spaces_behind})"
