@@ -5,3 +5,11 @@ my @starts = ( @-, $-[0], $+[0], @+{ 1, 2 }, $+{name}, $-, $#+, $#- );
 print for keys %::, keys %main::, keys %Foo::;
 my $rest = $size % $count;
 $::{name} = $a ? $b : $_;
+
+# Perl allows spaces and a line break behind a sigil, but not in strings
+my %code = ( '""' => \& stringify, name => \ $ name );
+*stab = $ {stab}{$1}; my $total = $ count + @ list + $flags & mask; print "$ name @ name";
+return if $level > $
+  Log::Log4perl::Level::PRIORITY{$level} and $x;
+# it costs 5 $
+print 1;

@@ -331,6 +331,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 # has to come before :variable, which would take the name only up to the "'"
                 :old_package_variable,
                 :variable,
+                # has to come before :hash_variable, which would take only the "$" of "$ {name}"
+                :spaced_name,
                 # not part of :variable, because strings and regexes include that, and hashes don't interpolate
                 :hash_variable,
                 :punctuation_hash,
@@ -360,7 +362,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             # has to come after the heredocs, because their text also starts at the end of a line
             # outside of the gate below, because it starts at the end of every fourth line, and a gate takes the tokenizer two more steps
             :regex_on_next_line,
-            gate("(?=\\n)(?<=[\\w)\\]\\s])",
+            gate("(?=\\n)(?<=[\\w)\\]$\\s])",
+                :name_on_next_line,
                 :quote_like_on_next_line,
                 # has to come after the others, because their lines can end with a word, too
                 :division_on_next_line,
@@ -1015,6 +1018,28 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             match: "(?=&)(?:#{value_expected}|#{call_after_handle_or_block})(&)(?:(?=\\$*\\{|\\$+(?:\\w|::))|(?:[a-zA-Z_]|::|'(?=[a-zA-Z_]))(?:\\w|::|'(?=[a-zA-Z_]))*)",
             name: "entity.name.function.call.perl",
             captures: { "1" => { name: "punctuation.definition.function.perl" } },
+        }
+        # names with spaces behind their sigil, like in "$ name", "$ {name}" and "\& name", which Perl reads as if they weren't there
+        # isn't part of :variable, because strings and regexes don't allow the spaces
+        # takes a "&" only behind a "\", because it is mostly a bitwise "and" otherwise
+        # also takes a "$" alone at the end of its line, whose name :name_on_next_line then takes
+        spaced_name = "(?:[a-zA-Z_]|::)(?:\\w|::)*"
+        sigil_scope = { name: "punctuation.definition.variable.perl" }
+        spaced_variable = ->(sigil, scope) do
+            { match: "(#{sigil})\\s+(?:#{spaced_name}|(\\{)\\s*#{spaced_name}\\s*(\\}))", name: scope, captures: { "1" => sigil_scope, "2" => sigil_scope, "3" => sigil_scope } }
+        end
+        grammar[:spaced_name] = {
+            patterns: [
+                spaced_variable["\\$", "variable.other.readwrite.global.perl"],
+                spaced_variable["@", "variable.other.readwrite.global.array.perl"],
+                { match: "(?<=\\\\\\s{0,20})(&)\\s+#{spaced_name}", name: "entity.name.function.call.perl", captures: { "1" => { name: "punctuation.definition.function.perl" } } },
+                { match: "(\\$)(?=\\s*$)", name: "variable.other.readwrite.global.perl", captures: { "1" => sigil_scope } },
+            ]
+        }
+        grammar[:name_on_next_line] = {
+            begin: "#{line_end}(?<=[$\\s]\\n)(?<=^(?:[^#]*[^\\w$@%&*#])?\\$\\s{0,20}\\n)",
+            end: "^(?!\\s*(?:[a-zA-Z_]|::))|(?<=\\S)",
+            patterns: [{ match: spaced_name, name: "variable.other.readwrite.global.perl" }],
         }
         # names with the old package separator, like Internals'SvREFCNT, whose "'" would otherwise start a string
         # only takes names that start with a capital letter, because a "'" behind other words, like in eq'a', mostly starts a string, and
