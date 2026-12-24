@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.10
+
+- Regexes with several lines after `!`, `.`, `?`, `:`, `[`, `;`, `=>`, `map`, `eq` and other operators, as in `grep !/`, are now colored as regexes instead of divisions and code
+- Regexes with several lines and rare delimiters, as in ``qr`...` ``, `qr'...'` or `qr^...^`, are now colored as regexes instead of code, and so are `m`, `s` and `tr` with such delimiters after `=~`
+- A comment between a quote operator and its delimiter, as in `s # comment` with the brackets on the next line, no longer makes the code after it look like a regex
+- The old package separator in calls, as in `&main'name`, no longer starts a string
+- Sub prototypes after more than 20 spaces, like the aligned `()` in `Win32.pm`, are now colored like the others
+
 ## 2.0.9
 
 - Several heredocs with the same label on one line, as in `(<<EOM, <<EOM)`, are now all colored as heredocs, for up to four with uppercase labels
