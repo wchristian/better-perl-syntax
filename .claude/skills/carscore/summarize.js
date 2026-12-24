@@ -1,37 +1,28 @@
 // Groups the PPI-vs-grammar disagreements of compare-with-ppi.js into broad classes per grammar.
-// Usage: node summarize.js [--table] <name>...   reads out-<name>.txt for each name.
+// Usage: node summarize.js [--table] [--repeats] <name>...   reads out-<name>.txt for each name.
+// Each mistake counts once, however many lines with the same text have it in the same place; with --repeats, all of them count.
 // With --table it prints only the four classes, rounded, as the tab-separated table for the README and blog post,
 // each count followed by its share of the largest count in its row, a first row with the average of those shares, and two last
 // rows with the time each took to highlight, one per TextMate tokenizer of VS Code. The times come from the output of
 // time-engines.js in time-js.txt, time-wasm.txt and time-tree-sitter.txt, plus the server's answer time for semantic tokens.
-const fs = require("fs");
-const table = process.argv[2] === "--table";
-if (table) process.argv.splice(2, 1);
-const textish = new Set(["pod", "comment", "data", "heredoc", "regexp", "string", "readline"]);
-const ppiText = new Set([..."pcsrStdlhH"]);
-const fits = { p: ["pod"], c: ["comment"], d: ["data", "pod", "comment"], s: ["string", "key"], r: ["regexp"], S: ["regexp"], t: ["regexp", "string"], h: ["heredoc", "string"], H: ["heredoc", "string", "punctuation", "word", "plain"], l: ["readline", "string"],
-  n: ["number"], v: ["variable"], g: ["glob", "variable"] };
+const fs = require("fs"), { parseArgs } = require("util"), mistakeClass = require("./mistake-class.js");
+const { values: { table, repeats }, positionals: g } = parseArgs({ options: { table: { type: "boolean" }, repeats: { type: "boolean" } }, allowPositionals: true });
 const names = { p: "POD", c: "comment", d: "__END__/__DATA__", s: "string", r: "regex", S: "s///", t: "tr///", h: "heredoc body", H: "heredoc end", l: "<readline>", n: "number", v: "variable", g: "glob" };
 const rows = {};
-for (const g of process.argv.slice(2)) {
-  const r = rows[g] = { total: 0, codeAsText: 0, textAsCode: 0, wrongText: 0, byPpi: {}, worst: [] };
-  for (const line of fs.readFileSync(`out-${g}.txt`, "utf8").split("\n")) {
+for (const name of g) {
+  const r = rows[name] = { total: 0, codeAsText: 0, textAsCode: 0, wrongText: 0, byPpi: {}, worst: [] };
+  for (const line of fs.readFileSync(`out-${name}.txt`, "utf8").split("\n")) {
     const semantic = line.match(/^#semantic-ms\s+(\d+)/); if (semantic) r.semanticSeconds = semantic[1] / 1000;
-    const m = line.match(/^(\S) -> (\S+)\s+(\d+)/); if (!m) continue;
-    const [, p, kind, n] = m, count = +n; r.total += count;
-    if (fits[p] && !fits[p].includes(kind) || !fits[p] && textish.has(kind)) {
-      let cls = ppiText.has(p) ? (textish.has(kind) ? "wrongText" : "textAsCode") : (textish.has(kind) ? "codeAsText" : null);
-      if (!cls && fits[p]) cls = "codeMisc";
-      if (cls) { r[cls] = (r[cls] || 0) + count; r.byPpi[p] = (r.byPpi[p] || 0) + count; r.worst.push([count, `${p} -> ${kind}`]); }
-    }
+    const m = line.match(/^(\S) -> (\S+)\s+(\d+)  in \d+ files(?:, (\d+) with repeats)?/); if (!m) continue;
+    const [, p, kind, distinct, all = distinct] = m, count = +(repeats ? all : distinct), cls = mistakeClass(p, kind); r.total += +all;
+    if (cls) { r[cls] = (r[cls] || 0) + count; r.byPpi[p] = (r.byPpi[p] || 0) + count; r.worst.push([count, `${p} -> ${kind}`]); }
   }
 }
-const g = Object.keys(rows);
 const classes = [["codeAsText", "Code coloured as string/regex/comment"], ["textAsCode", "String/regex/POD/heredoc coloured as code"], ["wrongText", "Wrong kind of string"], ["codeMisc", "Numbers/variables coloured as other code"]];
 if (table) {
   const headers = { "perl-lsp-rs": "perl-lsp-rs grammar alone", "perl-lsp-rs+sem": "+ semantic tokens (as shipped)", "perl-lsp-rs+sem-clipped": "+ tokens, perl-lsp#10191 fixed",
     "tree-sitter-perl": "tree-sitter-perl", jeff: "Better Perl Syntax", caravan: "Caravan" };
-  const rounded = n => n < 1000 ? String(n) : n < 10000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : `${Math.round(n / 1000)}k`;
+  const rounded = n => n < 1000 ? `${+(n / 1000).toPrecision(1)}k` : `${Math.ceil(n / 1000)}k`;
   const seconds = s => s < 10 ? `${s.toFixed(1)} s` : `${Math.round(s)} s`;
   console.log(["Mistake Types", ...g.map(x => headers[x] || x)].join("\t"));
   const percent = share => share > 0 && Math.round(share) === 0 ? "<1%" : `${Math.round(share)}%`;

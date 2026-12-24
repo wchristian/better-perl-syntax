@@ -6,7 +6,8 @@ Computes the table of disagreements with PPI for perl-lsp-rs, tree-sitter-perl, 
 Measures, on the PPI-masked corpus in corpus-list.txt, how often perl-lsp-rs (its grammar alone, with its
 semantic tokens, and with those tokens cut as a fix for EffortlessMetrics/perl-lsp#10191 would cut them),
 tree-sitter-perl, Jeff Hykin's Better Perl Syntax and Caravan colour something differently from what PPI sees
-there, and how long each took, and prints the result as a tab-separated table.
+there, and how long each took, and prints the result as a tab-separated table. Each mistake counts once, however
+many lines with the same text have it in the same place.
 
 It builds Caravan's grammar from main/main.rb in this checkout, downloads the other extensions from the
 Marketplace, and perl-lsp-rs's server and tree-sitter-perl from GitHub's releases, makes the PPI masks with
@@ -65,7 +66,7 @@ function Get-MarketplaceGrammar([string] $publisher, [string] $extension, [strin
 }
 
 Write-Step "Installing vscode-textmate, vscode-oniguruma and vscode-jsonrpc"
-foreach ($file in "package.json", "compare-with-ppi.js", "semantic-tokens.js", "summarize.js", "ppi-masks.pl", "corpus-list.txt") {
+foreach ($file in "package.json", "compare-with-ppi.js", "mistake-class.js", "semantic-tokens.js", "summarize.js", "ppi-masks.pl", "corpus-list.txt") {
     Copy-Item (Join-Path $PSScriptRoot $file) $Work
 }
 Copy-Item D:/cpan/perl-syntax-caravan-work/tools/time-engines.js $Work

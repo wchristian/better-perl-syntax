@@ -6,7 +6,9 @@
 // Usage, in a folder with node_modules from this skill's package.json (compute-table.ps1 sets one up):
 //   node compare-with-ppi.js <grammar.json or .wasm> [<regex that selects "ppi kind -> grammar kind", like '^r -> '>] [<samples per kind>]
 // The kinds are the letters in ppi-masks.pl and the names in kindOf().
+// Each mistake counts once, however many lines with the same text have it in the same place; the count with those repeats follows it.
 const fs = require("fs"), path = require("path"), os = require("os"), { Worker, isMainThread, workerData, parentPort } = require("worker_threads");
+const crypto = require("crypto"), mistakeClass = require("./mistake-class.js");
 const vsctm = require("vscode-textmate"), oniguruma = require("vscode-oniguruma");
 const toWindows = f => f.replace(/^\/cygdrive\/d\/cpan\/PPI\//, "/cygdrive/d/cpan/PPI-work/PPI/").replace(/^\/cygdrive\/(\w)\//, (_, d) => `${d}:/`).replace(/^\/(usr|home)\//, "C:/Cygwin/$1/");
 const semKind = { comment: m => m.includes("documentation") ? "pod" : "comment", string: () => "string", number: () => "number", regexp: () => "regexp", operator: () => "operator",
@@ -116,6 +118,7 @@ async function check({ grammarFile, files, filter, samples }) {
                     const key = `${mask[n][i]} -> ${kind}`, entry = result[key] ||= { count: 0, files: new Set(), samples: [] };
                     if (mask[n][i - 1] === mask[n][i] && i > t.startIndex && !st?.start && !!st === !!sem[n]?.[i - 1]) continue;
                     entry.count++; entry.files.add(name);
+                    if (mistakeClass(mask[n][i], kind)) (entry.places ||= new Set()).add(placeOf(line, i));
                     if (wanted.test(key) && entry.samples.length < samples && last !== key) { last = key; entry.samples.push(`${line.slice(Math.max(0, i - 50), i)}⟦${line[i]}⟧${line.slice(i + 1, i + 40)}`.trim() + `    ${path.basename(name)}:${n + 1}`); }
                 }
             });
@@ -126,6 +129,12 @@ async function check({ grammarFile, files, filter, samples }) {
     return result;
 }
 
+// Identifies a character by the text of its line and its position there, both without the indentation, as a 48-bit number, because the
+// workers send up to a million of these to the main thread.
+function placeOf(line, i) {
+    return crypto.hash("md5", `${i - line.search(/\S/)} ${line.trim()}`, "buffer").readUIntBE(0, 6);
+}
+
 if (!isMainThread) check(workerData).then(r => parentPort.postMessage(r));
 else {
     const [grammarFile, filter, count = "6"] = process.argv.slice(2), jobs = os.cpus().length, total = {};
@@ -134,11 +143,12 @@ else {
         const w = new Worker(__filename, { workerData: { grammarFile, files: files.filter((_, i) => i % jobs === job), filter, samples: filter ? +count : 0 } });
         w.on("message", resolve); w.on("error", reject);
     }))).then(parts => {
-        for (const part of parts) for (const k in part) { const e = total[k] ||= { count: 0, files: 0, samples: [] }; e.count += part[k].count; e.files += part[k].files; e.samples.push(...part[k].samples); }
-        const wanted = new RegExp(filter || ".");
-        for (const [k, e] of Object.entries(total).sort((a, b) => a[0][0].localeCompare(b[0][0]) || b[1].count - a[1].count)) {
+        for (const part of parts) for (const k in part) { const e = total[k] ||= { count: 0, files: 0, samples: [] }; e.count += part[k].count; e.files += part[k].files; e.samples.push(...part[k].samples);
+            if (part[k].places) { e.places ||= new Set(); part[k].places.forEach(place => e.places.add(place)); } }
+        const wanted = new RegExp(filter || "."), distinct = e => e.places?.size ?? e.count;
+        for (const [k, e] of Object.entries(total).sort((a, b) => a[0][0].localeCompare(b[0][0]) || distinct(b[1]) - distinct(a[1]))) {
             if (!wanted.test(k)) continue;
-            console.log(`${k.padEnd(18)} ${String(e.count).padStart(8)}  in ${e.files} files`);
+            console.log(`${k.padEnd(18)} ${String(distinct(e)).padStart(8)}  in ${e.files} files${e.places ? `, ${e.count} with repeats` : ""}`);
             const step = Math.max(1, Math.floor(e.samples.length / +count));
             if (filter) e.samples.filter((_, i) => i % step === 0).slice(0, +count).forEach(s => console.log(`      ${s}`));
         }
