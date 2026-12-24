@@ -14,3 +14,10 @@ it's only text
 }
 .
 my $after = 'string';
+# without a name, the format belongs to STDOUT
+format =
+^<<<<<<<<~~
+$text
+it's only text
+.
+my %options = ( format => 1 );

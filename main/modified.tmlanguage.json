@@ -1409,8 +1409,12 @@
 			"name": "string.unquoted.program-block.perl"
 		},
 		"anon_pattern_63": {
-			"begin": "\\b(format)\\s+(\\w+)\\s*=",
+			"comment": "Without a name, takes only a \"=\" at the end of the line, because Perl starts the picture lines only there",
+			"begin": "\\b(format)\\s+(\\w+)\\s*=|(?<![\\w$@%&*:>-])(format)\\s*=(?=\\s*(?:#|$))",
 			"beginCaptures": {
+				"3": {
+					"name": "support.function.perl"
+				},
 				"1": {
 					"name": "support.function.perl"
 				},
