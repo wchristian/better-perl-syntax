@@ -11,8 +11,9 @@ in the same place.
 
 It builds Caravan's grammar from main/main.rb in this checkout, downloads the other extensions from the
 Marketplace, and perl-lsp-rs's server and tree-sitter-perl from GitHub's releases, makes the masks from
-what a patched perl reads in each file (see make-masks.sh), collects the server's semantic tokens, runs the comparisons,
-and times the highlighting, for the TextMate grammars with both tokenizers that VS Code ships.
+what a patched perl reads in each file, or PPI where perl can't read it (see make-masks.sh), collects the server's
+semantic tokens, runs the comparisons, and times the highlighting, for the TextMate grammars with both tokenizers that
+VS Code ships.
 
 The patched perl and its token logs stay in a folder of their own, because they only change with the corpus.
 Everything else goes into the work folder, and a rerun in the same folder skips finished semantic tokens, so use a
@@ -110,7 +111,7 @@ $serverVersionUsed = $serverZip.Name -replace '^perllsp-(.*)-x86_64-pc-windows-m
 
 Write-Step "Asking perl what it reads in each file, and making the masks"
 & C:\Users\Mithaldu\.claude\bin\cyg-claude.ps1 "bash `"`$(cygpath -u '$PSScriptRoot')/make-masks.sh`" `"`$(cygpath -u '$TokenPerl')`" `"`$(cygpath -u '$Perl5Checkout')`""
-"Files by whether they have a mask, or why they don't:"
+"Files by what their mask comes from (ok: perl alone):"
 Get-Content masks.txt | Group-Object { ($_ -split "`t")[0] } -NoElement | Sort-Object Count -Descending | ForEach-Object { "{0,7:n0} {1}" -f $_.Count, $_.Name }
 
 Write-Step "Collecting the semantic tokens"

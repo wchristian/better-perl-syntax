@@ -2,8 +2,8 @@
 # a letter for its kind. The token logs come from token-logs.ps1; the comment that token-log.patch adds describes them.
 # Usage: perl-masks.pl <folder of token logs> <output folder> < list of files, one per line
 # Prints a line per file: "ok" or the reason why it gets no mask, a tab and the file. It makes no mask it can't
-# confirm: perl has to have compiled the whole file, and each range in the log has to start and end with characters
-# that fit its kind.
+# confirm: perl has to have read the whole file without an error that can make it misread the text, and each range in
+# the log has to start and end with characters that fit its kind.
 #
 # The letters:
 #   c comment    p POD    d what follows __END__ or __DATA__    n number    v variable    g glob
@@ -31,6 +31,11 @@ my %QUOTE_LETTER = (
     y  => "t",
 );
 
+# The errors after which perl may have read the text wrongly. It reads it correctly to the end in spite of others, such
+# as a name that "use strict" refuses.
+my $MISREAD =
+  qr/syntax error|found where operator expected|Can't find string terminator|too many errors/;
+
 run(@ARGV);
 
 sub run ( $logs, $out ) {
@@ -53,14 +58,17 @@ sub run ( $logs, $out ) {
 sub mask_of ( $file, $log ) {
     die "file is gone\n" if not -e $file;
     my $source = path($file)->slurp_raw =~ s/\r\n/\n/gr;
-    die "not ASCII\n"               if $source =~ /[^\x00-\x7f]/;
-    die "over 400 KB\n"             if length $source > 400_000;
-    die "perl doesn't compile it\n" if path("$log.status")->slurp_raw !~ /syntax OK/;
+    die "not ASCII\n" if $source =~ /[^\x00-\x7f]/;
+    die "over 400 KB\n" if length $source > 400_000;
 
-    my @events     = split /\n/, path("$log.log")->slurp_raw;
+    my $status     = path("$log.status")->slurp_raw;
+    my @events     = path("$log.log")->exists ? split /\n/, path("$log.log")->slurp_raw : ();
+    my $read_all   = grep $_ eq "Z", @events;
     my ($obstacle) = map /^X (.*)/, @events;
-    die "$obstacle\n" if $obstacle;
-    die "perl stopped reading early\n" if not grep $_ eq "Z", @events;
+    die "perl doesn't compile it\n"
+      if $status !~ /syntax OK/ and ( not $read_all or $status =~ $MISREAD );
+    die "$obstacle\n"                  if $obstacle;
+    die "perl stopped reading early\n" if not $read_all;
 
     my $line_starts = [0];
     push $line_starts->@*, pos $source while $source =~ /\n/g;
