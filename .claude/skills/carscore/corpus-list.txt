@@ -10156,3 +10156,7 @@
 /home/Mithaldu/perl5/lib/perl5/Valiant/Validator/OnlyOf.pm
 /home/Mithaldu/perl5/lib/perl5/HTTP/Body.pm
 /home/Mithaldu/perl5/lib/perl5/x86_64-cygwin-threads-multi/Params/Validate/XS.pm
+/cygdrive/d/cpan/perl-syntax-caravan-work/better-perl-syntax/.claude/skills/carscore/risky-code/apostrophes.pl
+/cygdrive/d/cpan/perl-syntax-caravan-work/better-perl-syntax/.claude/skills/carscore/risky-code/comments_behind_operators.pl
+/cygdrive/d/cpan/perl-syntax-caravan-work/better-perl-syntax/.claude/skills/carscore/risky-code/letter_delimiters.pl
+/cygdrive/d/cpan/perl-syntax-caravan-work/better-perl-syntax/.claude/skills/carscore/risky-code/repeated_heredocs.pl

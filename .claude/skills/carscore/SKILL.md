@@ -69,3 +69,10 @@ The script prints the versions it used, how many masks come from perl alone, fro
 ## The corpus
 
 `corpus-list.txt` holds Cygwin paths: about 8,700 modules from Cygwin's local::lib (`/home/Mithaldu/perl5`), about 1,250 from Cygwin's own perl (`/usr/share/perl5`) and PPI's 174 files in `d:\cpan\PPI-work\PPI`. All 10,158 files had a mask on 2026-12-25: 10,009 from perl alone, 129 from perl with stand-ins and 20 from PPI. The scripts map the paths back to Windows (`toWindows` in `compare-with-masks.js` and `semantic-tokens.js`), so they only run on XENBOX as they are.
+
+The last four files, in `risky-code` next to this file, are written for the corpus: rare quoting that real files hardly have, such as `m xabcx`, `getcwd'PARENT` or several heredocs with the same label, next to ordinary code that a rule for it could mistake for such quoting, such as `$point->y if $visible`. They show when a rule for the one breaks the other. When adding to them, make sure that `perl.exe -c` in the token-perl folder accepts the file, so that perl judges it and not PPI.
+
+Caravan gets 7 lines in them wrong, so its score isn't 0, even when nothing else is wrong:
+
+- 3 lines of plain replacements that go on over several lines, and 2 of a method `m` whose `->` stands on the line before. A TextMate grammar sees one line at a time, so it can't know that no `/e` follows, or that an `->` came before.
+- 2 lines behind heredoc texts that have the label of another heredoc from the same line alone on a line. That would take a rule that counts all markers on the line, and it would run on through the file when one of them is in a string.
