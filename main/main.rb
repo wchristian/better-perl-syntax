@@ -680,22 +680,36 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         grammar[:regexp_without_variables] = { patterns: regexp_patterns[[]] }
         # Perl counts the brackets inside of a regex in the same kind of brackets
         brackets = { "braces" => ["\\{", "\\}"], "brackets" => ["\\[", "\\]"], "ltgt" => ["<", ">"], "parens" => ["\\(", "\\)"] }
-        ["braces", "brackets", "ltgt"].each do |kind|
-            opening, closing = brackets[kind]
-            grammar[:"nested_#{kind}_regexp"] = { patterns: [{ begin: opening, end: closing, patterns: [comment_without[opening + closing], regexp, { include: "#nested_#{kind}_regexp" }] }] }
+        # the contents of a regex in the given kind of brackets, with comments or without
+        # groups have to come first in parens, because #regexp matches their brackets one by one, but last elsewhere, because #regexp has
+        # rules for things like {2,3} and [a-z]
+        bracket_contents = ->(kind, suffix) do
+            comments = suffix == "regexp" ? [comment_without[brackets[kind].join]] : []
+            nested = { include: "#nested_#{kind}_#{suffix}" }
+            kind == "parens" ? [*comments, nested, regexp] : [*comments, regexp, nested]
         end
         group_bracket = { "0" => { name: "punctuation.definition.group.regexp" } }
-        grammar[:nested_parens_regexp] = {
-            patterns: [
-                { match: regexp_modifiers, name: "punctuation.definition.group.regexp" },
-                { begin: regexp_group_start, end: "\\)", beginCaptures: group_bracket, endCaptures: group_bracket, patterns: [comment_without["()"], { include: "#nested_parens_regexp" }, regexp] },
-            ]
-        }
-        regexp_in = ->(kind) do
-            comment, nested = comment_without[brackets[kind].join], { include: "#nested_#{kind}_regexp" }
-            # groups have to come first in parens, because #regexp matches their brackets one by one, but last elsewhere, because #regexp has
-            # rules for things like {2,3} and [a-z]
-            kind == "parens" ? [comment, nested, regexp] : [comment, regexp, nested]
+        ["regexp", "regexp_without_comments"].each do |suffix|
+            ["braces", "brackets", "ltgt"].each do |kind|
+                opening, closing = brackets[kind]
+                grammar[:"nested_#{kind}_#{suffix}"] = { patterns: [{ begin: opening, end: closing, patterns: bracket_contents[kind, suffix] }] }
+            end
+            grammar[:"nested_parens_#{suffix}"] = {
+                patterns: [
+                    { match: regexp_modifiers, name: "punctuation.definition.group.regexp" },
+                    { begin: regexp_group_start, end: "\\)", beginCaptures: group_bracket, endCaptures: group_bracket, patterns: bracket_contents["parens", suffix] },
+                ]
+            }
+        end
+        # everything up to the bracket that closes the one before it, on the same line, with a group name for the brackets inside
+        up_to_closing = ->(kind) do
+            opening, closing = brackets[kind]
+            "(?<#{kind}>(?:[^#{opening}#{closing}\\\\\\n]++|\\\\.|#{opening}\\g<#{kind}>)*+#{closing})"
+        end
+        # takes no comments in a regex that ends on its line without an /x, which "x_behind" looks for behind the closing bracket
+        regexp_in = ->(kind, x_behind = "[a-z]*x") do
+            without_comments = { begin: "\\G(?=#{up_to_closing[kind]}(?!#{x_behind}))", end: "(?=#{brackets[kind][1]})", patterns: bracket_contents[kind, "regexp_without_comments"] }
+            [without_comments, *bracket_contents[kind, "regexp"]]
         end
     #
     # m, qr, s and tr
@@ -829,7 +843,13 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             "#{start}#{up_to_delimiter}#{up_to_delimiter}"
         end
         first_part = { name: "#{substitution}.simple_delimiter.perl", patterns: [regexp] }
-        substitution_in_brackets = ->(name) { in_two_brackets[name, substitution, regexp_in, replacement_in, *code_in_brackets, code_behind_bracket] }
+        # the second part of a substitution in brackets and an /x behind it
+        second_part_and_x = ->(kind) do
+            in_brackets = brackets.map { |second, (opening, _)| "#{opening}#{second == kind ? "\\g<#{kind}>" : up_to_closing[second]}" }
+            "\\s*(?:#{in_brackets.join("|")}|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x"
+        end
+        regexp_to_replace_in = ->(kind) { regexp_in[kind, second_part_and_x[kind]] }
+        substitution_in_brackets = ->(name) { in_two_brackets[name, substitution, regexp_to_replace_in, replacement_in, *code_in_brackets, code_behind_bracket] }
         # the substitutions with a simple delimiter that end on their line, with code or text in the second part
         substitution_on_one_line = ->(name) do
             [

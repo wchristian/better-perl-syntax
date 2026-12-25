@@ -28,3 +28,10 @@ $text =~ s{
 $text =~ /a #b/; $text =~ m/a #b/; $text =~ s/a #b/a #c/; $text =~ s/a#b/
 /;
 $x = 1;
+
+# no comments in brackets either, unless an /x on the same line allows them
+my @ids = $path =~ m{ #([^ /]*)}g;
+$text =~ m(a (b #c) #d); $text =~ qr[a #b]i; $text =~ m<a #b>;
+$text =~ s{a #b}{c}; $text =~ s{a #b}/c/g; $text =~ s(a #b)
+  (c);
+$text =~ m{a #b}x; $text =~ s{a #b}{c}gx; $text =~ s{a #b} /c/x;

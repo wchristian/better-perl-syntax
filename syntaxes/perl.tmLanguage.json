@@ -3617,6 +3617,18 @@
           },
           "patterns": [
             {
+              "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?![a-z]*x))",
+              "end": "(?=\\})",
+              "patterns": [
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_braces_regexp_without_comments"
+                }
+              ]
+            },
+            {
               "match": "(?<=^|\\s)(#)[^\\{\\}]*",
               "name": "comment.line.number-sign.perl",
               "captures": {
@@ -3654,6 +3666,18 @@
             }
           },
           "patterns": [
+            {
+              "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?![a-z]*x))",
+              "end": "(?=\\])",
+              "patterns": [
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_brackets_regexp_without_comments"
+                }
+              ]
+            },
             {
               "match": "(?<=^|\\s)(#)[^\\[\\]]*",
               "name": "comment.line.number-sign.perl",
@@ -3693,6 +3717,18 @@
           },
           "patterns": [
             {
+              "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?![a-z]*x))",
+              "end": "(?=>)",
+              "patterns": [
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_ltgt_regexp_without_comments"
+                }
+              ]
+            },
+            {
               "match": "(?<=^|\\s)(#)[^<>]*",
               "name": "comment.line.number-sign.perl",
               "captures": {
@@ -3730,6 +3766,18 @@
             }
           },
           "patterns": [
+            {
+              "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?![a-z]*x))",
+              "end": "(?=\\))",
+              "patterns": [
+                {
+                  "include": "#nested_parens_regexp_without_comments"
+                },
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
             {
               "match": "(?<=^|\\s)(#)[^\\(\\)]*",
               "name": "comment.line.number-sign.perl",
@@ -3959,6 +4007,18 @@
           },
           "patterns": [
             {
+              "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?![a-z]*x))",
+              "end": "(?=\\})",
+              "patterns": [
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_braces_regexp_without_comments"
+                }
+              ]
+            },
+            {
               "match": "(?<=^|\\s)(#)[^\\{\\}]*",
               "name": "comment.line.number-sign.perl",
               "captures": {
@@ -3996,6 +4056,18 @@
             }
           },
           "patterns": [
+            {
+              "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?![a-z]*x))",
+              "end": "(?=\\])",
+              "patterns": [
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_brackets_regexp_without_comments"
+                }
+              ]
+            },
             {
               "match": "(?<=^|\\s)(#)[^\\[\\]]*",
               "name": "comment.line.number-sign.perl",
@@ -4035,6 +4107,18 @@
           },
           "patterns": [
             {
+              "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?![a-z]*x))",
+              "end": "(?=>)",
+              "patterns": [
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_ltgt_regexp_without_comments"
+                }
+              ]
+            },
+            {
               "match": "(?<=^|\\s)(#)[^<>]*",
               "name": "comment.line.number-sign.perl",
               "captures": {
@@ -4072,6 +4156,18 @@
             }
           },
           "patterns": [
+            {
+              "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?![a-z]*x))",
+              "end": "(?=\\))",
+              "patterns": [
+                {
+                  "include": "#nested_parens_regexp_without_comments"
+                },
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
             {
               "match": "(?<=^|\\s)(#)[^\\(\\)]*",
               "name": "comment.line.number-sign.perl",
@@ -4255,6 +4351,22 @@
         }
       ]
     },
+    "nested_braces_regexp_without_comments": {
+      "patterns": [
+        {
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#regexp"
+            },
+            {
+              "include": "#nested_braces_regexp_without_comments"
+            }
+          ]
+        }
+      ]
+    },
     "nested_brackets": {
       "begin": "\\[",
       "captures": {
@@ -4317,6 +4429,22 @@
         }
       ]
     },
+    "nested_brackets_regexp_without_comments": {
+      "patterns": [
+        {
+          "begin": "\\[",
+          "end": "\\]",
+          "patterns": [
+            {
+              "include": "#regexp"
+            },
+            {
+              "include": "#nested_brackets_regexp_without_comments"
+            }
+          ]
+        }
+      ]
+    },
     "nested_ltgt": {
       "begin": "<",
       "captures": {
@@ -4368,6 +4496,22 @@
             },
             {
               "include": "#nested_ltgt_regexp"
+            }
+          ]
+        }
+      ]
+    },
+    "nested_ltgt_regexp_without_comments": {
+      "patterns": [
+        {
+          "begin": "<",
+          "end": ">",
+          "patterns": [
+            {
+              "include": "#regexp"
+            },
+            {
+              "include": "#nested_ltgt_regexp_without_comments"
             }
           ]
         }
@@ -4458,7 +4602,7 @@
           },
           "patterns": [
             {
-              "match": "(?<=^|\\s)(#)[^()]*",
+              "match": "(?<=^|\\s)(#)[^\\(\\)]*",
               "name": "comment.line.number-sign.perl",
               "captures": {
                 "1": {
@@ -4468,6 +4612,36 @@
             },
             {
               "include": "#nested_parens_regexp"
+            },
+            {
+              "include": "#regexp"
+            }
+          ]
+        }
+      ]
+    },
+    "nested_parens_regexp_without_comments": {
+      "patterns": [
+        {
+          "match": "\\(\\?\\^?[a-z]*(?:-[a-z]+)?\\)",
+          "name": "punctuation.definition.group.regexp"
+        },
+        {
+          "begin": "\\((?:\\?(?:<?[=!]|[:|>]|(?:P?<|')\\w+[>']|\\^?[a-z]*(?:-[a-z]+)?:|\\?{0,1}(?=\\{)|[+-]?\\d+|&\\w+|R)|\\*\\w+)?",
+          "end": "\\)",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.group.regexp"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.group.regexp"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#nested_parens_regexp_without_comments"
             },
             {
               "include": "#regexp"
@@ -5401,6 +5575,18 @@
               },
               "patterns": [
                 {
+                  "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?![a-z]*x))",
+                  "end": "(?=\\})",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_braces_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
                   "match": "(?<=^|\\s)(#)[^\\{\\}]*",
                   "name": "comment.line.number-sign.perl",
                   "captures": {
@@ -5438,6 +5624,18 @@
                 }
               },
               "patterns": [
+                {
+                  "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?![a-z]*x))",
+                  "end": "(?=\\])",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_brackets_regexp_without_comments"
+                    }
+                  ]
+                },
                 {
                   "match": "(?<=^|\\s)(#)[^\\[\\]]*",
                   "name": "comment.line.number-sign.perl",
@@ -5477,6 +5675,18 @@
               },
               "patterns": [
                 {
+                  "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?![a-z]*x))",
+                  "end": "(?=>)",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_ltgt_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
                   "match": "(?<=^|\\s)(#)[^<>]*",
                   "name": "comment.line.number-sign.perl",
                   "captures": {
@@ -5514,6 +5724,18 @@
                 }
               },
               "patterns": [
+                {
+                  "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?![a-z]*x))",
+                  "end": "(?=\\))",
+                  "patterns": [
+                    {
+                      "include": "#nested_parens_regexp_without_comments"
+                    },
+                    {
+                      "include": "#regexp"
+                    }
+                  ]
+                },
                 {
                   "match": "(?<=^|\\s)(#)[^\\(\\)]*",
                   "name": "comment.line.number-sign.perl",
@@ -5559,6 +5781,18 @@
               },
               "patterns": [
                 {
+                  "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?![a-z]*x))",
+                  "end": "(?=\\})",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_braces_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
                   "match": "(?<=^|\\s)(#)[^\\{\\}]*",
                   "name": "comment.line.number-sign.perl",
                   "captures": {
@@ -5596,6 +5830,18 @@
                 }
               },
               "patterns": [
+                {
+                  "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?![a-z]*x))",
+                  "end": "(?=\\])",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_brackets_regexp_without_comments"
+                    }
+                  ]
+                },
                 {
                   "match": "(?<=^|\\s)(#)[^\\[\\]]*",
                   "name": "comment.line.number-sign.perl",
@@ -5635,6 +5881,18 @@
               },
               "patterns": [
                 {
+                  "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?![a-z]*x))",
+                  "end": "(?=>)",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_ltgt_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
                   "match": "(?<=^|\\s)(#)[^<>]*",
                   "name": "comment.line.number-sign.perl",
                   "captures": {
@@ -5672,6 +5930,18 @@
                 }
               },
               "patterns": [
+                {
+                  "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?![a-z]*x))",
+                  "end": "(?=\\))",
+                  "patterns": [
+                    {
+                      "include": "#nested_parens_regexp_without_comments"
+                    },
+                    {
+                      "include": "#regexp"
+                    }
+                  ]
+                },
                 {
                   "match": "(?<=^|\\s)(#)[^\\(\\)]*",
                   "name": "comment.line.number-sign.perl",
@@ -5724,6 +5994,18 @@
                   },
                   "patterns": [
                     {
+                      "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?!\\s*(?:\\{\\g<braces>|\\[(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])|<(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)|\\((?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                      "end": "(?=\\})",
+                      "patterns": [
+                        {
+                          "include": "#regexp"
+                        },
+                        {
+                          "include": "#nested_braces_regexp_without_comments"
+                        }
+                      ]
+                    },
+                    {
                       "match": "(?<=^|\\s)(#)[^\\{\\}]*",
                       "name": "comment.line.number-sign.perl",
                       "captures": {
@@ -5758,6 +6040,18 @@
                     }
                   },
                   "patterns": [
+                    {
+                      "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?!\\s*(?:\\{(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})|\\[\\g<brackets>|<(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)|\\((?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                      "end": "(?=\\])",
+                      "patterns": [
+                        {
+                          "include": "#regexp"
+                        },
+                        {
+                          "include": "#nested_brackets_regexp_without_comments"
+                        }
+                      ]
+                    },
                     {
                       "match": "(?<=^|\\s)(#)[^\\[\\]]*",
                       "name": "comment.line.number-sign.perl",
@@ -5794,6 +6088,18 @@
                   },
                   "patterns": [
                     {
+                      "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?!\\s*(?:\\{(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})|\\[(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])|<\\g<ltgt>|\\((?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                      "end": "(?=>)",
+                      "patterns": [
+                        {
+                          "include": "#regexp"
+                        },
+                        {
+                          "include": "#nested_ltgt_regexp_without_comments"
+                        }
+                      ]
+                    },
+                    {
                       "match": "(?<=^|\\s)(#)[^<>]*",
                       "name": "comment.line.number-sign.perl",
                       "captures": {
@@ -5828,6 +6134,18 @@
                     }
                   },
                   "patterns": [
+                    {
+                      "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?!\\s*(?:\\{(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})|\\[(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])|<(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)|\\(\\g<parens>|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                      "end": "(?=\\))",
+                      "patterns": [
+                        {
+                          "include": "#nested_parens_regexp_without_comments"
+                        },
+                        {
+                          "include": "#regexp"
+                        }
+                      ]
+                    },
                     {
                       "match": "(?<=^|\\s)(#)[^\\(\\)]*",
                       "name": "comment.line.number-sign.perl",
@@ -7363,6 +7681,18 @@
               },
               "patterns": [
                 {
+                  "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?!\\s*(?:\\{\\g<braces>|\\[(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])|<(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)|\\((?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                  "end": "(?=\\})",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_braces_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
                   "match": "(?<=^|\\s)(#)[^\\{\\}]*",
                   "name": "comment.line.number-sign.perl",
                   "captures": {
@@ -7397,6 +7727,18 @@
                 }
               },
               "patterns": [
+                {
+                  "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?!\\s*(?:\\{(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})|\\[\\g<brackets>|<(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)|\\((?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                  "end": "(?=\\])",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_brackets_regexp_without_comments"
+                    }
+                  ]
+                },
                 {
                   "match": "(?<=^|\\s)(#)[^\\[\\]]*",
                   "name": "comment.line.number-sign.perl",
@@ -7433,6 +7775,18 @@
               },
               "patterns": [
                 {
+                  "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?!\\s*(?:\\{(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})|\\[(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])|<\\g<ltgt>|\\((?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                  "end": "(?=>)",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_ltgt_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
                   "match": "(?<=^|\\s)(#)[^<>]*",
                   "name": "comment.line.number-sign.perl",
                   "captures": {
@@ -7467,6 +7821,18 @@
                 }
               },
               "patterns": [
+                {
+                  "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?!\\s*(?:\\{(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})|\\[(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])|<(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)|\\(\\g<parens>|(?<delimiter>[^\\s\\w\\[\\](){}<>,;])(?:(?!\\k<delimiter>)[^\\\\\\n]|\\\\.)*+\\k<delimiter>)[a-z]*x))",
+                  "end": "(?=\\))",
+                  "patterns": [
+                    {
+                      "include": "#nested_parens_regexp_without_comments"
+                    },
+                    {
+                      "include": "#regexp"
+                    }
+                  ]
+                },
                 {
                   "match": "(?<=^|\\s)(#)[^\\(\\)]*",
                   "name": "comment.line.number-sign.perl",
