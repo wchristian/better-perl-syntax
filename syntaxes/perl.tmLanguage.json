@@ -368,11 +368,14 @@
       "include": "#stat_filehandle"
     },
     {
-      "begin": "(?=[mqsty])\\b(?<!->|::|[$@%&])(?=(?:(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(m)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qr)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qq)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qx)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qw?)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(m)\\s*(')((?>(?!\\k<12>)[^\\\\]|\\\\.)*)(\\k<12>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<17>)[^\\\\]|\\\\.)*)(\\k<17>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?=')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})('))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(m)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})(.))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(')((?>(?!\\k<38>)[^\\\\]|\\\\.)*)(\\k<38>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<43>)[^\\\\]|\\\\.)*)(\\k<43>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?=')('))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(qr)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(.))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<64>)[^\\\\]|\\\\.)*)(\\k<64>)((?>(?!\\k<64>)[^\\\\]|\\\\.)*)(\\k<64>)([a-z]*e[a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<71>)[^\\\\]|\\\\.)*)(\\k<71>)((?>(?!\\k<71>)[^\\\\]|\\\\.)*)(\\k<71>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.)((?>(?!\\k<78>)[^\\\\]|\\\\.)*)(\\k<78>))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.))|(?:\\b(?<!->|::|[$@%&])(?=(?:s)(?:\\s*[\\[({<]|\\s+#)))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<84>)[^\\\\]|\\\\.)*)(\\k<84>)((?>(?!\\k<84>)[^\\\\]|\\\\.)*)(\\k<84>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<91>)[^\\\\]|\\\\.)*)(\\k<91>))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>]))|(?:\\b(?<!->|::|[$@%&])(?=(?:tr|y)(?:\\s*[\\[({<]|\\s+#)))))",
+      "begin": "(?=[mqsty])\\b(?<!->|::|[$@%&])(?=(?:(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(m)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qr)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qq)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qx)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qw?)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(m)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:m))\\s+([a-zA-Z0-9_])((?>(?!\\k<12>)[^\\\\]|\\\\.)*)(\\k<12>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qr))\\s+([a-zA-Z0-9_])((?>(?!\\k<17>)[^\\\\]|\\\\.)*)(\\k<17>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:s))\\s+([a-zA-Z0-9_])((?>(?!\\k<22>)[^\\\\]|\\\\.)*)(\\k<22>)((?>(?!\\k<22>)[^\\\\]|\\\\.)*)(\\k<22>)([a-z]*e[a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:s))\\s+([a-zA-Z0-9_])((?>(?!\\k<29>)[^\\\\]|\\\\.)*)(\\k<29>)((?>(?!\\k<29>)[^\\\\]|\\\\.)*)(\\k<29>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:tr|y))\\s+([a-zA-Z0-9_])((?>(?!\\k<36>)[^\\\\]|\\\\.)*)(\\k<36>)((?>(?!\\k<36>)[^\\\\]|\\\\.)*)(\\k<36>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])((?:qq)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qq))\\s+([a-zA-Z0-9_]))((?>(?!\\k<43>)[^\\\\]|\\\\.)*)(\\k<43>))|(?:\\b(?<!->|::|[$@%&])((?:qx)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qx))\\s+([a-zA-Z0-9_]))((?>(?!\\k<47>)[^\\\\]|\\\\.)*)(\\k<47>))|(?:\\b(?<!->|::|[$@%&])((?:qw?)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qw?))\\s+([a-zA-Z0-9_]))((?>(?!\\k<51>)[^\\\\]|\\\\.)*)(\\k<51>))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(')((?>(?!\\k<55>)[^\\\\]|\\\\.)*)(\\k<55>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<60>)[^\\\\]|\\\\.)*)(\\k<60>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?=')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})('))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(m)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})(.))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(')((?>(?!\\k<81>)[^\\\\]|\\\\.)*)(\\k<81>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<86>)[^\\\\]|\\\\.)*)(\\k<86>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?=')('))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(qr)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(.))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<107>)[^\\\\]|\\\\.)*)(\\k<107>)((?>(?!\\k<107>)[^\\\\]|\\\\.)*)(\\k<107>)([a-z]*e[a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<114>)[^\\\\]|\\\\.)*)(\\k<114>)((?>(?!\\k<114>)[^\\\\]|\\\\.)*)(\\k<114>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.)((?>(?!\\k<121>)[^\\\\]|\\\\.)*)(\\k<121>))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.))|(?:\\b(?<!->|::|[$@%&])(?=(?:s)(?:\\s*[\\[({<]|\\s+#)))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<127>)[^\\\\]|\\\\.)*)(\\k<127>)((?>(?!\\k<127>)[^\\\\]|\\\\.)*)(\\k<127>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<134>)[^\\\\]|\\\\.)*)(\\k<134>))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>]))|(?:\\b(?<!->|::|[$@%&])(?=(?:tr|y)(?:\\s*[\\[({<]|\\s+#)))))",
       "end": "(?!\\G)",
       "patterns": [
         {
           "include": "#quote_like_before_comment"
+        },
+        {
+          "include": "#quote_like_with_letters"
         },
         {
           "include": "#match_operator"
@@ -8058,6 +8061,217 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    "quote_like_with_letters": {
+      "patterns": [
+        {
+          "match": "\\b(?<!->|::|[$@%&])(m)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:m))\\s+([a-zA-Z0-9_])((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)([a-z]*)",
+          "name": "string.regexp.find-m.simple-delimiter.perl",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "5": {
+              "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?<!->|::|[$@%&])(qr)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qr))\\s+([a-zA-Z0-9_])((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)([a-z]*)",
+          "name": "string.regexp.compile.simple-delimiter.perl",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "5": {
+              "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?<!->|::|[$@%&])(s)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:s))\\s+([a-zA-Z0-9_])((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)([a-z]*e[a-z]*)",
+          "captures": {
+            "1": {
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl"
+            },
+            "3": {
+              "name": "string.regexp.replace.simple_delimiter.perl",
+              "patterns": [
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
+            "4": {
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl"
+            },
+            "5": {
+              "name": "meta.embedded.expression.perl",
+              "patterns": [
+                {
+                  "include": "$self"
+                }
+              ]
+            },
+            "6": {
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl"
+            },
+            "7": {
+              "name": "string.regexp.replace.perl punctuation.definition.string.perl keyword.control.regexp-option.perl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?<!->|::|[$@%&])(s)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:s))\\s+([a-zA-Z0-9_])((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)([a-z]*)",
+          "name": "string.regexp.replace.simple_delimiter.perl",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "5": {
+              "name": "string.regexp.replace.format.simple_delimiter.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            "6": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "7": {
+              "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?<!->|::|[$@%&])(tr|y)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:tr|y))\\s+([a-zA-Z0-9_])((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)([a-z]*)",
+          "name": "string.regexp.replace.perl",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "4": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "6": {
+              "name": "punctuation.definition.string.perl"
+            },
+            "7": {
+              "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?<!->|::|[$@%&])((?:qq)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qq))\\s+([a-zA-Z0-9_]))((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)",
+          "name": "string.quoted.other.qq.perl",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.perl"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.perl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?<!->|::|[$@%&])((?:qx)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qx))\\s+([a-zA-Z0-9_]))((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)",
+          "name": "string.interpolated.qx.perl",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.perl"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.perl"
+            }
+          }
+        },
+        {
+          "match": "\\b(?<!->|::|[$@%&])((?:qw?)(?=\\s+[a-zA-Z0-9_])(?<=(?:(?:[=!~]~|=>|(?:^|[^$])[=({,&|!?\\[;]|(?:^|[^$:]):|(?:^|[^$\\d])\\.\\s|(?:^|[^\\w$@%&*>:-])(?:split|grep|map|if|unless|while|until|and|or|xor|not|return|when|eq|ne|lt|gt|le|ge|cmp))\\s{0,200}|(?:^|[^\\w$@%&*>:-])(?:print|say|die|warn)\\s{1,200})(?:qw?))\\s+([a-zA-Z0-9_]))((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)",
+          "name": "string.quoted.other.q.perl",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.perl"
+            },
+            "3": {
+              "patterns": [
+
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.perl"
+            }
+          }
         }
       ]
     },

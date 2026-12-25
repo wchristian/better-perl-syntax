@@ -1041,3 +1041,91 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' A letter or digit is a delimiter only behind an operator, an opening bracket, a ";" or a word'
+- source: '#'
+  scopes:
+    - punctuation.definition.comment
+- source: ' that takes a value, but not at the start of a line, because the "->" of a method can stand at'
+- source: '#'
+  scopes:
+    - punctuation.definition.comment
+- source: ' the end of the line before.'
+  scopesEnd:
+    - comment.line.number-sign
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: m
+  scopesBegin:
+    - string.regexp.find-m.simple-delimiter
+    - punctuation.definition.string
+  scopes:
+    - support.function
+- source: x
+  scopesEnd:
+    - punctuation.definition.string
+- source: a'b
+- source: x
+  scopes:
+    - punctuation.definition.string
+  scopesEnd:
+    - string.regexp.find-m.simple-delimiter
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: point
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '->'
+  scopes:
+    - keyword.operator.comparison
+- source: 'y'
+  scopes:
+    - support.function
+- source: if
+  scopes:
+    - keyword.control
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: visible
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '&&'
+  scopes:
+    - keyword.operator.logical
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: point
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '->'
+  scopes:
+    - keyword.operator.comparison
+- source: is_visible
+- source: ;
+  scopes:
+    - punctuation.terminator.statement

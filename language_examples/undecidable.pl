@@ -76,3 +76,10 @@ print "still code";
 # because subs and hash keys often have the same names.
 has name => ( is => "ro" );
 before($time);
+
+# A letter or digit is a delimiter only behind an operator, an opening bracket, a ";" or a word
+# that takes a value, but not at the start of a line, because the "->" of a method can stand at
+# the end of the line before.
+$text =~ m xa'bx;
+$point->
+    y if $visible && $point->is_visible;

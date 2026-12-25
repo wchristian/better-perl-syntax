@@ -344,7 +344,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :stat_filehandle,
 
             # all the originals from "modified.tmLanguage.json"
-            gate("(?=[mqsty])#{quote_like}", :quote_like_before_comment, :match_operator, :substitution, :transliteration),
+            gate("(?=[mqsty])#{quote_like}", :quote_like_before_comment, :quote_like_with_letters, :match_operator, :substitution, :transliteration),
             # the ones that are one match
             gate("",
                 # has to come before the keywords, because the braces of &{ name } and ${ name[0] } quote them
@@ -836,8 +836,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             captures: { "1" => in_substitution[quote], "2" => code, "3" => in_substitution[quote] },
         }
         # a name of nil is for a delimiter at the start of the line after the operator, which can't be a "#", because that starts a comment
-        two_parts = ->(names) do
-            start = names ? "#{quote_like}(#{names})#{delimiter}" : "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])"
+        two_parts = ->(names, delimiter_behind = delimiter) do
+            start = names ? "#{quote_like}(#{names})#{delimiter_behind}" : "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])"
             "#{start}#{up_to_delimiter}#{up_to_delimiter}"
         end
         first_part = { name: "#{substitution}.simple_delimiter.perl", patterns: [regexp] }
@@ -849,10 +849,10 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         regexp_to_replace_in = ->(kind) { regexp_in[kind, second_part_and_x[kind]] }
         substitution_in_brackets = ->(name) { in_two_brackets[name, substitution, regexp_to_replace_in, replacement_in, *code_in_brackets, code_behind_bracket] }
         # the substitutions with a simple delimiter that end on their line, with code or text in the second part
-        substitution_on_one_line = ->(name) do
+        substitution_on_one_line = ->(name, *delimiter_behind) do
             [
                 {
-                    match: "#{two_parts[name]}([a-z]*e[a-z]*)",
+                    match: "#{two_parts[name, *delimiter_behind]}([a-z]*e[a-z]*)",
                     captures: {
                         "1" => in_substitution[operator],
                         "2" => in_substitution[quote],
@@ -864,7 +864,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                     },
                 },
                 {
-                    match: "#{two_parts[name]}([a-z]*)",
+                    match: "#{two_parts[name, *delimiter_behind]}([a-z]*)",
                     name: "#{substitution}.simple_delimiter.perl",
                     captures: {
                         "1" => operator,
@@ -924,8 +924,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # skips escapes, because they can hide a bracket
         characters = ->(kind) { [{ match: "\\\\." }, *([{ include: "#nested_#{kind}" }] if kind != "simple")] }
         transliteration_in_brackets = ->(name) { in_two_brackets[name, substitution, characters, characters] }
-        transliteration_on_one_line = ->(names) do
-            { match: "#{two_parts[names]}([a-z]*)", name: "#{substitution}.perl", captures: { "1" => operator, "2" => quote, "4" => quote, "6" => quote, "7" => modifiers } }
+        transliteration_on_one_line = ->(names, *delimiter_behind) do
+            { match: "#{two_parts[names, *delimiter_behind]}([a-z]*)", name: "#{substitution}.perl", captures: { "1" => operator, "2" => quote, "4" => quote, "6" => quote, "7" => modifiers } }
         end
         # the ones with a simple delimiter and several lines, only behind a =~, because they would otherwise run on through the file
         transliteration_on_several_lines = ->(rest, patterns) do
@@ -1013,6 +1013,35 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 before_comment["qq", "string.quoted.other.qq.perl", q_strings[[43, *50..53]]],
                 before_comment["qx", "string.interpolated.qx.perl", q_strings[[44, 45, *54..57]]],
                 before_comment["qw?", "string.quoted.other.q.perl", q_strings[[47, *58..61]]],
+            ]
+        }
+        # the operators with a letter or digit as their delimiter, like in m xabcx, which needs a space in front of it
+        # takes only the ones that end on their line, and only behind an operator, an opening bracket, a ";" or a word that takes a value,
+        # because methods, subs and labels can have the names of the operators, like in "$point->y if $visible"
+        # leaves out the start of a line, because the "->" of a method can stand at the end of the line before
+        word_before_value = word_from[%w[print say die warn]]
+        letter_delimiter = ->(names) { "(?=\\s+[a-zA-Z0-9_])(?<=(?:#{no_division_expected}|#{word_before_value}\\s{1,200})(?:#{names}))\\s+([a-zA-Z0-9_])" }
+        string_with_letters = ->(names, scope, patterns) do
+            {
+                match: "#{quote_like}((?:#{names})#{letter_delimiter[names]})(#{up_to[2]})(\\2)",
+                name: scope,
+                captures: { "1" => { name: "punctuation.definition.string.begin.perl" }, "3" => { patterns: patterns }, "4" => { name: "punctuation.definition.string.end.perl" } },
+            }
+        end
+        grammar[:quote_like_with_letters] = {
+            patterns: [
+                *regex_operators.map do |name, scope|
+                    {
+                        match: "#{quote_like}(#{name})#{letter_delimiter[name]}#{up_to_delimiter}([a-z]*)",
+                        name: "#{scope}.simple-delimiter.perl",
+                        captures: { "1" => operator, "2" => quote, "3" => { patterns: [regexp] }, "4" => quote, "5" => modifiers },
+                    }
+                end,
+                *substitution_on_one_line["s", letter_delimiter["s"]],
+                transliteration_on_one_line["tr|y", letter_delimiter["tr|y"]],
+                string_with_letters["qq", "string.quoted.other.qq.perl", interpolated],
+                string_with_letters["qx", "string.interpolated.qx.perl", interpolated],
+                string_with_letters["qw?", "string.quoted.other.q.perl", []],
             ]
         }
     #
