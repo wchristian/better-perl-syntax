@@ -732,21 +732,32 @@
     - comment.line.number-sign
   scopes:
     - punctuation.definition.comment
-- source: ' The old package separator "''" only counts after a capitalized name, because after other'
+- source: ' The old package separator "''" counts after any name but perl''s own keywords, as in eq''a'' or'
 - source: '#'
   scopes:
     - punctuation.definition.comment
-- source: ' words, as in eq''a'' or lc''ABC'', it mostly starts a string. Test::More''s isn''t is the one'
+- source: ' lc''ABC''. Perl reads it the same way, until "use v5.42" turns the separator off and foo''bar'''
 - source: '#'
   scopes:
     - punctuation.definition.comment
-- source: ' exception.'
+- source: ' becomes a call with a string.'
   scopesEnd:
     - comment.line.number-sign
 - source: print
   scopes:
     - support.function
 - source: Foo'bar
+- source: (
+  scopes:
+    - punctuation.section.scope.begin
+- source: )
+  scopes:
+    - punctuation.section.scope.end
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: ' foo'
+- source: '''bar'
 - source: (
   scopes:
     - punctuation.section.scope.begin
@@ -773,7 +784,8 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
-- source: isn't
+- source: isn
+- source: '''t'
 - source: $
   scopesBegin:
     - variable.other.readwrite.global

@@ -54,10 +54,10 @@ my $number = qr{
 $text =~ s
   {a}{b}g;
 
-# The old package separator "'" only counts after a capitalized name, because after other
-# words, as in eq'a' or lc'ABC', it mostly starts a string. Test::More's isn't is the one
-# exception.
-print Foo'bar(), lc'ABC';
+# The old package separator "'" counts after any name but perl's own keywords, as in eq'a' or
+# lc'ABC'. Perl reads it the same way, until "use v5.42" turns the separator off and foo'bar'
+# becomes a call with a string.
+print Foo'bar(), foo'bar(), lc'ABC';
 isn't $got, 1;
 
 # "-word" is a string in "use" lines only. Elsewhere it may be a call of a declared sub, which

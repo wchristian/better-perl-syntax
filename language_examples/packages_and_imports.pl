@@ -14,3 +14,7 @@ $main'name = $Some::Package'name . $'name; $object->SUPER'method('string');
 my %options = ( package => 1, used => 2 );
 $options{package} = $object->package; reuse 5; $use 5;
 $x = 1;
+
+# the old package separator behind lowercase names, and strings behind keywords
+opendir(getcwd'PARENT, $dir); print lower'case'name('string'); don't('string');
+print'string' if $x eq'a' or $x ne'b'; $x = join',', lc'ABC', CORE::lc'ABC'; $x = -e'file';

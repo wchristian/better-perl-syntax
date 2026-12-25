@@ -1093,10 +1093,33 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             end: "^(?!\\s*(?:[a-zA-Z_]|::))|(?<=\\S)",
             patterns: [{ match: spaced_name, name: "variable.other.readwrite.global.perl" }],
         }
-        # names with the old package separator, like Internals'SvREFCNT, whose "'" would otherwise start a string
-        # only takes names that start with a capital letter, because a "'" behind other words, like in eq'a', mostly starts a string, and
-        # Test::More's isn't as the one common exception
-        grammar[:old_package_separator] = in_patterns[match: "(?<![\\w$@%&*:'])(?:[A-Z]\\w*(?:(?:::|')\\w+)*'[a-zA-Z_]\\w*|isn't(?!\\w))"]
+        # the keywords of perl (regen/keywords.pl), and x, which end in front of a "'" that starts a string, like in eq'a'
+        # has the words that need a feature as well, like say
+        perl_keyword = %w[
+            abs accept alarm all and any atan2 bind binmode bless break caller catch chdir chmod chomp chop chown chr chroot class close closedir
+            cmp connect continue cos crypt dbmclose dbmopen default defer defined delete die do dump each else elsif endgrent endhostent endnetent
+            endprotoent endpwent endservent eof eq equ eval evalbytes exec exists exit exp fc fcntl field fileno finally flock for foreach fork
+            format formline ge getc getgrent getgrgid getgrnam gethostbyaddr gethostbyname gethostent getlogin getnetbyaddr getnetbyname getnetent
+            getpeername getpgrp getppid getpriority getprotobyname getprotobynumber getprotoent getpwent getpwnam getpwuid getservbyname
+            getservbyport getservent getsockname getsockopt given glob gmtime goto grep gt hex if index int ioctl isa join keys kill last lc
+            lcfirst le length link listen local localtime lock log lstat lt m map method mkdir msgctl msgget msgrcv msgsnd my ne neu next no not
+            oct open opendir or ord our pack package pipe pop pos print printf prototype push q qq qr quotemeta qw qx rand read readdir readline
+            readlink readpipe recv redo ref rename require reset return reverse rewinddir rindex rmdir s say scalar seek seekdir select semctl
+            semget semop send setgrent sethostent setnetent setpgrp setpriority setprotoent setpwent setservent setsockopt shift shmctl shmget
+            shmread shmwrite shutdown sin sleep socket socketpair sort splice split sprintf sqrt srand stat state study sub substr symlink syscall
+            sysopen sysread sysseek system syswrite tell telldir tie tied time times tr truncate try uc ucfirst umask undef unless unlink unpack
+            unshift untie until use utime values vec wait waitpid wantarray warn when while write x xor y
+        ].join("|")
+        # names with the old package separator, like Internals'SvREFCNT, getcwd'PARENT and isn't, whose "'" would otherwise start a string
+        # takes a lowercase name at the "'", because that is rarer than the start of a word, and a regex that starts there is tried less often
+        # checks the characters around the "'" first, because the full lookbehind is slow and would otherwise run at every quote
+        # leaves out file tests, like in -e'file'
+        name_start = "(?:^|[^\\w$@%&*:'>-])"
+        lowercase_name_behind = "(?='[a-zA-Z_])(?<=\\w)(?<=#{name_start}(?:[a-zA-Z_]\\w{0,50}::){0,5}[a-z_]\\w{0,100})(?<!(?:#{name_start}|CORE::)(?:#{perl_keyword}))"
+        name_in_package = "'[a-zA-Z_]\\w*(?:(?:::|'(?=[a-zA-Z_]))\\w+)*"
+        grammar[:old_package_separator] = in_patterns[
+            match: "(?=[A-Z'])(?:(?<![\\w$@%&*:'])(?!CORE::)[A-Z]\\w*(?:::\\w+)*#{name_in_package}|#{lowercase_name_behind}#{name_in_package})"
+        ]
         # the same for variables, like $main'name, and $'name, which is in main
         # isn't part of :variable, because in strings like "$name's" the "'" is mostly meant as text, though Perl reads a package there as well
         grammar[:old_package_variable] = {
