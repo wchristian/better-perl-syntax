@@ -1143,15 +1143,20 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # takes a lowercase name at the "'", because that is rarer than the start of a word, and a regex that starts there is tried less often
         # checks the characters around the "'" first, because the full lookbehind is slow and would otherwise run at every quote
         # leaves out file tests, like in -e'file'
-        # leaves out calls with a string, like greet'text' and greet'hello world', which "use v5.42" allows: there, the quotes on the rest of
-        # the line only pair up when the "'" starts a string, and what follows the string can stand behind one
-        # never does that for isn't, because it is common, and the code behind it may have a single "'" in a regex
+        # leaves out calls with a string, like greet'text' and greet'issue #5', which "use v5.42" allows: there, the quotes on the rest of the
+        # line only pair up when the "'" starts a string, and what follows the string can stand behind one
+        # takes a string that goes on in the next line only when the rest of the line is plain words, because the line doesn't show more
+        # never does either for contractions like isn't and don't, because isn't is common, and text that is colored as code has them, too
         name_start = "(?:^|[^\\w$@%&*:'>-])"
         lowercase_name_behind = "(?='[a-zA-Z_])(?<=\\w)(?<=#{name_start}(?:[a-zA-Z_]\\w{0,50}::){0,5}[a-z_]\\w{0,100})(?<!(?:#{name_start}|CORE::)(?:#{perl_keyword}))"
         single_quoted_text = "(?>(?:[^'\\\\]|\\\\.)*)'"
-        only_paired_quotes = "(?>(?:[^'\"#\\\\]|\\\\.|\"(?>(?:[^\"\\\\]|\\\\.)*)\"|'#{single_quoted_text})*)(?:#|$)"
+        opening_quote = "(?<=[\\s(,\\[{=<>~])'"
+        start_of_comment = "(?<=[;,(){}\\[\\]]|[;,(){}\\[\\]]\\s|\\s\\s|\\t)#"
+        only_paired_quotes = "(?>(?:[^'\"#\\\\]|\\\\.|(?!#{start_of_comment})#|\"(?>(?:[^\"\\\\]|\\\\.)*)\"|#{opening_quote}#{single_quoted_text})*)(?:#|$)"
         behind_string = "\\s*(?:$|[;,.?:=)}\\]#]|(?:if|unless|while|until|for|foreach|and|or|xor|x|eq|ne|lt|gt|le|ge|cmp)\\b)"
-        name_in_package = "(?>'[a-zA-Z_]\\w*(?:(?:::|'(?=[a-zA-Z_]))\\w+)*)(?!')(?:(?<=\\bisn't)|(?=#{only_paired_quotes})|(?!#{single_quoted_text}#{behind_string}))"
+        plain_words = "[,.!?:]?\\s+(?!(?:#{perl_keyword})\\b)(?=\\w*[a-z])[a-zA-Z]\\w*(?!\\s*=>)[\\w\\s,.!?-]*$"
+        contraction = "(?<='[stdm]|'(?:ll|re|ve))"
+        name_in_package = "(?>'[a-zA-Z_]\\w*(?:(?:::|'(?=[a-zA-Z_]))\\w+)*)(?!')(?:#{contraction}|(?!#{plain_words})(?:(?=#{only_paired_quotes})|(?!#{single_quoted_text}#{behind_string})))"
         grammar[:old_package_separator] = in_patterns[
             match: "(?=[A-Z'])(?:(?<![\\w$@%&*:'])(?!CORE::)[A-Z]\\w*(?:::\\w+)*#{name_in_package}|#{lowercase_name_behind}#{name_in_package})"
         ]

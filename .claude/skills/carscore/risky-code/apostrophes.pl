@@ -34,6 +34,14 @@ print don't $x, 'string', "it's";
 print don't $x =~ /'/, 'string';
 print don't $x =~ /'/;
 print don't $x; # it's a comment
+print getcwd'PARENT "string" # the 'string', here
+    . 'string';
+print getcwd'PARENT
+    . 'string';
+print getcwd'PARENT if defined
+    $x;
+print don't lc 'STRING',
+    'string';
 
 # strings behind operators
 print "same" if $x eq'a' or $x ne'b' and $x lt'c' && $x gt'd';

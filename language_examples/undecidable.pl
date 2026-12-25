@@ -61,6 +61,17 @@ $text =~ s
 print Foo'bar(), foo'bar(), lc'ABC', foo'bar', Foo'bar';
 foo'hello world'; foo'hello, "world"', 'text' if $x; foo'it\'s text' . 'text';
 opendir(foo'bar, 'text'); foo'bar $x, "it's"; foo'bar $x; # it's a comment
+foo'text #5'; foo'hello world'; # it's a comment
+
+# When no other quote is on the line, it only starts a string when the rest of the line is plain
+# words, because a separator can stand there as well. Contractions like don't never start one,
+# because text that is colored as code has them.
+foo'hello there
+  world';
+foo'bar
+  if $x;
+don't look here
+  if $x;
 isn't $got, 1;
 
 # "-word" is a string in "use" lines only. Elsewhere it may be a call of a declared sub, which
