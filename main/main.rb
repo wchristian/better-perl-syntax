@@ -344,7 +344,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             :stat_filehandle,
 
             # all the originals from "modified.tmLanguage.json"
-            gate("(?=[mqsty])#{quote_like}", :match_operator, :substitution, :transliteration),
+            gate("(?=[mqsty])#{quote_like}", :quote_like_before_comment, :match_operator, :substitution, :transliteration),
             # the ones that are one match
             gate("",
                 # has to come before the keywords, because the braces of &{ name } and ${ name[0] } quote them
@@ -964,9 +964,9 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         operator_alone = ->(names, scope) do
             { match: "(?=(?:#{names})\\s*$)(?<=#{before_operator})(?:#{names})", name: "#{scope}.perl #{operator[:name]}" }
         end
-        # the qq, qx, and q or qw strings in brackets from "modified.tmLanguage.json", started at the bracket instead of the operator
+        # the qq, qx, and q or qw strings from "modified.tmLanguage.json", started at the delimiter instead of the operator
         legacy_rules = JSON.parse(File.read("./main/modified.tmLanguage.json"))["repository"]
-        q_strings_in_brackets = ->(numbers) do
+        q_strings = ->(numbers) do
             legacy_rules.values_at(*numbers.map { |n| "anon_pattern_#{n}" })
                 .map { |rule| rule.merge("begin" => rule["begin"].sub(/\A(?:\(\?<!->\))?\\bq[qwx]?\??\\s\*/) { "\\G\\s*" }) }
         end
@@ -982,9 +982,37 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 *regex_operators.map { |name, scope| on_next_line[name, regex_in_brackets[nil, scope]] },
                 on_next_line["s", [substitution_in_brackets[nil], *substitution_on_one_line[nil]], any_delimiter],
                 on_next_line["tr|y", [transliteration_in_brackets[nil], transliteration_on_one_line[nil]], any_delimiter],
-                on_next_line["qq", q_strings_in_brackets[50..53]],
-                on_next_line["qx", q_strings_in_brackets[54..57]],
-                on_next_line["q|qw", q_strings_in_brackets[58..61]],
+                on_next_line["qq", q_strings[50..53]],
+                on_next_line["qx", q_strings[54..57]],
+                on_next_line["q|qw", q_strings[58..61]],
+            ]
+        }
+        # the operators with a comment behind them, and their delimiter on a later line
+        # leaves out the names of subs and methods, and s, tr and y, which :substitution and :transliteration take
+        # ends right at the start of a line when no delimiter follows there, and otherwise directly behind the closing delimiter
+        before_comment = ->(name, scope, patterns) do
+            comment = { name: "comment.line.number-sign.perl" }
+            {
+                begin: "#{quote_like}(?<!\\b(?:sub|method|func|fun)\\s)(#{name})\\s+(#.*)\\n",
+                end: "^(?=\\s*[\\w=,;)\\]}])|(?<=\\S)",
+                beginCaptures: { "1" => { name: "#{scope} #{operator[:name]}" }, "2" => comment },
+                patterns: [{ match: "^\\s*(?:(#.*))?\\n", captures: { "1" => comment } }, *patterns],
+            }
+        end
+        regex_with_delimiter = ->(scope) do
+            start = "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])"
+            rule = { name: "#{scope}.simple-delimiter.perl" }
+            [
+                rule.merge(match: "#{start}#{up_to_delimiter}([a-z]*)", captures: { "2" => quote, "3" => { patterns: [regexp] }, "4" => quote, "5" => modifiers }),
+                rule.merge(begin: start, end: closing_delimiter, beginCaptures: operator_captures, endCaptures: closing_captures, patterns: [comment_without["/"], regexp]),
+            ]
+        end
+        grammar[:quote_like_before_comment] = {
+            patterns: [
+                *regex_operators.map { |name, scope| before_comment[name, "#{scope}.perl", [*regex_in_brackets[nil, scope], *regex_with_delimiter[scope]]] },
+                before_comment["qq", "string.quoted.other.qq.perl", q_strings[[43, *50..53]]],
+                before_comment["qx", "string.interpolated.qx.perl", q_strings[[44, 45, *54..57]]],
+                before_comment["qw?", "string.quoted.other.q.perl", q_strings[[47, *58..61]]],
             ]
         }
     #

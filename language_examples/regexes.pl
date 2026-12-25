@@ -87,3 +87,25 @@ $text =~ s"it's
 my %letters = ( s => 1, m => 2, y => $hash{s} + $hash{m} );
 $object->s(1) / $object->m(2);
 if ( -s $file ) { print $s / $m / $y }
+
+# a comment behind the operator, and the delimiter on a later line
+$text =~ m # it's a comment
+    {a"b}x;
+$pattern = qr # it's a comment
+
+    # and another one
+    /a"b/i;
+$pattern = qr # it's a comment
+{
+    a"b    # it's a comment in the regex
+}x;
+my @words = qw # it's a comment
+    (it's a list);
+my $string = q # it's a comment
+    /it's text/;
+
+# methods and subs instead
+$object->m # it's a comment
+    ("text");
+sub qr # it's a comment
+{ "text" }

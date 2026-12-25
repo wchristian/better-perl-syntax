@@ -2519,3 +2519,284 @@
 - source: '}'
   scopes:
     - punctuation.section.block.control
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' a comment behind the operator, and the delimiter on a later line'
+  scopesEnd:
+    - comment.line.number-sign
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '=~'
+  scopes:
+    - keyword.operator.comparison
+- source: m
+  scopes:
+    - string.regexp.find-m
+    - punctuation.definition.string
+    - support.function
+- source: '# it''s a comment'
+  scopes:
+    - comment.line.number-sign
+- source: '{'
+  scopesBegin:
+    - string.regexp.find-m.nested_braces
+  scopes:
+    - punctuation.definition.string
+- source: a"b
+- source: '}'
+  scopesBegin:
+    - punctuation.definition.string
+- source: x
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.find-m.nested_braces
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: pattern
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: qr
+  scopes:
+    - string.regexp.compile
+    - punctuation.definition.string
+    - support.function
+- source: '# it''s a comment'
+  scopesBegin:
+    - comment.line.number-sign
+- source: '# and another one'
+  scopesEnd:
+    - comment.line.number-sign
+- source: /
+  scopesBegin:
+    - string.regexp.compile.simple-delimiter
+  scopes:
+    - punctuation.definition.string
+- source: a"b
+- source: /
+  scopesBegin:
+    - punctuation.definition.string
+- source: i
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.compile.simple-delimiter
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: pattern
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: qr
+  scopes:
+    - string.regexp.compile
+    - punctuation.definition.string
+    - support.function
+- source: '# it''s a comment'
+  scopes:
+    - comment.line.number-sign
+- source: '{'
+  scopesBegin:
+    - string.regexp.compile.nested_braces
+  scopes:
+    - punctuation.definition.string
+- source: '    a"b    '
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' it''s a comment in the regex'
+  scopesEnd:
+    - comment.line.number-sign
+- source: '}'
+  scopesBegin:
+    - punctuation.definition.string
+- source: x
+  scopes:
+    - keyword.control.regexp-option
+  scopesEnd:
+    - string.regexp.compile.nested_braces
+    - punctuation.definition.string
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: '@'
+  scopesBegin:
+    - variable.other.readwrite.global.array
+  scopes:
+    - punctuation.definition.variable
+- source: words
+  scopesEnd:
+    - variable.other.readwrite.global.array
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: qw
+  scopes:
+    - string.quoted.other.q
+    - punctuation.definition.string
+    - support.function
+- source: '# it''s a comment'
+  scopes:
+    - comment.line.number-sign
+- source: '    ('
+  scopesBegin:
+    - string.quoted.other.q-paren
+  scopes:
+    - punctuation.definition.string.begin
+- source: it's a list
+- source: )
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.q-paren
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: my
+  scopes:
+    - storage.modifier.my
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: string
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: q
+  scopes:
+    - string.quoted.other.q
+    - punctuation.definition.string
+    - support.function
+- source: '# it''s a comment'
+  scopes:
+    - comment.line.number-sign
+- source: '    /'
+  scopesBegin:
+    - string.quoted.other.q
+  scopes:
+    - punctuation.definition.string.begin
+- source: it's text
+- source: /
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.other.q
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' methods and subs instead'
+  scopesEnd:
+    - comment.line.number-sign
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: object
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '->'
+  scopes:
+    - keyword.operator.comparison
+- source: m
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' it''s a comment'
+  scopesEnd:
+    - comment.line.number-sign
+- source: (
+  scopes:
+    - punctuation.section.parens
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: text
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: )
+  scopes:
+    - punctuation.section.parens
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: sub
+  scopes:
+    - storage.type.sub
+- source: qr
+  scopes:
+    - entity.name.function.definition
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' it''s a comment'
+  scopesEnd:
+    - comment.line.number-sign
+- source: '{'
+  scopes:
+    - punctuation.section.block.function
+- source: '"'
+  scopesBegin:
+    - string.quoted.double
+  scopes:
+    - punctuation.definition.string.begin
+- source: text
+- source: '"'
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.double
+- source: '}'
+  scopes:
+    - punctuation.section.block.function

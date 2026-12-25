@@ -368,9 +368,12 @@
       "include": "#stat_filehandle"
     },
     {
-      "begin": "(?=[mqsty])\\b(?<!->|::|[$@%&])(?=(?:(?:\\b(?<!->|::|[$@%&])(m)\\s*(')((?>(?!\\k<2>)[^\\\\]|\\\\.)*)(\\k<2>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<7>)[^\\\\]|\\\\.)*)(\\k<7>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?=')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})('))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(m)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})(.))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(')((?>(?!\\k<28>)[^\\\\]|\\\\.)*)(\\k<28>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<33>)[^\\\\]|\\\\.)*)(\\k<33>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?=')('))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(qr)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(.))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<54>)[^\\\\]|\\\\.)*)(\\k<54>)((?>(?!\\k<54>)[^\\\\]|\\\\.)*)(\\k<54>)([a-z]*e[a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<61>)[^\\\\]|\\\\.)*)(\\k<61>)((?>(?!\\k<61>)[^\\\\]|\\\\.)*)(\\k<61>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.)((?>(?!\\k<68>)[^\\\\]|\\\\.)*)(\\k<68>))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.))|(?:\\b(?<!->|::|[$@%&])(?=(?:s)(?:\\s*[\\[({<]|\\s+#)))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<74>)[^\\\\]|\\\\.)*)(\\k<74>)((?>(?!\\k<74>)[^\\\\]|\\\\.)*)(\\k<74>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<81>)[^\\\\]|\\\\.)*)(\\k<81>))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>]))|(?:\\b(?<!->|::|[$@%&])(?=(?:tr|y)(?:\\s*[\\[({<]|\\s+#)))))",
+      "begin": "(?=[mqsty])\\b(?<!->|::|[$@%&])(?=(?:(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(m)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qr)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qq)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qx)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qw?)\\s+(#.*)\\n)|(?:\\b(?<!->|::|[$@%&])(m)\\s*(')((?>(?!\\k<12>)[^\\\\]|\\\\.)*)(\\k<12>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<17>)[^\\\\]|\\\\.)*)(\\k<17>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(m)(?=')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})('))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(m)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(m)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2})(.))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(m)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(')((?>(?!\\k<38>)[^\\\\]|\\\\.)*)(\\k<38>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<43>)[^\\\\]|\\\\.)*)(\\k<43>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(qr)(?=')('))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(/))|(?:\\b(?<!->|::|[$@%&])(qr)(?:\\s*(?=[!|%~@])|(?=#))(.))|(?:\\b(?<!->|::|[$@%&])(qr)(?=[,:;^+\\-.?&*$\"`]|=(?!>))(.))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\{))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\[))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(<))|(?:\\b(?<!->|::|[$@%&])(qr)\\s*(\\())|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<64>)[^\\\\]|\\\\.)*)(\\k<64>)((?>(?!\\k<64>)[^\\\\]|\\\\.)*)(\\k<64>)([a-z]*e[a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<71>)[^\\\\]|\\\\.)*)(\\k<71>)((?>(?!\\k<71>)[^\\\\]|\\\\.)*)(\\k<71>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.)((?>(?!\\k<78>)[^\\\\]|\\\\.)*)(\\k<78>))|(?:\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.))|(?:\\b(?<!->|::|[$@%&])(?=(?:s)(?:\\s*[\\[({<]|\\s+#)))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<84>)[^\\\\]|\\\\.)*)(\\k<84>)((?>(?!\\k<84>)[^\\\\]|\\\\.)*)(\\k<84>)([a-z]*))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>])((?>(?!\\k<91>)[^\\\\]|\\\\.)*)(\\k<91>))|(?:\\b(?<!->|::|[$@%&])(tr|y)(?<=[=!]~\\s{0,200}(?:tr|y))(?:\\s+(?=[/!|'\"]))?([^\\s\\w()\\[\\]{}<>]))|(?:\\b(?<!->|::|[$@%&])(?=(?:tr|y)(?:\\s*[\\[({<]|\\s+#)))))",
       "end": "(?!\\G)",
       "patterns": [
+        {
+          "include": "#quote_like_before_comment"
+        },
         {
           "include": "#match_operator"
         },
@@ -5559,6 +5562,1026 @@
       "patterns": [
         {
           "match": "(?<=::)(?<!CORE::|CORE::GLOBAL::)[a-z]\\w*"
+        }
+      ]
+    },
+    "quote_like_before_comment": {
+      "patterns": [
+        {
+          "begin": "\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(m)\\s+(#.*)\\n",
+          "end": "^(?=\\s*[\\w=,;)\\]}])|(?<=\\S)",
+          "beginCaptures": {
+            "1": {
+              "name": "string.regexp.find-m.perl punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "comment.line.number-sign.perl"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^\\s*(?:(#.*))?\\n",
+              "captures": {
+                "1": {
+                  "name": "comment.line.number-sign.perl"
+                }
+              }
+            },
+            {
+              "begin": "\\G()\\s*(\\{)",
+              "end": "(\\})([a-z]*)",
+              "name": "string.regexp.find-m.nested_braces.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?![a-z]*x))",
+                  "end": "(?=\\})",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_braces_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^\\{\\}]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_braces_regexp"
+                }
+              ]
+            },
+            {
+              "begin": "\\G()\\s*(\\[)",
+              "end": "(\\])([a-z]*)",
+              "name": "string.regexp.find-m.nested_brackets.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?![a-z]*x))",
+                  "end": "(?=\\])",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_brackets_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^\\[\\]]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_brackets_regexp"
+                }
+              ]
+            },
+            {
+              "begin": "\\G()\\s*(<)",
+              "end": "(>)([a-z]*)",
+              "name": "string.regexp.find-m.nested_ltgt.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?![a-z]*x))",
+                  "end": "(?=>)",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_ltgt_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^<>]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_ltgt_regexp"
+                }
+              ]
+            },
+            {
+              "begin": "\\G()\\s*(\\()",
+              "end": "(\\))([a-z]*)",
+              "name": "string.regexp.find-m.nested_parens.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?![a-z]*x))",
+                  "end": "(?=\\))",
+                  "patterns": [
+                    {
+                      "include": "#nested_parens_regexp_without_comments"
+                    },
+                    {
+                      "include": "#regexp"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^\\(\\)]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#nested_parens_regexp"
+                },
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
+            {
+              "name": "string.regexp.find-m.simple-delimiter.perl",
+              "match": "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)([a-z]*)",
+              "captures": {
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "5": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              }
+            },
+            {
+              "name": "string.regexp.find-m.simple-delimiter.perl",
+              "begin": "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])",
+              "end": "(\\2)([a-z]*)",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "match": "(?<=^|\\s)(#)[^/]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qr)\\s+(#.*)\\n",
+          "end": "^(?=\\s*[\\w=,;)\\]}])|(?<=\\S)",
+          "beginCaptures": {
+            "1": {
+              "name": "string.regexp.compile.perl punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "comment.line.number-sign.perl"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^\\s*(?:(#.*))?\\n",
+              "captures": {
+                "1": {
+                  "name": "comment.line.number-sign.perl"
+                }
+              }
+            },
+            {
+              "begin": "\\G()\\s*(\\{)",
+              "end": "(\\})([a-z]*)",
+              "name": "string.regexp.compile.nested_braces.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<braces>(?:[^\\{\\}\\\\\\n]++|\\\\.|\\{\\g<braces>)*+\\})(?![a-z]*x))",
+                  "end": "(?=\\})",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_braces_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^\\{\\}]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_braces_regexp"
+                }
+              ]
+            },
+            {
+              "begin": "\\G()\\s*(\\[)",
+              "end": "(\\])([a-z]*)",
+              "name": "string.regexp.compile.nested_brackets.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<brackets>(?:[^\\[\\]\\\\\\n]++|\\\\.|\\[\\g<brackets>)*+\\])(?![a-z]*x))",
+                  "end": "(?=\\])",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_brackets_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^\\[\\]]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_brackets_regexp"
+                }
+              ]
+            },
+            {
+              "begin": "\\G()\\s*(<)",
+              "end": "(>)([a-z]*)",
+              "name": "string.regexp.compile.nested_ltgt.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<ltgt>(?:[^<>\\\\\\n]++|\\\\.|<\\g<ltgt>)*+>)(?![a-z]*x))",
+                  "end": "(?=>)",
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    },
+                    {
+                      "include": "#nested_ltgt_regexp_without_comments"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^<>]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                },
+                {
+                  "include": "#nested_ltgt_regexp"
+                }
+              ]
+            },
+            {
+              "begin": "\\G()\\s*(\\()",
+              "end": "(\\))([a-z]*)",
+              "name": "string.regexp.compile.nested_parens.perl",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "begin": "\\G(?=(?<parens>(?:[^\\(\\)\\\\\\n]++|\\\\.|\\(\\g<parens>)*+\\))(?![a-z]*x))",
+                  "end": "(?=\\))",
+                  "patterns": [
+                    {
+                      "include": "#nested_parens_regexp_without_comments"
+                    },
+                    {
+                      "include": "#regexp"
+                    }
+                  ]
+                },
+                {
+                  "match": "(?<=^|\\s)(#)[^\\(\\)]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#nested_parens_regexp"
+                },
+                {
+                  "include": "#regexp"
+                }
+              ]
+            },
+            {
+              "name": "string.regexp.compile.simple-delimiter.perl",
+              "match": "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)([a-z]*)",
+              "captures": {
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#regexp"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "5": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              }
+            },
+            {
+              "name": "string.regexp.compile.simple-delimiter.perl",
+              "begin": "\\G()\\s*([^\\s\\w()\\[\\]{}<>#])",
+              "end": "(\\2)([a-z]*)",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl support.function.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl"
+                }
+              },
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.string.perl"
+                },
+                "2": {
+                  "name": "punctuation.definition.string.perl keyword.control.regexp-option.perl"
+                }
+              },
+              "patterns": [
+                {
+                  "match": "(?<=^|\\s)(#)[^/]*",
+                  "name": "comment.line.number-sign.perl",
+                  "captures": {
+                    "1": {
+                      "name": "punctuation.definition.comment.perl"
+                    }
+                  }
+                },
+                {
+                  "include": "#regexp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qq)\\s+(#.*)\\n",
+          "end": "^(?=\\s*[\\w=,;)\\]}])|(?<=\\S)",
+          "beginCaptures": {
+            "1": {
+              "name": "string.quoted.other.qq.perl punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "comment.line.number-sign.perl"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^\\s*(?:(#.*))?\\n",
+              "captures": {
+                "1": {
+                  "name": "comment.line.number-sign.perl"
+                }
+              }
+            },
+            {
+              "begin": "\\G\\s*([^\\(\\{\\[\\<\\w\\s])",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\1",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.qq.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\(",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\)",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.qq-paren.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_parens_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\{",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\}",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.qq-brace.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_braces_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\[",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\]",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.qq-bracket.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_brackets_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\<",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\>",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.qq-ltgt.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_ltgt_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qx)\\s+(#.*)\\n",
+          "end": "^(?=\\s*[\\w=,;)\\]}])|(?<=\\S)",
+          "beginCaptures": {
+            "1": {
+              "name": "string.interpolated.qx.perl punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "comment.line.number-sign.perl"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^\\s*(?:(#.*))?\\n",
+              "captures": {
+                "1": {
+                  "name": "comment.line.number-sign.perl"
+                }
+              }
+            },
+            {
+              "begin": "\\G\\s*([^'\\(\\{\\[\\<\\w\\s])",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\1",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.interpolated.qx.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*'",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "'",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.interpolated.qx.single-quote.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\(",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\)",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.interpolated.qx-paren.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_parens_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\{",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\}",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.interpolated.qx-brace.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_braces_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\[",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\]",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.interpolated.qx-bracket.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_brackets_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\<",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\>",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.interpolated.qx-ltgt.perl",
+              "patterns": [
+                {
+                  "include": "#escaped_char"
+                },
+                {
+                  "include": "#nested_ltgt_interpolated"
+                },
+                {
+                  "include": "#variable"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\b(?<!->|::|[$@%&])(?<!\\b(?:sub|method|func|fun)\\s)(qw?)\\s+(#.*)\\n",
+          "end": "^(?=\\s*[\\w=,;)\\]}])|(?<=\\S)",
+          "beginCaptures": {
+            "1": {
+              "name": "string.quoted.other.q.perl punctuation.definition.string.perl support.function.perl"
+            },
+            "2": {
+              "name": "comment.line.number-sign.perl"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^\\s*(?:(#.*))?\\n",
+              "captures": {
+                "1": {
+                  "name": "comment.line.number-sign.perl"
+                }
+              }
+            },
+            {
+              "begin": "\\G\\s*([^\\(\\{\\[\\<\\w\\s])",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\1",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.q.perl",
+              "patterns": [
+                {
+                  "comment": "Covers more than the delimiter and the backslash, because a pattern can't refer back to the delimiter in begin",
+                  "match": "\\\\[^\\w\\s]",
+                  "name": "constant.character.escape.perl"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\(",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\)",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.q-paren.perl",
+              "patterns": [
+                {
+                  "match": "\\\\[\\\\()]",
+                  "name": "constant.character.escape.perl"
+                },
+                {
+                  "include": "#nested_parens"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\{",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\}",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.q-brace.perl",
+              "patterns": [
+                {
+                  "match": "\\\\[\\\\{}]",
+                  "name": "constant.character.escape.perl"
+                },
+                {
+                  "include": "#nested_braces"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\[",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\]",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.q-bracket.perl",
+              "patterns": [
+                {
+                  "match": "\\\\[\\\\\\[\\]]",
+                  "name": "constant.character.escape.perl"
+                },
+                {
+                  "include": "#nested_brackets"
+                }
+              ]
+            },
+            {
+              "begin": "\\G\\s*\\<",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.begin.perl"
+                }
+              },
+              "end": "\\>",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.definition.string.end.perl"
+                }
+              },
+              "name": "string.quoted.other.q-ltgt.perl",
+              "patterns": [
+                {
+                  "match": "\\\\[\\\\<>]",
+                  "name": "constant.character.escape.perl"
+                },
+                {
+                  "include": "#nested_ltgt"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
