@@ -1143,9 +1143,11 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # takes a lowercase name at the "'", because that is rarer than the start of a word, and a regex that starts there is tried less often
         # checks the characters around the "'" first, because the full lookbehind is slow and would otherwise run at every quote
         # leaves out file tests, like in -e'file'
+        # leaves out a word with another "'" right behind it, like in greet'text', because that is a string under "use v5.42", and without
+        # it, the second "'" would start a string right behind a name, which hardly any code has
         name_start = "(?:^|[^\\w$@%&*:'>-])"
         lowercase_name_behind = "(?='[a-zA-Z_])(?<=\\w)(?<=#{name_start}(?:[a-zA-Z_]\\w{0,50}::){0,5}[a-z_]\\w{0,100})(?<!(?:#{name_start}|CORE::)(?:#{perl_keyword}))"
-        name_in_package = "'[a-zA-Z_]\\w*(?:(?:::|'(?=[a-zA-Z_]))\\w+)*"
+        name_in_package = "(?>'[a-zA-Z_]\\w*(?:(?:::|'(?=[a-zA-Z_]))\\w+)*)(?!')"
         grammar[:old_package_separator] = in_patterns[
             match: "(?=[A-Z'])(?:(?<![\\w$@%&*:'])(?!CORE::)[A-Z]\\w*(?:::\\w+)*#{name_in_package}|#{lowercase_name_behind}#{name_in_package})"
         ]

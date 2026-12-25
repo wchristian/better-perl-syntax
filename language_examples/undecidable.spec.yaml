@@ -736,11 +736,11 @@
 - source: '#'
   scopes:
     - punctuation.definition.comment
-- source: ' lc''ABC''. Perl reads it the same way, until "use v5.42" turns the separator off and foo''bar'''
+- source: ' lc''ABC''. Perl reads it the same way, until "use v5.42" turns the separator off. A call with a'
 - source: '#'
   scopes:
     - punctuation.definition.comment
-- source: ' becomes a call with a string.'
+- source: ' string, which foo''bar'' then is, is only recognized when the string is a single word.'
   scopesEnd:
     - comment.line.number-sign
 - source: print
@@ -776,6 +776,36 @@
   scopes:
     - punctuation.definition.string.begin
 - source: ABC
+- source: ''''
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.single
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: ' foo'
+- source: ''''
+  scopesBegin:
+    - string.quoted.single
+  scopes:
+    - punctuation.definition.string.begin
+- source: bar
+- source: ''''
+  scopes:
+    - punctuation.definition.string.end
+  scopesEnd:
+    - string.quoted.single
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: ' Foo'
+- source: ''''
+  scopesBegin:
+    - string.quoted.single
+  scopes:
+    - punctuation.definition.string.begin
+- source: bar
 - source: ''''
   scopes:
     - punctuation.definition.string.end
