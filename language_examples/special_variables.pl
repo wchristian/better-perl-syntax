@@ -13,3 +13,7 @@ return if $level > $
   Log::Log4perl::Level::PRIORITY{$level} and $x;
 # it costs 5 $
 print 1;
+
+# the array @$, its last index and the hash %$, but dereferences with a name behind them
+my $errstr = @$ || "none"; my @copy = @$; push @$, $#$; my %copy = %$;
+my @list = @$name; my %map = %$name; my $rest = $size %$name; print "$#$name @$name";

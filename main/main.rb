@@ -335,6 +335,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 :spaced_name,
                 # not part of :variable, because strings and regexes include that, and hashes don't interpolate
                 :hash_variable,
+                :punctuation_array,
                 :punctuation_hash,
                 :typeglob,
                 :ampersand_name,
@@ -1021,10 +1022,16 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 glob["#{star_as_value}(?:\\^[A-Z]|\\d+|[!\"%&'()+,\\-.\\/:;<=>?@\\[\\]\\\\^`|~])(?=\\s|[;,)}{]|$)"],
             ]
         }
+        # the array @$ and its last index $#$, which are only that where no name follows, because @$name is a dereference
+        grammar[:punctuation_array] = {
+            match: "(@|\\$#)\\$(?=\\s|[;,)}\\]]|$)",
+            name: "variable.other.readwrite.global.array.perl",
+            captures: { "1" => { name: "punctuation.definition.variable.perl" } },
+        }
         # the hashes of punctuation variables, like %/ and %, which are a modulus behind a value
         # leaves out quotes and brackets, which are more likely to be on their own, and "%=", which can continue the line before
         grammar[:punctuation_hash] = {
-            match: "(?=%)#{value_expected}(%)[&,.\\/:;<>?@\\\\|~](?=\\s|[;,)}{]|$)",
+            match: "(?=%)#{value_expected}(%)(?:[&,.\\/:;<>?@\\\\|~]|\\$(?!\\{))(?=\\s|[;,)}{]|$)",
             name: "variable.other.readwrite.global.hash.perl",
             captures: { "1" => { name: "punctuation.definition.variable.perl" } },
         }
