@@ -95,3 +95,28 @@ TWO
 third text
 TWO
 $name = 1;
+
+# several with the same label on one line, in lowercase or with spaces, and with other words alone on a line of the text
+show(<<"the end", <<"the end");
+first $text with a " quote
+the end
+second $text
+the end
+show(<<'eot', <<eot, <<"eot");
+first text
+TODO
+eot
+second text
+eot
+third $text
+eot
+show(<<END, <<END);
+first text
+TODO
+END
+second text
+END
+show(<<end, 1); # <<end
+only text
+end
+$name = 1;

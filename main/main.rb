@@ -492,29 +492,26 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                 patterns: patterns,
             }
         end
-        # takes several heredocs on a line whose last label also stands at an earlier one, like in f(<<END, <<END), and only ends at the label
-        # of the last one
-        # takes the texts before the last one in ranges of their own, which end at any uppercase word alone on its line, because patterns can't
-        # refer to the labels of the range around them
+        # takes several heredocs on a line that share the label of the last one, like in f(<<END, <<END), and only ends at the last of these labels
+        # takes the texts before the last one in ranges of their own, which look for the label again, because patterns can't refer to the
+        # labels of the range around them
         # starts these ranges with "\G" on the line of the markers, because "\G" would otherwise match at the start of every later line
-        heredoc_texts_before_last = ->(count, patterns) do
-            {
-                begin: count == 1 ? "\\G#{line_end}" : "\\G(?=#{line_end})",
-                end: "^\\s*[A-Z_][A-Z0-9_]*$",
-                endCaptures: { "0" => { name: "punctuation.definition.string.perl string.unquoted.heredoc.perl" } },
-                patterns: count == 1 ? patterns : [heredoc_texts_before_last[count - 1, patterns], *patterns],
-            }
-        end
-        same_marker = "<<~?\\s*[\"'\\\\]?(?:\\2|\\3)"
-        repeated_label = "(?<=#{same_marker}[\"'\\s;,.)}\\]:?-].*#{same_marker}[\"']?#{after_last_marker})"
-        repeated_heredoc_texts = ->(quoted, bare, name, patterns) do
+        # needs a character behind each label, because <<end isn't the same as <<ending, and allows no "#" between the markers, because the last
+        # one could otherwise be in a comment
+        repeated_heredoc_texts = ->(label, groups, name, patterns) do
+            same_label = "(?:#{(2..groups + 1).map { |group| "\\#{group}" }.join("|")})"
+            same_marker = "<<~?\\s*(?:\"#{same_label}\"|'#{same_label}'|`#{same_label}`|\\\\?#{same_label})"
+            text = heredoc_text[label, name, patterns]
+            texts_before_last = ->(count) do
+                next patterns if count == 0
+                start = count == 1 ? text[:begin] : "(?=#{text[:begin]})"
+                [{ begin: "\\G#{start}", end: "^\\s*\\2\\3\\4$", endCaptures: text[:endCaptures], patterns: texts_before_last[count - 1] }, *patterns]
+            end
             [4, 3, 2].map do |count|
-                text = heredoc_text["#{quoted}|#{bare}", name, [heredoc_texts_before_last[count - 1, patterns], *patterns]]
-                markers = "(?<=(?:<<~?\\s*[\"'\\\\]?[a-zA-Z_].*){#{count}}\\n)"
-                text.merge(begin: "(?=#{text[:begin]}#{repeated_label}#{markers})")
+                markers = "(?:#{same_marker}[\\s;,.)}\\]:?-][^#]*){#{count - 1}}#{same_marker}#{after_last_marker}"
+                text.merge(begin: "(?=#{text[:begin]}(?<=#{markers}))", patterns: texts_before_last[count - 1])
             end
         end
-        uppercase_label = "([A-Z_][A-Z0-9_]*)"
         embedded_languages = {
             "HTML"       => ["text.html.embedded.perl"        , "text.html.basic"  ],
             "XML"        => ["text.xml.embedded.perl"         , "text.xml"         ],
@@ -525,8 +522,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         }
         grammar[:heredoc_text] = {
             patterns: [
-                *repeated_heredoc_texts["\\s*\"#{uppercase_label}\"", uppercase_label, "string.unquoted.heredoc.perl", interpolated],
-                *repeated_heredoc_texts["\\s*'#{uppercase_label}'", "\\\\#{uppercase_label}", "string.unquoted.heredoc.quote.perl", []],
+                *repeated_heredoc_texts['\s*"([^"$\n]+)"|\s*`([^`\n]+)`|([a-zA-Z_]\w*)', 3, "string.unquoted.heredoc.perl", interpolated],
+                *repeated_heredoc_texts["\\s*'([^'$\\n]+)'|\\\\([a-zA-Z_]\\w*)", 2, "string.unquoted.heredoc.quote.perl", []],
                 *embedded_languages.flat_map do |label, (name, language)|
                     [
                         heredoc_text["\\s*\"(#{label})\"|(#{label})", name, [*interpolated, { include: language }]],

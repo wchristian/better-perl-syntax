@@ -1220,9 +1220,6 @@
   scopesBegin:
     - string.unquoted.heredoc
 - source: ONE
-  scopes:
-    - punctuation.definition.string
-    - string.unquoted.heredoc
 - source: second text
 - source: TWO
   scopes:
@@ -1232,6 +1229,264 @@
   scopesEnd:
     - string.unquoted.heredoc
 - source: TWO
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: name
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: '1'
+  scopes:
+    - constant.numeric.decimal
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' several with the same label on one line, in lowercase or with spaces, and with other words alone on a line of the text'
+  scopesEnd:
+    - comment.line.number-sign
+- source: show
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '"the end"'
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '"the end"'
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: 'first '
+  scopesBegin:
+    - string.unquoted.heredoc
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ' with a " quote'
+- source: the end
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: 'second '
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - string.unquoted.heredoc
+    - variable.other.readwrite.global
+- source: the end
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: show
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.quote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '''eot'''
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.quote
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+  scopes:
+    - punctuation.definition.heredoc
+- source: eot
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '"eot"'
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: first text
+  scopesBegin:
+    - string.unquoted.heredoc
+- source: TODO
+- source: eot
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: second text
+- source: eot
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: 'third '
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - string.unquoted.heredoc
+    - variable.other.readwrite.global
+- source: eot
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: show
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+  scopes:
+    - punctuation.definition.heredoc
+- source: END
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+  scopes:
+    - punctuation.definition.heredoc
+- source: END
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: first text
+  scopesBegin:
+    - string.unquoted.heredoc
+- source: TODO
+- source: END
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: second text
+  scopesEnd:
+    - string.unquoted.heredoc
+- source: END
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: show
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+  scopes:
+    - punctuation.definition.heredoc
+- source: end
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '1'
+  scopes:
+    - constant.numeric.decimal
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' <<end'
+  scopesEnd:
+    - comment.line.number-sign
+- source: only text
+  scopes:
+    - string.unquoted.heredoc
+- source: end
   scopes:
     - punctuation.definition.string
     - string.unquoted.heredoc
