@@ -952,12 +952,12 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # because such a word is hardly ever anything else
         # starts at the end of the line, because a rule can't look back at the line before, and ends right at the start of the next line when
         # no bracket follows there, or for s and tr no delimiter
-        # leaves out operators behind a delimiter, because the "s" in /a/s is a modifier
+        # leaves out operators behind a delimiter, because the "s" in /a/s is a modifier, and the names of subs and methods
         before_operator = "^[^#]*(?:^|[\\s(,;{=~])"
         # checks the last character of the line first, for the same reason as at :regex_on_next_line
         on_next_line = ->(names, patterns, delimiters = "[\\[({<]") do
             last_letters = names.split("|").map { |name| name[-1] }.join
-            { begin: "#{line_end}(?<=[#{last_letters}\\s]\\n)(?<=#{before_operator}(?:#{names})\\s*\\n)", end: "^(?!\\s*#{delimiters})|(?<=\\S)", patterns: patterns }
+            { begin: "#{line_end}(?<=[#{last_letters}\\s]\\n)(?<=#{before_operator}(?:#{names})\\s*\\n)(?<!\\b(?:sub|method)\\s{1,20}(?:#{names})\\s{0,20}\\n)", end: "^(?!\\s*#{delimiters})|(?<=\\S)", patterns: patterns }
         end
         any_delimiter = "[^\\s\\w#]"
         # gives the operator alone the scope of what it starts as well, like it has in front of its delimiter

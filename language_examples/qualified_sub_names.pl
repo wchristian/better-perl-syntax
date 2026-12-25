@@ -6,3 +6,12 @@ sub ::in_main { return "a" }
 sub Old'style { return "a" }
 sub plain :method { return "a" }
 $x = "a";
+
+# subs named like a quote operator, with the block on the next line
+sub y
+{
+    return $_[0]{y};
+}
+sub qw
+{ return "text" }
+my $x = 1;
