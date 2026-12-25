@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.12
+
+- A ` #` in a one-line regex in brackets, like `m{a #b}`, is no longer colored as a comment when the regex has no `/x`
+- `@$`, `$#$` and `%$` are now colored as variables
+- Several heredocs with the same label on one line are now all colored as heredocs with any label, like `<<"the end"` or `<<eot`, not just with uppercase ones
+- A regex or string after a comment, as in `m # comment` with the brackets on the next line, is now colored as one for `m`, `qr`, `q`, `qq`, `qw` and `qx`, too
+- The old package separator after a lowercase name, as in `getcwd'PARENT`, no longer starts a string
+- Letters and digits as delimiters, as in `m xabcx`, are now recognized
+- The block of a sub named like a quote operator, like `sub y`, is no longer colored as a transliteration or string when its `{` is on the next line
+
 ## 2.0.11
 
 - The picture lines of a `format =` without a name are now colored as text instead of code
