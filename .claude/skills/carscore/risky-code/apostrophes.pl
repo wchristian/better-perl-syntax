@@ -27,6 +27,14 @@ don't();
 don't('string');
 print don't 'string';
 
+# the separator with other quotes behind it, which could look like a call with a string, as in greet'some text' under "use v5.42"
+opendir( getcwd'PARENT, 'string' );
+opendir( getcwd'PARENT, "it's" ); # it's a comment
+print don't $x, 'string', "it's";
+print don't $x =~ /'/, 'string';
+print don't $x =~ /'/;
+print don't $x; # it's a comment
+
 # strings behind operators
 print "same" if $x eq'a' or $x ne'b' and $x lt'c' && $x gt'd';
 print "same" if $x le'a' || $x ge'b' || $x cmp'c' xor $x eq'd';

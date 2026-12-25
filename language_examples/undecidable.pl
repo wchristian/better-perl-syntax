@@ -55,9 +55,12 @@ $text =~ s
   {a}{b}g;
 
 # The old package separator "'" counts after any name but perl's own keywords, as in eq'a' or
-# lc'ABC'. Perl reads it the same way, until "use v5.42" turns the separator off. A call with a
-# string, which foo'bar' then is, is only recognized when the string is a single word.
+# lc'ABC'. Perl reads it the same way, until "use v5.42" turns the separator off, and foo'bar'
+# becomes a call with a string. That is recognized by the quotes on the rest of the line, which
+# only pair up when the first one starts a string.
 print Foo'bar(), foo'bar(), lc'ABC', foo'bar', Foo'bar';
+foo'hello world'; foo'hello, "world"', 'text' if $x; foo'it\'s text' . 'text';
+opendir(foo'bar, 'text'); foo'bar $x, "it's"; foo'bar $x; # it's a comment
 isn't $got, 1;
 
 # "-word" is a string in "use" lines only. Elsewhere it may be a call of a declared sub, which
