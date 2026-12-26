@@ -3,6 +3,7 @@ format STDOUT_TOP =
 Name       it's the "Size"
 --------------------------
 .
+
 format STDOUT =
 @<<<<<<<<< @>>>>> @##.## ^<<<<~~
 $name,     "none", $size * 2, $rest # a comment
@@ -14,6 +15,7 @@ it's only text
 }
 .
 my $after = 'string';
+
 # without a name, the format belongs to STDOUT
 format =
 ^<<<<<<<<~~

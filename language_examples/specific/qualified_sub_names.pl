@@ -12,6 +12,7 @@ sub y
 {
     return $_[0]{y};
 }
+
 sub qw
 { return "text" }
 my $x = 1;

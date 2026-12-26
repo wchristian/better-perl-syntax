@@ -13,24 +13,30 @@ text with $variable
 END
     third  => 3,
 );
+
 print $handle <<END if $texts{first};
   END is only at the start of a line
 END
+
 sub usage { return <<'' }
 ends at an empty line
 
 my $indented = lc(<<~END);
     text with $variable
     END
+
 my $literal = [ <<\END ];
 text without $variable
 END
+
 my $output = trim( <<`END` );
 ls $directory
 END
+
 my $query = $database->prepare( <<"SQL" );
 SELECT * FROM users WHERE id = $id
 SQL
+
 print_texts( <<"ONE", <<"TWO" );
 first text
 ONE
@@ -46,9 +52,11 @@ my $last = $number << 2;
 show(sprintf<<END, $name);
 Dear %s
 END
+
 print STDERR<<END;
 Dear $name
 END
+
 init( \ <<"END" );
 Dear $name
 END
@@ -57,6 +65,7 @@ END
 show([<<"END", 1]);
 Dear $name
 END
+
 show($text||<<END, 1);
 Dear $name
 END
@@ -82,11 +91,13 @@ second $text
 END
 third $text
 END
+
 show(<<'END', <<'END');
 first $text
 END
 second $text
 END
+
 show(<<ONE, <<TWO, <<TWO);
 first text
 ONE
@@ -102,6 +113,7 @@ first $text with a " quote
 the end
 second $text
 the end
+
 show(<<'eot', <<eot, <<"eot");
 first text
 TODO
@@ -110,12 +122,14 @@ second text
 eot
 third $text
 eot
+
 show(<<END, <<END);
 first text
 TODO
 END
 second text
 END
+
 show(<<end, 1); # <<end
 only text
 end
@@ -137,6 +151,7 @@ the end
     fourth $text
     one
     four
+
 show(<<"", <<"");
 first $text with a " quote
 

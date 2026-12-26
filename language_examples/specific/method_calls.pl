@@ -19,6 +19,7 @@ $object
 $object->
     m # it's a method
     ( 'text', "it's" );
+
 $object-> # it's a comment
 
     # it's a comment
@@ -26,12 +27,16 @@ $object-> # it's a comment
     print(1)->
     SUPER::s("it's")->
     sort;
+
 $object->
     y if $visible && $object->is_visible;
+
 $object->
     $method( 'text', "it's" );
+
 $object->
     { m }[0];
+
 # not behind a comment with an arrow at its end ->
 m # it's a comment
     {it's "a regex};

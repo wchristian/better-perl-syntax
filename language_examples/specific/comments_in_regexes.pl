@@ -7,19 +7,24 @@ my $number = qr{
     (?: x {2}    # two of them )
     )
 }x;
+
 my $word = m/
     ( \w+ )      # it's a word!
 /x;
+
 $text =~ m(
     ( \w+        # a word
     )
 )x;
+
 $text =~ /
     ( \w+ )      # a word
 /xms;
+
 $text =~ s!
     ( \w+ )      # a word
 !$1#$2!x;
+
 $text =~ s{
     ( \w+ )      # a word
 }{$1 # $2}x;
@@ -34,4 +39,5 @@ my @ids = $path =~ m{ #([^ /]*)}g;
 $text =~ m(a (b #c) #d); $text =~ qr[a #b]i; $text =~ m<a #b>;
 $text =~ s{a #b}{c}; $text =~ s{a #b}/c/g; $text =~ s(a #b)
   (c);
+
 $text =~ m{a #b}x; $text =~ s{a #b}{c}gx; $text =~ s{a #b} /c/x;

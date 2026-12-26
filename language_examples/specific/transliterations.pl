@@ -2,19 +2,24 @@
 $count = tr/a-z//; tr/a-z//cd; y/a/b/; $text =~ tr/a-z/A-Z/r;
 $text =~ tr!/!,!; $text =~ tr,/,!,; $text =~ tr '/'!'; $text =~ tr#/#\##;
 $text =~ tr{a}{\}}d; $text =~ tr[a-z] [A-Z]; $text =~ tr<a><b>; $text =~ tr(a)(b)r; $text =~ tr{a}/b/;
+
 $text =~ tr{"a-z}
            {'A-Z}d;
+
 $text =~ tr
     ["a-z]
     ['A-Z];
+
 $text =~ tr
     /a-z/A-Z/;
 
 $text =~ tr # it's a comment
     {"a-z} {'A-Z};
+
 $text =~ tr/"a-
     z/'A-
     Z/;
+
 $text =~ y!"a-z!'A-
     Z!;
 

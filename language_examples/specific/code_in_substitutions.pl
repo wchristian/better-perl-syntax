@@ -10,26 +10,33 @@ $text =~ s{(a)}{
     if ($map{$name}) { $name = uc $name }
     $name;
 }ge;
+
 $text =~ s/(a)/
     my $name = $1;
     uc($name) . "x"
 /gex;
+
 $text =~ s/
     (a)
 /uc($1)/xe;
+
 $text =~ s{
     (a)
 }{uc($1)}xe;
+
 s,(&)(#?\w+;)?,
   $2 ? $1 . $2 : '&amp;',eg;
+
 $text =~ s/
     %(\w)
   /
     ($self->can("format_$1") || sub { $1 })->($self);
   /gex;
+
 $text =~ s!
     (\w+)
 ! $1 ? lc($1) : "" !egx;
+
 $text =~ s/
     (\w+)
 /<$1>/gx;

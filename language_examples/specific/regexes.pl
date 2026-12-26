@@ -28,13 +28,16 @@ $text =~ m{
     ^ (a|b) [(] # it's a comment with a bracket (
     $
 }x;
+
 $text =~ m/
     ^ (a|b) [(] # another one, with [
     $
 /x;
+
 $text =~ s/
     ^ (a|b) \1
 /$1 $name/x;
+
 $text =~ s{
     ^ (a|b) \1
 }
@@ -44,18 +47,22 @@ $text =~ s{
 $text =~ m;
     ^ (a|b)
 ;x;
+
 $text =~ s,
     ^ (a|b)
 ,$1,x;
+
 my ($a) = $text =~
     m:^(a): or $text =~ s:a:b:;
 
 # brackets on the line after the operator
 $text =~ m
     {^ "a" }x;
+
 $text =~ s
     {^ "a" }
     {'b'}x;
+
 $text =~ s
     [^ (a) ]   # comment
     [ $1 ? "b" : 'c' ]ex;
@@ -63,6 +70,7 @@ $text =~ s
 # other delimiters on the line after the operator
 $text =~ s
     !a!b!g;
+
 $text =~ s
     /(a)/$1 . "b"/e;
 
@@ -74,12 +82,16 @@ $text =~ s # it's a comment
 # other delimiters in regexes with several lines
 my $pattern = qr'it"s $text
     a\'b'x;
+
 $pattern = qr`it's
     a`x;
+
 $pattern = qr^it's
     a^x;
+
 $text =~ m,it's
     a,x;
+
 $text =~ s"it's
     a"b";
 
@@ -91,21 +103,26 @@ if ( -s $file ) { print $s / $m / $y }
 # a comment behind the operator, and the delimiter on a later line
 $text =~ m # it's a comment
     {a"b}x;
+
 $pattern = qr # it's a comment
 
     # and another one
     /a"b/i;
+
 $pattern = qr # it's a comment
 {
     a"b    # it's a comment in the regex
 }x;
+
 my @words = qw # it's a comment
     (it's a list);
+
 my $string = q # it's a comment
     /it's text/;
 
 # methods and subs instead
 $object->m # it's a comment
     ("text");
+
 sub qr # it's a comment
 { "text" }

@@ -25,11 +25,13 @@ my $double = count * 2; my $both = flags & 2;
 show_text <<END;
 a heredoc
 END
+
 my $shifted = count << 2;
 
 # A "/" alone at the start of a line is decided by how the line before it ends.
 my $ratio = $width
   / $height / 2;
+
 my ($name) = $line =~
   /(\w+)/;
 
@@ -38,11 +40,13 @@ my ($name) = $line =~
 $text =~ s{(\w+)}{
     $map{$1} // "?"
 }ge;
+
 # Without /e it is text, but is mostly colored as code anyway. This can't be fixed, because a
 # TextMate grammar sees only one line at a time, so the modifiers on a later line are unknown.
 $text =~ s{(\w+)}{
     plain text
 }g;
+
 # From a line on that starts with three words in a row that aren't Perl's own, it is text, because
 # in code, these would have to be calls of three subs without brackets or commas.
 $text =~ s{(\w+)}{
@@ -50,11 +54,14 @@ $text =~ s{(\w+)}{
     it isn't code, so "don't look for $1 in it
     if it's {text}
 }g;
+
 $text =~ s/(\w+)/the text isn't "code
     if it's $1 \/ $2/;
+
 $text =~ s{(\w+)}{
     one two three
 }e;
+
 $text =~ s/(\w+)/
     return uc $1 if $1; "it's code" . throw new Error
 /e;
@@ -83,10 +90,13 @@ foo'text #5'; foo'hello world'; # it's a comment
 # because text that is colored as code has them.
 foo'hello there
   world';
+
 foo'bar
   if $x;
+
 don't look here
   if $x;
+
 isn't $got, 1;
 
 # "-word" is a string in "use" lines only. Elsewhere it may be a call of a declared sub, which
