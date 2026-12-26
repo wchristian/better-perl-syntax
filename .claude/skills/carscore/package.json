@@ -1,9 +1,0 @@
-{
-  "private": true,
-  "dependencies": {
-    "vscode-jsonrpc": "10.0.2",
-    "vscode-oniguruma": "1.7.0",
-    "vscode-textmate": "9.4.1",
-    "web-tree-sitter": "0.27.3"
-  }
-}
