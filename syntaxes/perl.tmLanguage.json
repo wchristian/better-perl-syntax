@@ -2191,6 +2191,160 @@
         }
       ]
     },
+    "code_or_text_behind_delimiter": {
+      "patterns": [
+        {
+          "begin": "\\G(?<=(.))(?!(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>)(?:(?!\\1).)*$)",
+          "end": "(?=\\1)|^(?=(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>))",
+          "name": "meta.embedded.expression.perl",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "name": "string.regexp.replace.format.simple_delimiter.perl",
+          "match": "[^\\W_]+|\\s+|[^\\\\$@]"
+        },
+        {
+          "name": "string.regexp.replace.format.simple_delimiter.perl",
+          "begin": "(?=[\\\\$@])",
+          "end": "(?!\\G)",
+          "patterns": [
+            {
+              "include": "#escaped_char"
+            },
+            {
+              "include": "#variable"
+            },
+            {
+              "match": "\\G."
+            }
+          ]
+        }
+      ]
+    },
+    "code_or_text_in_braces": {
+      "patterns": [
+        {
+          "begin": "\\G(?!(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>)(?:(?!\\}).)*$)",
+          "end": "(?=\\})|^(?=(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>))",
+          "name": "meta.embedded.expression.perl",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "begin": "\\G|^",
+          "end": "(?=\\})",
+          "name": "string.regexp.replace.format.nested_braces.perl",
+          "patterns": [
+            {
+              "include": "#escaped_char"
+            },
+            {
+              "include": "#variable"
+            },
+            {
+              "include": "#nested_braces_interpolated"
+            }
+          ]
+        }
+      ]
+    },
+    "code_or_text_in_brackets": {
+      "patterns": [
+        {
+          "begin": "\\G(?!(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>)(?:(?!\\]).)*$)",
+          "end": "(?=\\])|^(?=(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>))",
+          "name": "meta.embedded.expression.perl",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "begin": "\\G|^",
+          "end": "(?=\\])",
+          "name": "string.regexp.replace.format.nested_brackets.perl",
+          "patterns": [
+            {
+              "include": "#escaped_char"
+            },
+            {
+              "include": "#variable"
+            },
+            {
+              "include": "#nested_brackets_interpolated"
+            }
+          ]
+        }
+      ]
+    },
+    "code_or_text_in_ltgt": {
+      "patterns": [
+        {
+          "begin": "\\G(?!(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>)(?:(?!>).)*$)",
+          "end": "(?=>)|^(?=(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>))",
+          "name": "meta.embedded.expression.perl",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "begin": "\\G|^",
+          "end": "(?=>)",
+          "name": "string.regexp.replace.format.nested_ltgt.perl",
+          "patterns": [
+            {
+              "include": "#escaped_char"
+            },
+            {
+              "include": "#variable"
+            },
+            {
+              "include": "#nested_ltgt_interpolated"
+            }
+          ]
+        }
+      ]
+    },
+    "code_or_text_in_parens": {
+      "patterns": [
+        {
+          "begin": "\\G(?!(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>)(?:(?!\\)).)*$)",
+          "end": "(?=\\))|^(?=(?:\\s*(?!(?:new|abs|accept|alarm|all|and|any|atan2|bind|binmode|bless|break|caller|catch|chdir|chmod|chomp|chop|chown|chr|chroot|class|close|closedir|cmp|connect|continue|cos|crypt|dbmclose|dbmopen|default|defer|defined|delete|die|do|dump|each|else|elsif|endgrent|endhostent|endnetent|endprotoent|endpwent|endservent|eof|eq|equ|eval|evalbytes|exec|exists|exit|exp|fc|fcntl|field|fileno|finally|flock|for|foreach|fork|format|formline|ge|getc|getgrent|getgrgid|getgrnam|gethostbyaddr|gethostbyname|gethostent|getlogin|getnetbyaddr|getnetbyname|getnetent|getpeername|getpgrp|getppid|getpriority|getprotobyname|getprotobynumber|getprotoent|getpwent|getpwnam|getpwuid|getservbyname|getservbyport|getservent|getsockname|getsockopt|given|glob|gmtime|goto|grep|gt|hex|if|index|int|ioctl|isa|join|keys|kill|last|lc|lcfirst|le|length|link|listen|local|localtime|lock|log|lstat|lt|m|map|method|mkdir|msgctl|msgget|msgrcv|msgsnd|my|ne|neu|next|no|not|oct|open|opendir|or|ord|our|pack|package|pipe|pop|pos|print|printf|prototype|push|q|qq|qr|quotemeta|qw|qx|rand|read|readdir|readline|readlink|readpipe|recv|redo|ref|rename|require|reset|return|reverse|rewinddir|rindex|rmdir|s|say|scalar|seek|seekdir|select|semctl|semget|semop|send|setgrent|sethostent|setnetent|setpgrp|setpriority|setprotoent|setpwent|setservent|setsockopt|shift|shmctl|shmget|shmread|shmwrite|shutdown|sin|sleep|socket|socketpair|sort|splice|split|sprintf|sqrt|srand|stat|state|study|sub|substr|symlink|syscall|sysopen|sysread|sysseek|system|syswrite|tell|telldir|tie|tied|time|times|tr|truncate|try|uc|ucfirst|umask|undef|unless|unlink|unpack|unshift|untie|until|use|utime|values|vec|wait|waitpid|wantarray|warn|when|while|write|x|xor|y)(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>))",
+          "name": "meta.embedded.expression.perl",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        },
+        {
+          "begin": "\\G|^",
+          "end": "(?=\\))",
+          "name": "string.regexp.replace.format.nested_parens.perl",
+          "patterns": [
+            {
+              "include": "#escaped_char"
+            },
+            {
+              "include": "#variable"
+            },
+            {
+              "include": "#nested_parens_interpolated"
+            }
+          ]
+        }
+      ]
+    },
     "comma": {
       "match": ",",
       "name": "punctuation.separator.comma.perl"
@@ -7160,7 +7314,6 @@
                 {
                   "begin": "(?!(?<closed>\\{(?:[^\\{\\}\\\\]++|\\\\.|\\g<closed>)*+\\})(?![a-z]*e))\\{",
                   "end": "\\}",
-                  "contentName": "meta.embedded.expression.perl",
                   "captures": {
                     "0": {
                       "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -7168,14 +7321,13 @@
                   },
                   "patterns": [
                     {
-                      "include": "$self"
+                      "include": "#code_or_text_in_braces"
                     }
                   ]
                 },
                 {
                   "begin": "(?!(?<closed>\\[(?:[^\\[\\]\\\\]++|\\\\.|\\g<closed>)*+\\])(?![a-z]*e))\\[",
                   "end": "\\]",
-                  "contentName": "meta.embedded.expression.perl",
                   "captures": {
                     "0": {
                       "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -7183,14 +7335,13 @@
                   },
                   "patterns": [
                     {
-                      "include": "$self"
+                      "include": "#code_or_text_in_brackets"
                     }
                   ]
                 },
                 {
                   "begin": "(?!(?<closed><(?:[^<>\\\\]++|\\\\.|\\g<closed>)*+>)(?![a-z]*e))<",
                   "end": ">",
-                  "contentName": "meta.embedded.expression.perl",
                   "captures": {
                     "0": {
                       "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -7198,14 +7349,13 @@
                   },
                   "patterns": [
                     {
-                      "include": "$self"
+                      "include": "#code_or_text_in_ltgt"
                     }
                   ]
                 },
                 {
                   "begin": "(?!(?<closed>\\((?:[^\\(\\)\\\\]++|\\\\.|\\g<closed>)*+\\))(?![a-z]*e))\\(",
                   "end": "\\)",
-                  "contentName": "meta.embedded.expression.perl",
                   "captures": {
                     "0": {
                       "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -7213,7 +7363,7 @@
                   },
                   "patterns": [
                     {
-                      "include": "$self"
+                      "include": "#code_or_text_in_parens"
                     }
                   ]
                 },
@@ -8734,7 +8884,6 @@
         {
           "begin": "\\b(?<!->|::|[$@%&])(s)(?:\\s*(?=[/!|%~@])|(?=#)|(?=[,:;^+\\-.?&*$\"`]|=(?!>)|')(?<=(?:[=!]~|^)\\s{0,200}\\w{1,2}))(.)((?>(?!\\2)[^\\\\]|\\\\.)*)(\\2)",
           "end": "(\\2)([a-z]*)",
-          "contentName": "meta.embedded.expression.perl",
           "beginCaptures": {
             "1": {
               "name": "string.regexp.replace.perl punctuation.definition.string.perl support.function.perl"
@@ -8764,7 +8913,7 @@
           },
           "patterns": [
             {
-              "include": "$self"
+              "include": "#code_or_text_behind_delimiter"
             }
           ]
         },
@@ -8844,10 +8993,9 @@
             {
               "begin": "(?<=(.))",
               "end": "(?=\\1)",
-              "contentName": "meta.embedded.expression.perl",
               "patterns": [
                 {
-                  "include": "$self"
+                  "include": "#code_or_text_behind_delimiter"
                 }
               ]
             }
@@ -9058,7 +9206,6 @@
             {
               "begin": "(?!(?<closed>\\{(?:[^\\{\\}\\\\]++|\\\\.|\\g<closed>)*+\\})(?![a-z]*e))\\{",
               "end": "\\}",
-              "contentName": "meta.embedded.expression.perl",
               "captures": {
                 "0": {
                   "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -9066,14 +9213,13 @@
               },
               "patterns": [
                 {
-                  "include": "$self"
+                  "include": "#code_or_text_in_braces"
                 }
               ]
             },
             {
               "begin": "(?!(?<closed>\\[(?:[^\\[\\]\\\\]++|\\\\.|\\g<closed>)*+\\])(?![a-z]*e))\\[",
               "end": "\\]",
-              "contentName": "meta.embedded.expression.perl",
               "captures": {
                 "0": {
                   "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -9081,14 +9227,13 @@
               },
               "patterns": [
                 {
-                  "include": "$self"
+                  "include": "#code_or_text_in_brackets"
                 }
               ]
             },
             {
               "begin": "(?!(?<closed><(?:[^<>\\\\]++|\\\\.|\\g<closed>)*+>)(?![a-z]*e))<",
               "end": ">",
-              "contentName": "meta.embedded.expression.perl",
               "captures": {
                 "0": {
                   "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -9096,14 +9241,13 @@
               },
               "patterns": [
                 {
-                  "include": "$self"
+                  "include": "#code_or_text_in_ltgt"
                 }
               ]
             },
             {
               "begin": "(?!(?<closed>\\((?:[^\\(\\)\\\\]++|\\\\.|\\g<closed>)*+\\))(?![a-z]*e))\\(",
               "end": "\\)",
-              "contentName": "meta.embedded.expression.perl",
               "captures": {
                 "0": {
                   "name": "string.regexp.replace.perl punctuation.definition.string.perl"
@@ -9111,7 +9255,7 @@
               },
               "patterns": [
                 {
-                  "include": "$self"
+                  "include": "#code_or_text_in_parens"
                 }
               ]
             },

@@ -555,6 +555,23 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # their end
         # leaves out the delimiters of the regex, because Perl also looks for its end inside of comments
         comment_without = ->(delimiters) { { match: "(?<=^|\\s)(#)[^#{delimiters}]*", name: "comment.line.number-sign.perl", captures: { "1" => { name: "punctuation.definition.comment.perl" } } } }
+        # the keywords of perl (regen/keywords.pl), and x
+        # has the words that need a feature as well, like say
+        perl_keyword = %w[
+            abs accept alarm all and any atan2 bind binmode bless break caller catch chdir chmod chomp chop chown chr chroot class close closedir
+            cmp connect continue cos crypt dbmclose dbmopen default defer defined delete die do dump each else elsif endgrent endhostent endnetent
+            endprotoent endpwent endservent eof eq equ eval evalbytes exec exists exit exp fc fcntl field fileno finally flock for foreach fork
+            format formline ge getc getgrent getgrgid getgrnam gethostbyaddr gethostbyname gethostent getlogin getnetbyaddr getnetbyname getnetent
+            getpeername getpgrp getppid getpriority getprotobyname getprotobynumber getprotoent getpwent getpwnam getpwuid getservbyname
+            getservbyport getservent getsockname getsockopt given glob gmtime goto grep gt hex if index int ioctl isa join keys kill last lc
+            lcfirst le length link listen local localtime lock log lstat lt m map method mkdir msgctl msgget msgrcv msgsnd my ne neu next no not
+            oct open opendir or ord our pack package pipe pop pos print printf prototype push q qq qr quotemeta qw qx rand read readdir readline
+            readlink readpipe recv redo ref rename require reset return reverse rewinddir rindex rmdir s say scalar seek seekdir select semctl
+            semget semop send setgrent sethostent setnetent setpgrp setpriority setprotoent setpwent setservent setsockopt shift shmctl shmget
+            shmread shmwrite shutdown sin sleep socket socketpair sort splice split sprintf sqrt srand stat state study sub substr symlink syscall
+            sysopen sysread sysseek system syswrite tell telldir tie tied time times tr truncate try uc ucfirst umask undef unless unlink unpack
+            unshift untie until use utime values vec wait waitpid wantarray warn when while write x xor y
+        ].join("|")
         # one of the words, but not as the end of a longer name, a variable, a method or a package
         word_from = ->(words) { "(?:^|[^\\w$@%&*>:-])(?:#{words.join("|")})" }
         regex_function = word_from[%w[split grep map if unless while until and or xor not return when eq ne lt gt le ge cmp]]
@@ -811,17 +828,45 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # the second part of s///e, with a scope that lets themes give it the color of code instead of that of a string
         code = { name: "meta.embedded.expression.perl", patterns: [{ include: "$self" }] }
         in_substitution = ->(scopes) { { name: "#{substitution}.perl #{scopes[:name]}" } }
-        code_in_brackets = brackets.values.map do |opening, closing|
+        # three words in a row that perl doesn't know, which are hardly ever code
+        # takes the quote-like operators with one letter for words, because these are in text as well, and leaves out "new", because of calls
+        # like "throw new Error"
+        three_plain_words = "(?:\\s*(?!(?:new|#{perl_keyword})(?<!\\b[mqsy])\\b)[a-zA-Z]+(?:'[a-z]+)?(?=[\\s,.!?])){3}(?!\\s*=>)"
+        # the contents of a second part that can have several lines, for a range that ends at its closing delimiter
+        # takes them for code, because they nearly always are, and the modifiers only come at their end, but for text from the first line on
+        # that starts with three plain words
+        code_or_text = ->(closing, text, start = "") do
+            [
+                {
+                    begin: "\\G#{start}(?!#{three_plain_words}(?:(?!#{closing}).)*$)",
+                    end: "(?=#{closing})|^(?=#{three_plain_words})",
+                    name: code[:name],
+                    patterns: code[:patterns],
+                },
+                *text,
+            ]
+        end
+        code_in_brackets = brackets.map do |kind, (opening, closing)|
             closed = "(?<closed>#{opening}(?:[^#{opening}#{closing}\\\\]++|\\\\.|\\g<closed>)*+#{closing})"
+            text = { begin: "\\G|^", end: "(?=#{closing})", name: "#{substitution}.format.nested_#{kind}.perl", patterns: replacement_in[kind] }
+            grammar[:"code_or_text_in_#{kind}"] = { patterns: code_or_text[closing, [text]] }
             {
-                # takes brackets that don't close on their line for code as well, because they nearly always are
                 begin: "(?!#{closed}(?![a-z]*e))#{opening}",
                 end: closing,
-                contentName: code[:name],
                 captures: { "0" => in_substitution[quote] },
-                patterns: code[:patterns],
+                patterns: [{ include: "#code_or_text_in_#{kind}" }],
             }
         end
+        # the same for a second part between simple delimiters
+        # takes the text in small pieces, because only the range around it knows the closing delimiter
+        text = { name: "#{substitution}.format.simple_delimiter.perl" }
+        pieces_of_text = [
+            text.merge(match: "[^\\W_]+|\\s+|[^\\\\$@]"),
+            # a variable, an escaped character, or a "$", "@" or "\" alone
+            text.merge(begin: "(?=[\\\\$@])", end: "(?!\\G)", patterns: [*interpolated, { match: "\\G." }]),
+        ]
+        grammar[:code_or_text_behind_delimiter] = { patterns: code_or_text["\\1", pieces_of_text, "(?<=(.))"] }
+        code_or_text_behind_delimiter = [{ include: "#code_or_text_behind_delimiter" }]
         # is for a second part with other delimiters than the first, like in s{a}/code/e
         code_behind_bracket = {
             match: "#{second_delimiter}(#{up_to[1]})(\\1)(?=[a-z]*e)",
@@ -873,11 +918,10 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         grammar[:substitution] = {
             patterns: [
                 *substitution_on_one_line["s"],
-                # takes a second part with several lines for code, because it nearly always is, and the modifiers only come at its end
+                # the ones whose second part has several lines
                 {
                     begin: "#{quote_like}(s)#{multiline_delimiter}#{up_to_delimiter}",
                     end: closing_delimiter,
-                    contentName: code[:name],
                     beginCaptures: {
                         "1" => in_substitution[operator],
                         "2" => in_substitution[quote],
@@ -885,7 +929,7 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                         "4" => in_substitution[quote],
                     },
                     endCaptures: { "1" => in_substitution[quote], "2" => in_substitution[modifiers] },
-                    patterns: code[:patterns],
+                    patterns: code_or_text_behind_delimiter,
                 },
                 # has no scope around both parts, so that code in the second part isn't nested in the scope of the regex
                 {
@@ -906,8 +950,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
                         # code or text that ends on its line, told apart by the modifiers
                         { match: "(?<=(.))(#{up_to[1]})(?=\\1[a-z]*e)", captures: { "2" => code } },
                         { match: "(?<=(.))(#{up_to[1]})(?=\\1)", captures: { "2" => { name: "#{substitution}.format.simple_delimiter.perl", patterns: interpolated } } },
-                        # takes a second part with several lines for code, for the same reason as the rule above
-                        { begin: "(?<=(.))", end: "(?=\\1)", contentName: code[:name], patterns: code[:patterns] },
+                        # code or text with several lines
+                        { begin: "(?<=(.))", end: "(?=\\1)", patterns: code_or_text_behind_delimiter },
                     ],
                 },
                 substitution_in_brackets["s"],
@@ -1115,23 +1159,6 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             end: "^(?!\\s*(?:[a-zA-Z_]|::))|(?<=\\S)",
             patterns: [{ match: spaced_name, name: "variable.other.readwrite.global.perl" }],
         }
-        # the keywords of perl (regen/keywords.pl), and x, which end in front of a "'" that starts a string, like in eq'a'
-        # has the words that need a feature as well, like say
-        perl_keyword = %w[
-            abs accept alarm all and any atan2 bind binmode bless break caller catch chdir chmod chomp chop chown chr chroot class close closedir
-            cmp connect continue cos crypt dbmclose dbmopen default defer defined delete die do dump each else elsif endgrent endhostent endnetent
-            endprotoent endpwent endservent eof eq equ eval evalbytes exec exists exit exp fc fcntl field fileno finally flock for foreach fork
-            format formline ge getc getgrent getgrgid getgrnam gethostbyaddr gethostbyname gethostent getlogin getnetbyaddr getnetbyname getnetent
-            getpeername getpgrp getppid getpriority getprotobyname getprotobynumber getprotoent getpwent getpwnam getpwuid getservbyname
-            getservbyport getservent getsockname getsockopt given glob gmtime goto grep gt hex if index int ioctl isa join keys kill last lc
-            lcfirst le length link listen local localtime lock log lstat lt m map method mkdir msgctl msgget msgrcv msgsnd my ne neu next no not
-            oct open opendir or ord our pack package pipe pop pos print printf prototype push q qq qr quotemeta qw qx rand read readdir readline
-            readlink readpipe recv redo ref rename require reset return reverse rewinddir rindex rmdir s say scalar seek seekdir select semctl
-            semget semop send setgrent sethostent setnetent setpgrp setpriority setprotoent setpwent setservent setsockopt shift shmctl shmget
-            shmread shmwrite shutdown sin sleep socket socketpair sort splice split sprintf sqrt srand stat state study sub substr symlink syscall
-            sysopen sysread sysseek system syswrite tell telldir tie tied time times tr truncate try uc ucfirst umask undef unless unlink unpack
-            unshift untie until use utime values vec wait waitpid wantarray warn when while write x xor y
-        ].join("|")
         # names with the old package separator, like Internals'SvREFCNT, getcwd'PARENT and isn't, whose "'" would otherwise start a string
         # takes a lowercase name at the "'", because that is rarer than the start of a word, and a regex that starts there is tried less often
         # checks the characters around the "'" first, because the full lookbehind is slow and would otherwise run at every quote
