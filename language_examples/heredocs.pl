@@ -62,7 +62,7 @@ Dear $name
 END
 $name = 1;
 
-# two on one line, which have the color of the last one, and a shift behind one
+# two on one line, and a shift behind one
 show(<<"ONE", <<'TWO', 1 << 2);
 Dear $name
 ONE
@@ -119,4 +119,27 @@ END
 show(<<end, 1); # <<end
 only text
 end
+$name = 1;
+
+# several with different labels on one line, with the label of another one alone on a line of the text
+show(<<one, <<'two', <<"the end", <<~four);
+first $text with a " quote
+two
+the end
+four
+one
+second $text, which isn't a variable
+one
+two
+third $text
+two
+the end
+    fourth $text
+    one
+    four
+show(<<"", <<"");
+first $text with a " quote
+
+second $text with a " quote
+
 $name = 1;

@@ -514,7 +514,12 @@
 - source: first text
   scopesBegin:
     - string.unquoted.heredoc
+  scopes:
+    - string.unquoted.heredoc
 - source: ONE
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
 - source: second text
   scopesEnd:
     - string.unquoted.heredoc
@@ -889,7 +894,7 @@
     - comment.line.number-sign
   scopes:
     - punctuation.definition.comment
-- source: ' two on one line, which have the color of the last one, and a shift behind one'
+- source: ' two on one line, and a shift behind one'
   scopesEnd:
     - comment.line.number-sign
 - source: show
@@ -942,10 +947,23 @@
 - source: ;
   scopes:
     - punctuation.terminator.statement
-- source: Dear $name
+- source: 'Dear '
   scopesBegin:
     - string.unquoted.heredoc.quote
+    - string.unquoted.heredoc
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: name
+  scopesEnd:
+    - string.unquoted.heredoc
+    - variable.other.readwrite.global
 - source: ONE
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
 - source: Dear $name
   scopesEnd:
     - string.unquoted.heredoc.quote
@@ -1079,6 +1097,8 @@
 - source: 'first '
   scopesBegin:
     - string.unquoted.heredoc
+    - string.unquoted.heredoc
+    - string.unquoted.heredoc
 - source: $
   scopesBegin:
     - variable.other.readwrite.global
@@ -1088,6 +1108,8 @@
   scopesEnd:
     - variable.other.readwrite.global
 - source: ' with a " quote'
+  scopesEnd:
+    - string.unquoted.heredoc
 - source: END
   scopes:
     - punctuation.definition.string
@@ -1100,6 +1122,7 @@
     - punctuation.definition.variable
 - source: text
   scopesEnd:
+    - string.unquoted.heredoc
     - variable.other.readwrite.global
 - source: END
   scopes:
@@ -1156,6 +1179,8 @@
     - punctuation.terminator.statement
 - source: first $text
   scopesBegin:
+    - string.unquoted.heredoc.quote
+  scopes:
     - string.unquoted.heredoc.quote
 - source: END
   scopes:
@@ -1219,8 +1244,16 @@
 - source: first text
   scopesBegin:
     - string.unquoted.heredoc
+    - string.unquoted.heredoc
+  scopes:
+    - string.unquoted.heredoc
 - source: ONE
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
 - source: second text
+  scopesEnd:
+    - string.unquoted.heredoc
 - source: TWO
   scopes:
     - punctuation.definition.string
@@ -1295,6 +1328,7 @@
 - source: 'first '
   scopesBegin:
     - string.unquoted.heredoc
+    - string.unquoted.heredoc
 - source: $
   scopesBegin:
     - variable.other.readwrite.global
@@ -1304,6 +1338,8 @@
   scopesEnd:
     - variable.other.readwrite.global
 - source: ' with a " quote'
+  scopesEnd:
+    - string.unquoted.heredoc
 - source: the end
   scopes:
     - punctuation.definition.string
@@ -1373,12 +1409,18 @@
 - source: first text
   scopesBegin:
     - string.unquoted.heredoc
+    - string.unquoted.heredoc
+    - string.unquoted.heredoc.quote
 - source: TODO
+  scopesEnd:
+    - string.unquoted.heredoc.quote
 - source: eot
   scopes:
     - punctuation.definition.string
     - string.unquoted.heredoc
 - source: second text
+  scopesEnd:
+    - string.unquoted.heredoc
 - source: eot
   scopes:
     - punctuation.definition.string
@@ -1435,7 +1477,10 @@
 - source: first text
   scopesBegin:
     - string.unquoted.heredoc
+    - string.unquoted.heredoc
 - source: TODO
+  scopesEnd:
+    - string.unquoted.heredoc
 - source: END
   scopes:
     - punctuation.definition.string
@@ -1489,6 +1534,218 @@
 - source: end
   scopes:
     - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: name
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '='
+  scopes:
+    - keyword.operator.assignment
+- source: '1'
+  scopes:
+    - constant.numeric.decimal
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: '#'
+  scopesBegin:
+    - comment.line.number-sign
+  scopes:
+    - punctuation.definition.comment
+- source: ' several with different labels on one line, with the label of another one alone on a line of the text'
+  scopesEnd:
+    - comment.line.number-sign
+- source: show
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+  scopes:
+    - punctuation.definition.heredoc
+- source: one
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.quote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '''two'''
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.quote
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '"the end"'
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+  scopes:
+    - punctuation.definition.heredoc
+- source: ~four
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: 'first '
+  scopesBegin:
+    - string.unquoted.heredoc
+    - string.unquoted.heredoc
+    - string.unquoted.heredoc.quote
+    - string.unquoted.heredoc
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ' with a " quote'
+- source: two
+- source: the end
+- source: four
+  scopesEnd:
+    - string.unquoted.heredoc
+- source: one
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: 'second $text, which isn''t a variable'
+- source: one
+  scopesEnd:
+    - string.unquoted.heredoc.quote
+- source: two
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: 'third '
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: two
+  scopesEnd:
+    - string.unquoted.heredoc
+- source: the end
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: '    fourth '
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: '    one'
+  scopesEnd:
+    - string.unquoted.heredoc
+- source: '    four'
+  scopes:
+    - punctuation.definition.string
+    - string.unquoted.heredoc
+- source: show
+  scopes:
+    - entity.name.function.call
+- source: (
+  scopes:
+    - punctuation.section.arguments
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '""'
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+- source: ','
+  scopes:
+    - punctuation.separator.comma
+- source: '<<'
+  scopesBegin:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+  scopes:
+    - punctuation.definition.heredoc
+- source: '""'
+  scopesEnd:
+    - punctuation.definition.string
+    - string.unquoted.heredoc.doublequote
+- source: )
+  scopes:
+    - punctuation.section.arguments
+- source: ;
+  scopes:
+    - punctuation.terminator.statement
+- source: 'first '
+  scopesBegin:
+    - string.unquoted.heredoc
+    - string.unquoted.heredoc
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ' with a " quote'
+  scopesEnd:
+    - string.unquoted.heredoc
+- source: 'second '
+- source: $
+  scopesBegin:
+    - variable.other.readwrite.global
+  scopes:
+    - punctuation.definition.variable
+- source: text
+  scopesEnd:
+    - variable.other.readwrite.global
+- source: ' with a " quote'
+  scopesEnd:
     - string.unquoted.heredoc
 - source: $
   scopesBegin:

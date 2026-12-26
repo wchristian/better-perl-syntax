@@ -469,48 +469,35 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             ]
         }
         interpolated = [{ include: "#escaped_char" }, { include: "#variable" }]
-        # takes the text of all heredocs on a line as that of the last one, because a range can only end at one label, and its patterns can't
-        # refer to the labels of its start
         # leaves out "<<" that can only be a shift, and spells "a < that isn't the first of a <<" out, because lookaheads have no effect in a
         # lookbehind
         no_marker_behind = /(?:\$#|[^"'#\\\n<]|\\.|<[^<"'#\\\n]|<<(?:=|\s*[\d$])|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')*/.source
-        after_last_marker = "(?:[\\s;,.)}\\]:?-]#{no_marker_behind})?(?:#.*)?\\n"
+        # needs a character behind each label, because <<end isn't the same as <<ending
+        text_behind_marker = "[\\s;,.)}\\]:?-]#{no_marker_behind}"
+        any_marker = "<<~?(?:\\s*\"[^\"$\\n]*\"|\\s*'[^'$\\n]*'|\\s*`[^`\\n]*`|\\\\?[a-zA-Z_]\\w*)"
+        after_marker_with = ->(later_markers) { "(?:#{text_behind_marker}#{any_marker}){#{later_markers}}(?:#{text_behind_marker})?(?:#.*)?\\n" }
         # the "\n" that vscode-textmate puts at the end of every line, followed by the end of the string, because Oniguruma would otherwise read
         # the whole line to find it
         # uses \Z, because vscode-textmate turns \z into "$(?!\n)(?<!\n)", which never matches behind a "\n"
         line_end = "\\n\\Z"
         # a q(), qq{}, qw[] or qx() that is still open, because a "<<" in it, like in q($_=<<'';y;...), is part of the string
         in_q_string = "(?:^|[^\\w$@%&>:])q[qwx]?\\s*(?:\\((?:[^()\\\\\\n]|\\\\.)*|\\{(?:[^{}\\\\\\n]|\\\\.)*|\\[(?:[^\\[\\]\\\\\\n]|\\\\.)*)"
-        heredoc_text = ->(label, name, patterns) do
+        # the text of a heredoc whose marker has the given number of other markers behind it on its line, up to 3
+        # holds the text of the heredoc before it in a range of its own at its start, so that each text ends at its own label: the ranges for
+        # f(<<A, <<B) start with that of B, which has that of A inside
+        # takes no text at its start, and starts the ranges inside with "\G", so that all of them start at the end of the line of the markers
+        heredoc_text = ->(label, name, patterns, later_markers) do
+            text_before = later_markers < 3 ? [{ include: "#heredoc_text_before_#{later_markers + 1}" }] : []
             {
                 # looks for any "<<" first, because the whole check is slow and would otherwise run at the end of every line
-                begin: "#{line_end}(?<=<<.*\\n)(?<!#{in_q_string}<<.*\\n)(?<=#{before_marker}<<(~?)(?:#{label})#{after_last_marker})",
+                begin: "#{"\\G" if later_markers > 0}(?=#{line_end}(?<=<<.*\\n)(?<!#{in_q_string}<<.*\\n)(?<=#{before_marker}<<(~?)(?:#{label})#{after_marker_with[later_markers]}))",
                 # only allows spaces before the label when the first group is "~", because "(?!)" never matches
-                end: "^(?:(?!\\1)\\s*)?\\2\\3\\4$",
+                # takes the "\n" of an empty line as well, because the same line would otherwise end both texts of f(<<"", <<"")
+                end: "^(?:(?!\\1)\\s*)?\\2\\3\\4$(?:(?<!.)\\n)?",
                 endCaptures: { "0" => { name: "punctuation.definition.string.perl string.unquoted.heredoc.perl" } },
                 contentName: name,
-                patterns: patterns,
+                patterns: [*text_before, *patterns],
             }
-        end
-        # takes several heredocs on a line that share the label of the last one, like in f(<<END, <<END), and only ends at the last of these labels
-        # takes the texts before the last one in ranges of their own, which look for the label again, because patterns can't refer to the
-        # labels of the range around them
-        # starts these ranges with "\G" on the line of the markers, because "\G" would otherwise match at the start of every later line
-        # needs a character behind each label, because <<end isn't the same as <<ending, and allows no "#" between the markers, because the last
-        # one could otherwise be in a comment
-        repeated_heredoc_texts = ->(label, groups, name, patterns) do
-            same_label = "(?:#{(2..groups + 1).map { |group| "\\#{group}" }.join("|")})"
-            same_marker = "<<~?\\s*(?:\"#{same_label}\"|'#{same_label}'|`#{same_label}`|\\\\?#{same_label})"
-            text = heredoc_text[label, name, patterns]
-            texts_before_last = ->(count) do
-                next patterns if count == 0
-                start = count == 1 ? text[:begin] : "(?=#{text[:begin]})"
-                [{ begin: "\\G#{start}", end: "^\\s*\\2\\3\\4$", endCaptures: text[:endCaptures], patterns: texts_before_last[count - 1] }, *patterns]
-            end
-            [4, 3, 2].map do |count|
-                markers = "(?:#{same_marker}[\\s;,.)}\\]:?-][^#]*){#{count - 1}}#{same_marker}#{after_last_marker}"
-                text.merge(begin: "(?=#{text[:begin]}(?<=#{markers}))", patterns: texts_before_last[count - 1])
-            end
         end
         embedded_languages = {
             "HTML"       => ["text.html.embedded.perl"        , "text.html.basic"  ],
@@ -520,20 +507,25 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
             "SQL"        => ["source.sql.embedded.perl"       , "source.sql"       ],
             "POSTSCRIPT" => ["source.postscript.embedded.perl", "source.postscript"],
         }
+        plain_heredoc_texts = ->(later_markers) do
+            [
+                heredoc_text['\s*"([^"$\n]*)"|\s*`([^`\n]*)`|([a-zA-Z_]\w*)', "string.unquoted.heredoc.perl", interpolated, later_markers],
+                heredoc_text["\\s*'([^'$\\n]*)'|\\\\([a-zA-Z_]\\w*)", "string.unquoted.heredoc.quote.perl", [], later_markers],
+            ]
+        end
+        # colors other languages only in the last heredoc of a line, because the many long regexes would otherwise make the grammar a third larger
         grammar[:heredoc_text] = {
             patterns: [
-                *repeated_heredoc_texts['\s*"([^"$\n]+)"|\s*`([^`\n]+)`|([a-zA-Z_]\w*)', 3, "string.unquoted.heredoc.perl", interpolated],
-                *repeated_heredoc_texts["\\s*'([^'$\\n]+)'|\\\\([a-zA-Z_]\\w*)", 2, "string.unquoted.heredoc.quote.perl", []],
                 *embedded_languages.flat_map do |label, (name, language)|
                     [
-                        heredoc_text["\\s*\"(#{label})\"|(#{label})", name, [*interpolated, { include: language }]],
-                        heredoc_text["\\s*'(#{label})'", name, [{ include: language }]],
+                        heredoc_text["\\s*\"(#{label})\"|(#{label})", name, [*interpolated, { include: language }], 0],
+                        heredoc_text["\\s*'(#{label})'", name, [{ include: language }], 0],
                     ]
                 end,
-                heredoc_text['\s*"([^"$\n]*)"|\s*`([^`\n]*)`|([a-zA-Z_]\w*)', "string.unquoted.heredoc.perl", interpolated],
-                heredoc_text["\\s*'([^'$\\n]*)'|\\\\([a-zA-Z_]\\w*)", "string.unquoted.heredoc.quote.perl", []],
+                *plain_heredoc_texts[0],
             ]
         }
+        [1, 2, 3].each { |later_markers| grammar[:"heredoc_text_before_#{later_markers}"] = { patterns: plain_heredoc_texts[later_markers] } }
     #
     # numbers
     #
