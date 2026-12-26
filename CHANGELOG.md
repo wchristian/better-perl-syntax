@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.13
+
+- Several heredocs on one line, as in `show(<<one, <<two)`, are no longer colored as code from the middle on when the text of one has the label of another alone on a line, and variables are only colored in the texts that interpolate them
+- Methods named like a quote operator or keyword, like `m` or `y`, no longer start a regex or string when their `->` is at the end of the line before
+- Sentences in the replacement of an `s///` over several lines are now colored as text instead of code, from a line on that starts with three words
+
 ## 2.0.12
 
 - A ` #` in a one-line regex in brackets, like `m{a #b}`, is no longer colored as a comment when the regex has no `/x`
