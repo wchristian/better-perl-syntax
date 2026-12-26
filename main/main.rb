@@ -1010,7 +1010,8 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         # the operators with a letter or digit as their delimiter, like in m xabcx, which needs a space in front of it
         # takes only the ones that end on their line, and only behind an operator, an opening bracket, a ";" or a word that takes a value,
         # because methods, subs and labels can have the names of the operators, like in "$point->y if $visible"
-        # leaves out the start of a line, because the "->" of a method can stand at the end of the line before
+        # leaves out the start of a line, because code hardly ever starts with such a quote, while text that is colored as code can start with
+        # one of these words
         word_before_value = word_from[%w[print say die warn]]
         letter_delimiter = ->(names) { "(?=\\s+[a-zA-Z0-9_])(?<=(?:#{no_division_expected}|#{word_before_value}\\s{1,200})(?:#{names}))\\s+([a-zA-Z0-9_])" }
         string_with_letters = ->(names, scope, patterns) do
@@ -1471,10 +1472,25 @@ grammar = Grammar.fromTmLanguage("./main/modified.tmLanguage.json")
         grammar[:qualified_name] = in_patterns[match: qualified_name.source]
         # starts at the arrow, because the rules for quote-like operators would otherwise take "->q" first
         # takes the old package separator as well, like in ->SUPER'new, because the "'" would otherwise start a string
-        arrow_and_package = arrow.then(/\s*(?:[a-zA-Z_][a-zA-Z0-9_]*(?:::|'(?=[a-zA-Z_])))*/)
+        package = /\s*(?:[a-zA-Z_][a-zA-Z0-9_]*(?:::|'(?=[a-zA-Z_])))*/
+        method_behind = ->(start) do
+            [
+                arguments_behind[start.then(match: part_of_a_variable, tag_as: "entity.name.function.call").then(/\s*/)],
+                start.then(part_of_a_variable),
+            ]
+        end
+        grammar[:method_name] = method_behind[Pattern.new(package)]
+        comment = { name: "comment.line.number-sign.perl" }
         grammar[:method_call] = [
-            arguments_behind[arrow_and_package.then(match: part_of_a_variable, tag_as: "entity.name.function.call").then(/\s*/)],
-            arrow_and_package.then(part_of_a_variable),
+            *method_behind[arrow.then(package)],
+            # an arrow at the end of its line, with the method on a later one, which can be named like a quote-like operator as well
+            # ends right at the start of a line when something else follows there, and otherwise directly behind the method
+            in_patterns[
+                begin: "(->)\\s*(#.*)?\\n",
+                end: "^(?=\\s*[^\\s\\w#])|(?<=\\S)",
+                beginCaptures: { "1" => { name: "keyword.operator.comparison.perl" }, "2" => comment },
+                patterns: [{ match: "^\\s*(#.*)?\\n", captures: { "1" => comment } }, { include: "#method_name" }],
+            ],
         ]
     #
     # Labels

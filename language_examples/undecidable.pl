@@ -92,8 +92,7 @@ has name => ( is => "ro" );
 before($time);
 
 # A letter or digit is a delimiter only behind an operator, an opening bracket, a ";" or a word
-# that takes a value, but not at the start of a line, because the "->" of a method can stand at
-# the end of the line before.
+# that takes a value, but not at the start of a line, because code hardly ever starts with such a
+# quote, while text that is colored as code can start with one of these words.
 $text =~ m xa'bx;
-$point->
-    y if $visible && $point->is_visible;
+y if i am here;

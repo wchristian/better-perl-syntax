@@ -15,6 +15,27 @@ $object
     ->print(1)
     ->sort;
 
+# an arrow at the end of a line, with a method on a later one that can have the name of any keyword or operator
+$object->
+    m # it's a method
+    ( 'text', "it's" );
+$object-> # it's a comment
+
+    # it's a comment
+    q( 'text', "it's" )->
+    print(1)->
+    SUPER::s("it's")->
+    sort;
+$object->
+    y if $visible && $object->is_visible;
+$object->
+    $method( 'text', "it's" );
+$object->
+    { m }[0];
+# not behind a comment with an arrow at its end ->
+m # it's a comment
+    {it's "a regex};
+
 $object->$method(1);
 print $hash->{print}, $array->[0], $code->(1), $array->@*;
 
